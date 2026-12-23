@@ -1,0 +1,7 @@
+name: paperflow
+title: "Paperflow: version and process control for research done with AI assistants"
+schema_version: "1.0"
+language: en
+venue: No specific venue
+studies:
+  pf: ../..

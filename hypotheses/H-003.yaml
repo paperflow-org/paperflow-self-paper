@@ -1,0 +1,12 @@
+id: H-003
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-23
+title: The effect comes from the executable check, not from the instructions
+statement: "The reduction in unsupported claims comes from the check an agent has to pass: the same written process instructions without the executable check do not produce it."
+prediction: "With instructions only, the unsupported share stays close to the share without Paperflow; with instructions and the CLI check it is clearly lower."
+lifecycle: retired
+basis: [{source: S-006, role: motivates, locator: abstract, claim: "In a placement study, a number check worked when it ran without being asked.", quote: it worked when it ran without being asked}, {source: S-001, role: defines_method, locator: Roles within the Driver's work, claim: The agent drafts and writes while the CLI validates and does not decide., quote: "Build products, judge, or decide"}, {source: S-009, role: counterexample, locator: abstract, claim: A prompt change alone sharply reduced undisclosed fabrication.}]
+expects: []
+changes: []
+superseded_by: H-006

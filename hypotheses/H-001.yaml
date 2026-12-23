@@ -1,0 +1,11 @@
+id: H-001
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-23
+title: The checks flag integrity faults that a reviewing agent misses
+statement: "In a study kept with Paperflow, the CLI checks flag a larger share of injected integrity faults than an LLM reviewer that reads the same files without those checks."
+prediction: "Changed data, a rule edited after freezing, an altered quote and a typed number are flagged by the CLI and often missed by the reviewer. Faults that need judgment, such as prose that overstates a verdict, are not flagged by the CLI."
+lifecycle: retired
+basis: [{source: S-003, role: motivates, locator: abstract, claim: Manuscript-only review of agent-written papers rewards framing and does not verify the experiments., quote: reward plausible framing without verifying experimental substance}, {source: S-004, role: motivates, locator: abstract, claim: Non-existent references rose sharply after LLM adoption., quote: "a conservative estimate of 146,932 hallucinated"}, {source: S-002, role: motivates, locator: abstract, claim: Most unsupported numbers in the labelled sample are real values taken from the wrong place.}, {source: S-005, role: motivates, locator: abstract, claim: Deviations from preregistered plans often go undisclosed., quote: Nine studies disclosed none of the deviations.}, {source: S-001, role: defines_method, locator: Keeping it honest when things change, claim: Paperflow reports a frozen rule that was edited without a new version., quote: A frozen rule edited without that is an error}, {source: S-006, role: baseline, locator: abstract, claim: A narrow check that recomputes numbers during editing already removes planted number errors., quote: it removes every planted error}]
+expects: []
+changes: []

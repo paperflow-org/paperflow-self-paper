@@ -1,0 +1,11 @@
+id: H-004
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-23
+title: Beginners can trace and rebuild more of their results
+statement: "Beginners who do a data-analysis study with an AI assistant and Paperflow can trace and rebuild a larger share of their reported results than beginners with the same AI assistant alone."
+prediction: "For more of the reported numbers, another person can find the data, code and decision rule version behind them and rebuild them. Learning and using Paperflow costs extra time."
+lifecycle: draft
+basis: [{source: S-010, role: motivates, locator: abstract, claim: "Among 36 students using an LLM for data analysis, technical experience, not AI familiarity, predicted success."}, {source: S-011, role: motivates, locator: "slides 11, survey results", claim: Students in a project course needed encouragement to commit often and had trouble with the concepts of Git.}, {source: S-008, role: counterexample, locator: abstract, claim: Showing claim-level provenance to people lowered trust but did not change how they edited., quote: this did not translate into different editing behavior}]
+expects: []
+changes: []

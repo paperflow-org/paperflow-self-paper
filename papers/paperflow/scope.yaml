@@ -1,0 +1,7 @@
+schema_version: "1.0"
+main_claim: "Paperflow addresses the procedural side of AI-assisted research for people with little process experience: it gives the work an order, a record of each decision and checks that a program can run, so that a result can be traced and a change can be seen. It does not add technical skill and does not judge whether a conclusion is right."
+selected:
+  - {ref: pf:H-004, role: limitation}
+  - {ref: pf:H-005, role: limitation}
+  - {ref: pf:H-006, role: limitation}
+excluded: []

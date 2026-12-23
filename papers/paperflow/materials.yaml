@@ -1,0 +1,19 @@
+schema_version: "1.0"
+items:
+  - {ref: pf:S-001, role: method, note: "The method being described"}
+  - {ref: pf:S-002, role: background, note: "Misattributed numbers; not cited yet"}
+  - {ref: pf:S-003, role: background, note: "Problem"}
+  - {ref: pf:S-004, role: background, note: "Problem"}
+  - {ref: pf:S-005, role: background, note: "Problem and rationale"}
+  - {ref: pf:S-006, role: background, note: "Prior work and rationale"}
+  - {ref: pf:S-007, role: background, note: "Prior work"}
+  - {ref: pf:S-008, role: limits, note: "Against the rationale"}
+  - {ref: pf:S-009, role: limits, note: "Against the rationale"}
+  - {ref: pf:S-010, role: background, note: "Problem: students and AI assistants"}
+  - {ref: pf:S-011, role: background, note: "Git learning; not cited yet"}
+  - {ref: pf:H-004, role: limits, note: "Future work"}
+  - {ref: pf:H-005, role: limits, note: "Future work"}
+  - {ref: pf:H-006, role: limits, note: "Future work"}
+  - {ref: pf:S-012, role: background, note: "Related work"}
+  - {ref: pf:S-013, role: background, note: "Related work"}
+  - {ref: pf:S-014, role: background, note: "Related work"}

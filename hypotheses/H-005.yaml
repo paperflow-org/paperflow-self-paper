@@ -1,0 +1,11 @@
+id: H-005
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-23
+title: Agents follow the research process more consistently
+statement: "Given the same beginner-style requests, LLM agents with Paperflow follow the research process more consistently than the same agents without it: the criterion is fixed before the results are seen, changes are recorded with a reason, and results stay tied to a version."
+prediction: "Across agents and repeated runs, more of the required steps are done and the spread between agents is smaller."
+lifecycle: draft
+basis: [{source: S-003, role: motivates, locator: abstract, claim: How well the paper matches the artifacts differs widely between agents., quote: paper-vs-artifact mismatch / fabricated references versus Kimi Code}, {source: S-005, role: motivates, locator: abstract, claim: Deviations from preregistered plans often go undisclosed., quote: Nine studies disclosed none of the deviations.}, {source: S-001, role: defines_method, locator: Keeping it honest when things change, claim: Paperflow reports a frozen rule that was edited without a new version., quote: A frozen rule edited without that is an error}, {source: S-009, role: counterexample, locator: abstract, claim: A prompt change alone sharply reduced undisclosed fabrication.}, {source: S-012, role: context, locator: abstract, claim: "A general model for information about the entities, activities and people behind a piece of data.", quote: "Provenance is information about entities, activities, and people involved in producing a piece of data or thing"}, {source: S-013, role: context, locator: abstract, claim: A workflow system that makes a data analysis reproducible from raw data to plots., quote: ranging from raw data processing}, {source: S-014, role: context, locator: Spec-Driven Development, claim: "A toolkit that leads a coding agent through specification, plan, tasks and code.", quote: "then turn the specification into a plan, tasks,"}]
+expects: []
+changes: []

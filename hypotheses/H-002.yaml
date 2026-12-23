@@ -1,0 +1,12 @@
+id: H-002
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-23
+title: Agents working under Paperflow write fewer unsupported claims
+statement: "LLM agents that write a research report under Paperflow produce a smaller share of unsupported numeric claims and citations than the same agents given the same task and data without it."
+prediction: "Audited by a method that does not use the Paperflow validator, reports written under Paperflow have a lower unsupported share, at a measurable extra cost in tokens and time."
+lifecycle: retired
+basis: [{source: S-003, role: motivates, locator: abstract, claim: The share of claims that disagree with the artifacts differs widely between agents., quote: paper-vs-artifact mismatch / fabricated references versus Kimi Code}, {source: S-007, role: baseline, locator: abstract, claim: An earlier platform already produces information-traceable papers from annotated data.}, {source: S-008, role: counterexample, locator: abstract, claim: Showing claim-level provenance to people lowered trust but did not change how they edited., quote: this did not translate into different editing behavior}]
+expects: []
+changes: []
+superseded_by: H-005

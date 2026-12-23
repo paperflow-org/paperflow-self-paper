@@ -1,0 +1,59 @@
+schema_version: "1.0"
+sections:
+  - id: PS-1
+    title: Introduction
+    kind: introduction
+    text: text.md#ps-1
+  - id: PS-2
+    title: Related work
+    kind: related_work
+    text: text.md#ps-2
+  - id: PS-3
+    title: The Paperflow method
+    kind: methods
+    text: text.md#ps-3
+  - id: PS-4
+    title: Evaluation design
+    kind: methods
+    text: text.md#ps-4
+  - id: PS-5
+    title: Results
+    kind: results
+    text: text.md#ps-5
+  - id: PS-6
+    title: Why it might work
+    kind: discussion
+    text: text.md#ps-6
+  - id: PS-7
+    title: Limitations
+    kind: limitations
+    text: text.md#ps-7
+    answers: [pf:H-004, pf:H-005, pf:H-006]
+  - id: PS-3.1
+    title: Scope and assumptions
+    kind: methods
+    text: text.md#ps-3-1
+  - id: PS-3.2
+    title: Records and links
+    kind: methods
+    text: text.md#ps-3-2
+  - id: PS-3.3
+    title: The research cycle
+    kind: methods
+    text: text.md#ps-3-3
+  - id: PS-3.4
+    title: Person, agent and tool
+    kind: methods
+    text: text.md#ps-3-4
+  - id: PS-3.5
+    title: What is checked
+    kind: methods
+    text: text.md#ps-3-5
+  - id: PS-3.6
+    title: Change and history
+    kind: methods
+    text: text.md#ps-3-6
+  - id: PS-3.7
+    title: From study to paper
+    kind: methods
+    text: text.md#ps-3-7
