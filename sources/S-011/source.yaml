@@ -1,0 +1,10 @@
+id: S-011
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "speech", "author": [{"family": "Isomöttönen", "given": "Ville"}, {"family": "Cochez", "given": "Michael"}], "container-title": "ICTERI 2014", "issued": {"date-parts": [[2014]]}, "title": "Challenges and Confusions in Learning Version Control with Git"}
+url: "https://pdfs.semanticscholar.org/47c2/856f9333536e5827c59193e68200d8635c89.pdf"
+accessed: 2026-12-23
+license_note: "Conference slides with no stated license, so no copy is stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

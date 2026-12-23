@@ -1,0 +1,10 @@
+id: S-007
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Ifargan", "given": "Tal"}, {"family": "Hafner", "given": "Lukas"}, {"family": "Kern", "given": "Maor"}, {"family": "Alcalay", "given": "Ori"}, {"family": "Kishony", "given": "Roy"}], "issued": {"date-parts": [[2024, 4, 24]]}, "title": "Autonomous LLM-driven research from data to human-verifiable research papers"}
+url: "https://arxiv.org/abs/2404.17605"
+accessed: 2026-12-23
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored. The cited claim was checked against the arXiv PDF on 2026-12-23; the status stays unverified because no copy can be stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

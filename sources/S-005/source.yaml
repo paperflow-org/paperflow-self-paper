@@ -1,0 +1,11 @@
+id: S-005
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article-journal", "author": [{"family": "Claesen", "given": "Aline"}, {"family": "Gomes", "given": "Sara"}, {"family": "Tuerlinckx", "given": "Francis"}, {"family": "Vanpaemel", "given": "Wolf"}], "container-title": "Royal Society Open Science", "DOI": "10.1098/rsos.211037", "issued": {"date-parts": [[2021]]}, "title": "Comparing dream to reality: an assessment of adherence of the first generation of preregistered studies"}
+url: "https://doi.org/10.1098/rsos.211037"
+accessed: 2026-12-23
+copy: {file: original.xml, sha256: 0680afd4587730820ad49461d72b9cd5f25f42d84b38c21300743a6a5a1b982e, text: text.txt, text_sha256: d406ccc6111f3637ece663f8c385a7697c1e8aba84054cbe12e331bdca02c586}
+license_note: "CC BY 4.0, published by the Royal Society (XML from Europe PMC, PMC8548785). text.txt is a plain-text extract."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

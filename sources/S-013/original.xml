@@ -1,0 +1,1171 @@
+<?xml version="1.0" encoding="UTF-8"?><article xml:lang="en" article-type="methods-article"><front><journal-meta><journal-id journal-id-type="pmc-domain-id">2005</journal-id><journal-id journal-id-type="pmc-domain">f1000res</journal-id><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group><publisher><publisher-name>Faculty of 1000 Ltd</publisher-name></publisher></journal-meta><article-meta><article-id pub-id-type="pmcid">PMC8114187</article-id><article-id pub-id-type="pmcid-ver">PMC8114187.3</article-id><article-id pub-id-type="pmcaid">8114187</article-id><article-id pub-id-type="pmcaiid">12457899</article-id><article-id pub-id-type="pmid">34035898</article-id><article-id pub-id-type="doi">10.12688/f1000research.29032.3</article-id><article-version>3</article-version><title-group><article-title>Sustainable data analysis with Snakemake</article-title></title-group><contrib-group content-type="author"><contrib><name name-style="western"><surname>Mölder</surname><given-names initials="F">Felix</given-names></name><role>Methodology, Software, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a1">1</xref><xref ref-type="aff" rid="a2">2</xref></contrib><contrib><name name-style="western"><surname>Jablonski</surname><given-names initials="KP">Kim Philipp</given-names></name><role>Methodology, Software, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a3">3</xref><xref ref-type="aff" rid="a4">4</xref></contrib><contrib><name name-style="western"><surname>Letcher</surname><given-names initials="B">Brice</given-names></name><role>Methodology, Software, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a5">5</xref></contrib><contrib><name name-style="western"><surname>Hall</surname><given-names initials="MB">Michael B</given-names></name><role>Methodology, Software</role><xref ref-type="aff" rid="a5">5</xref></contrib><contrib><name name-style="western"><surname>van Dyken</surname><given-names initials="PC">Peter C</given-names></name><role>Software</role><xref ref-type="aff" rid="a6">6</xref></contrib><contrib><name name-style="western"><surname>Tomkins-Tinch</surname><given-names initials="CH">Christopher H</given-names></name><role>Methodology, Software, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a7">7</xref><xref ref-type="aff" rid="a8">8</xref></contrib><contrib><name name-style="western"><surname>Sochat</surname><given-names initials="V">Vanessa</given-names></name><role>Methodology, Software, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a9">9</xref></contrib><contrib><name name-style="western"><surname>Forster</surname><given-names initials="J">Jan</given-names></name><role>Methodology, Software</role><xref ref-type="aff" rid="a1">1</xref><xref ref-type="aff" rid="a10">10</xref></contrib><contrib><name name-style="western"><surname>Vieira</surname><given-names initials="FG">Filipe G</given-names></name><role>Software</role><xref ref-type="aff" rid="a11">11</xref></contrib><contrib><name name-style="western"><surname>Meesters</surname><given-names initials="C">Christian</given-names></name><role>Software</role><xref ref-type="aff" rid="a12">12</xref></contrib><contrib><name name-style="western"><surname>Lee</surname><given-names initials="S">Soohyun</given-names></name><role>Methodology, Software</role><xref ref-type="aff" rid="a13">13</xref></contrib><contrib><name name-style="western"><surname>Twardziok</surname><given-names initials="SO">Sven O</given-names></name><role>Methodology, Software</role><xref ref-type="aff" rid="a14">14</xref></contrib><contrib><name name-style="western"><surname>Kanitz</surname><given-names initials="A">Alexander</given-names></name><role>Methodology, Software</role><xref ref-type="aff" rid="a15">15</xref><xref ref-type="aff" rid="a16">16</xref></contrib><contrib><name name-style="western"><surname>VanCampen</surname><given-names initials="J">Jake</given-names></name><role>Software</role><xref ref-type="aff" rid="a17">17</xref><xref ref-type="aff" rid="a18">18</xref></contrib><contrib><name name-style="western"><surname>Malladi</surname><given-names initials="V">Venkat</given-names></name><role>Software</role><xref ref-type="aff" rid="a19">19</xref></contrib><contrib><name name-style="western"><surname>Wilm</surname><given-names initials="A">Andreas</given-names></name><role>Methodology, Software, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a20">20</xref></contrib><contrib><name name-style="western"><surname>Holtgrewe</surname><given-names initials="M">Manuel</given-names></name><role>Methodology, Software</role><xref ref-type="aff" rid="a14">14</xref><xref ref-type="aff" rid="a21">21</xref></contrib><contrib><name name-style="western"><surname>Rahmann</surname><given-names initials="S">Sven</given-names></name><role>Supervision, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a22">22</xref></contrib><contrib><name name-style="western"><surname>Nahnsen</surname><given-names initials="S">Sven</given-names></name><role>Conceptualization</role><xref ref-type="aff" rid="a23">23</xref></contrib><contrib><name name-style="western"><surname>Köster</surname><given-names initials="J">Johannes</given-names></name><role>Conceptualization, Data Curation, Formal Analysis, Funding Acquisition, Investigation, Methodology, Project Administration, Resources, Software, Supervision, Validation, Visualization, Writing – Original Draft Preparation, Writing – Review &amp; Editing</role><xref ref-type="aff" rid="a1">1</xref><xref ref-type="aff" rid="a24">24</xref><xref rid="c1" ref-type="author-notes">a</xref></contrib></contrib-group><aff id="a1">
+<label>1</label>Bioinformatics and Computational Oncology, Institute for AI in Medicine (IKIM), University Hospital Essen, University of Duisburg-Essen, Essen, Germany</aff><aff id="a2">
+<label>2</label>Institute of Pathology, University Hospital Essen, University of Duisburg-Essen, Essen, Germany</aff><aff id="a3">
+<label>3</label>Swiss Institute of Bioinformatics (SIB), Basel, Switzerland</aff><aff id="a4">
+<label>4</label>Department of Biosystems Science and Engineering, ETH Zurich, Basel, Switzerland</aff><aff id="a5">
+<label>5</label>EMBL-EBI, Hinxton, UK</aff><aff id="a6">
+<label>6</label>Schulich School of Medicine and Dentistry, Western University, London, Ontario, Canada</aff><aff id="a7">
+<label>7</label>Department of Organismic and Evolutionary Biology, Harvard University, Cambridge, USA</aff><aff id="a8">
+<label>8</label>Broad Institute of MIT and Harvard, Cambridge, USA</aff><aff id="a9">
+<label>9</label>Stanford University Research Computing Center, Stanford University, Stanford, USA</aff><aff id="a10">
+<label>10</label>German Cancer Consortium (DKTK, partner site Essen) and German Cancer Research Center, DKFZ, Heidelberg, Germany</aff><aff id="a11">
+<label>11</label>Centre for Ancient Environmental Genomics, University of Copenhagen Globe Institute, Copenhagen, Denmark</aff><aff id="a12">
+<label>12</label>University of Mainz, Mainz, Germany</aff><aff id="a13">
+<label>13</label>Biomedical Informatics, Harvard Medical School, Harvard University, Boston, USA</aff><aff id="a14">
+<label>14</label>Charité - Universitätsmedizin Berlin, corporate member of Freie Universität Berlin, Humboldt-Universität zu Berlin, and Berlin Institute of Health (BIH), Center for Digital Health, Berlin, Germany</aff><aff id="a15">
+<label>15</label>Biozentrum, University of Basel, Basel, Switzerland</aff><aff id="a16">
+<label>16</label>SIB Swiss Institute of Bioinformatics / ELIXIR Switzerland, Lausanne, Switzerland</aff><aff id="a17">
+<label>17</label>Earle A Chiles Research Institute, Portland, Oregon, USA</aff><aff id="a18">
+<label>18</label>Providence Cancer Institute, Portland, Oregon, USA</aff><aff id="a19">
+<label>19</label>Biomedical Platforms and Genomics, Microsoft Research, Redmond, USA</aff><aff id="a20">
+<label>20</label>Microsoft Singapore, Singapore, Singapore</aff><aff id="a21">
+<label>21</label>CUBI – Core Unit Bioinformatics, Berlin Institute of Health, Berlin, Germany</aff><aff id="a22">
+<label>22</label>Genome Informatics, Institute of Human Genetics, University Hospital Essen, University of Duisburg-Essen, Essen, Germany</aff><aff id="a23">
+<label>23</label>Quantitative Biology Center (QBiC), University of Tübingen, Tübingen, Germany</aff><aff id="a24">
+<label>24</label>Medical Oncology, Harvard Medical School, Harvard University, Boston, USA</aff><author-notes><fn id="c1"><label>a</label><p>Email: <email>johannes.koester@uni-due.de</email></p></fn><fn id="fn2"><p>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>23</day><month>9</month><year>2025</year></pub-date><volume>10</volume><fpage>33</fpage><page-range>33</page-range><pub-history><event event-type="original-publication"><date><day>18</day><month>1</month><year>2021</year></date></event><event event-type="pmc-release"><date><day>25</day><month>9</month><year>2025</year></date></event><event event-type="pmc-published-version"><article-id pub-id-type="pmcid-ver">PMC8114187.1</article-id><date><day>18</day><month>1</month><year>2021</year></date></event><event event-type="pmc-published-version"><article-id pub-id-type="pmcid-ver">PMC8114187.2</article-id><date><day>19</day><month>4</month><year>2021</year></date></event><event event-type="pmc-published-version"><article-id pub-id-type="pmcid-ver">PMC8114187.3</article-id><date><day>23</day><month>9</month><year>2025</year></date></event></pub-history><permissions><copyright-statement>Copyright: © 2025 Mölder F et al.</copyright-statement><license><license-p>This is an open access article distributed under the terms of the Creative Commons Attribution Licence, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.</license-p></license></permissions><self-uri xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="f1000research-10-173023.pdf" content-type="pmc-pdf"><?cloudpmc-path e1e9/12457899/5b416019e46b/f1000research-10-173023.pdf?><?cloudpmc-bucket app?><?size 1833741?></self-uri><abstract id="abstract1"><title>Abstract</title><p>Data analysis often entails a multitude of heterogeneous steps, from the application of various command line tools to the usage of scripting languages like R or Python for the generation of plots and tables. It is widely recognized that data analyses should ideally be conducted in a reproducible way. Reproducibility enables technical validation and regeneration of results on the original or even new data. However, reproducibility alone is by no means sufficient to deliver an analysis that is of lasting impact (i.e., sustainable) for the field, or even just one research group. We postulate that it is equally important to ensure adaptability and transparency. The former describes the ability to modify the analysis to answer extended or slightly different research questions. The latter describes the ability to understand the analysis in order to judge whether it is not only technically, but methodologically valid.</p><p>Here, we analyze the properties needed for data analysis to become reproducible, adaptable, and transparent. We show how the popular workflow management system Snakemake can be used to guarantee this, and how it enables an ergonomic, combined, unified representation of all steps involved in data analysis, ranging from raw data processing, to quality control and fine-grained, interactive exploration and plotting of final results.</p><sec id="kwd-group1" sec-type="kwd-group" disp-level="2"><p><bold>Keywords:</bold> data analysis, workflow management, sustainability, reproducibility, transparency, adaptability, scalability</p></sec></abstract><custom-meta-group><custom-meta><meta-name>status</meta-name><meta-value>released</meta-value></custom-meta><custom-meta><meta-name>display-pdf</meta-name><meta-value>yes</meta-value></custom-meta><custom-meta><meta-name>is-olf</meta-name><meta-value>no</meta-value></custom-meta><custom-meta><meta-name>is-manuscript</meta-name><meta-value>no</meta-value></custom-meta><custom-meta><meta-name>is-preprint</meta-name><meta-value>no</meta-value></custom-meta><custom-meta><meta-name>is-journal-matter</meta-name><meta-value>no</meta-value></custom-meta><custom-meta><meta-name>is-scanned</meta-name><meta-value>no</meta-value></custom-meta><custom-meta><meta-name>is-retracted</meta-name><meta-value>no</meta-value></custom-meta></custom-meta-group></article-meta><notes notes-type="article-notes"><sec id="historyarticle-meta1" sec-type="history" disp-level="2"><p>Accepted 2025 Aug 29; Collection date 2021.</p></sec></notes><notes notes-type="front-sections"><sec id="notes1" disp-level="2"><title>Version Changes</title><sec id="sec1" disp-level="3"><label>Revised.</label><title>Amendments from Version 2</title><p>The statistics in Figure 2 and 9 have been updated. Figure 8 has been updated with a new example. The zenodo-hosted report (https://zenodo.org/doi/10.5281/zenodo.4244143) has been updated. We have extended the manuscript text to include the new plugin system for execution and storage backends, extended functionalities in job grouping, and semantic helper functions for branching, lookup and aggregation. We have added some new authors, because of major new contributions. List of new authors: Peter C. van Dyken, Filipe G. Vieira, Christian Meesters, Jake VanCampen, Venkat Malladi.</p></sec></sec></notes></front><body><sec id="sec2" disp-level="1"><title>1 Introduction</title><p>Despite the ubiquity of data analysis across scientific disciplines, it is a challenge to ensure
+<italic>in silico</italic> reproducibility
+<sup>
+<xref rid="ref-1" ref-type="bibr">1</xref>–
+<xref rid="ref-3" ref-type="bibr">3</xref>
+</sup>. By automating the analysis process, workflow management systems can help to achieve such reproducibility. Consequently, a “Cambrian explosion” of diverse scientific workflow management systems is in process; some are already in use by many and evolving, and countless others are emerging and being published (see
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/pditommaso/awesome-pipeline" ext-link-type="uri">https://github.com/pditommaso/awesome-pipeline</ext-link>). Existing systems can be partitioned into five niches which we will describe below, with highlighted examples of each.</p><p>First, workflow management systems like Galaxy
+<sup>
+<xref rid="ref-4" ref-type="bibr">4</xref>
+</sup>, KNIME
+<sup>
+<xref rid="ref-5" ref-type="bibr">5</xref>
+</sup>, and Watchdog
+<sup>
+<xref rid="ref-6" ref-type="bibr">6</xref>
+</sup> offer graphical user interfaces for composition and execution of workflows. The obvious advantage is the shallow learning curve, making such systems accessible for everybody, without the need for programming skills.</p><p>Second, with systems like Anduril
+<sup>
+<xref rid="ref-7" ref-type="bibr">7</xref>
+</sup>, Balsam
+<sup>
+<xref rid="ref-8" ref-type="bibr">8</xref>
+</sup>, Hyperloom
+<sup>
+<xref rid="ref-9" ref-type="bibr">9</xref>
+</sup>, Jug
+<sup>
+<xref rid="ref-10" ref-type="bibr">10</xref>
+</sup>, Pwrake
+<sup>
+<xref rid="ref-11" ref-type="bibr">11</xref>
+</sup>, Ruffus
+<sup>
+<xref rid="ref-12" ref-type="bibr">12</xref>
+</sup>, SciPipe
+<sup>
+<xref rid="ref-13" ref-type="bibr">13</xref>
+</sup>, SCOOP
+<sup>
+<xref rid="ref-14" ref-type="bibr">14</xref>
+</sup>, COMPSs
+<sup>
+<xref rid="ref-15" ref-type="bibr">15</xref>
+</sup>, and JUDI
+<sup>
+<xref rid="ref-16" ref-type="bibr">16</xref>
+</sup>, workflows are specified using a set of classes and functions for generic programming languages like Python, Scala, and others. Such systems have the advantage that they can be used without a graphical interface (e.g. in a server environment), and that workflows can be straightforwardly managed with version control systems like Git (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://git-scm.com" ext-link-type="uri">https://git-scm.com</ext-link>).</p><p>Third, with systems like Nextflow
+<sup>
+<xref rid="ref-17" ref-type="bibr">17</xref>
+</sup>, Snakemake
+<sup>
+<xref rid="ref-18" ref-type="bibr">18</xref>
+</sup>, BioQueue
+<sup>
+<xref rid="ref-19" ref-type="bibr">19</xref>
+</sup>, Bpipe
+<sup>
+<xref rid="ref-20" ref-type="bibr">20</xref>
+</sup>, ClusterFlow
+<sup>
+<xref rid="ref-21" ref-type="bibr">21</xref>
+</sup>, Cylc
+<sup>
+<xref rid="ref-22" ref-type="bibr">22</xref>
+</sup>, and BigDataScript
+<sup>
+<xref rid="ref-23" ref-type="bibr">23</xref>
+</sup>, workflows are specified using a domain specific language (DSL). Here, the advantages of the second niche are shared, while adding the additional benefit of improved readability; the DSL provides statements and declarations that specifically model central components of workflow management, thereby obviating superfluous operators or boilerplate code. For Nextflow and Snakemake, since the DSL is implemented as an extension to a generic programming language (Groovy and Python), access to the full power of the underlying programming language is maintained (e.g. for implementing conditional execution and handling configuration).</p><p>Fourth, with systems like Popper
+<sup>
+<xref rid="ref-24" ref-type="bibr">24</xref>
+</sup>, workflow specification happens in a purely declarative way, via configuration file formats like YAML
+<sup>
+<xref rid="ref-25" ref-type="bibr">25</xref>
+</sup>. These declarative systems share the concision and clarity of the third niche. In addition, workflow specification can be particularly readable for non-developers. The caveat of these benefits is that by disallowing imperative or functional programming, these workflow systems can be more restrictive in the processes that can expressed.</p><p>Fifth, there are system-independent workflow specification languages like CWL
+<sup>
+<xref rid="ref-26" ref-type="bibr">26</xref>
+</sup> and WDL
+<sup>
+<xref rid="ref-27" ref-type="bibr">27</xref>
+</sup>. These define a declarative syntax for specifying workflows, which can be parsed and executed by arbitrary executors, e.g. Cromwell (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://cromwell.readthedocs.io" ext-link-type="uri">https://cromwell.readthedocs.io</ext-link>), Toil
+<sup>
+<xref rid="ref-28" ref-type="bibr">28</xref>
+</sup>, and Tibanna
+<sup>
+<xref rid="ref-29" ref-type="bibr">29</xref>
+</sup>. Similar to the fourth niche, a downside is that imperative or functional programming is not or less integrated into the specification language, thereby limiting the expressive power. In contrast, a main advantage is that the same workflow definition can be executed on various specialized execution backends, thereby promising scalability to virtually any computing platform. Another important use case for system-independent languages is that they promote interoperability between other workflow definition languages. For example, Snakemake workflows can (within limits) be automatically exported to CWL, and Snakemake can make use of CWL tool definitions. An automatic translation of any CWL workflow definition into a Snakemake workflow is planned as well.</p><p>Today, several of the above mentioned approaches support full
+<italic>in silico</italic> reproducibility of data analyses (e.g. Galaxy, Nextflow, Snakemake, WDL, CWL), by allowing the definition and scalable execution of each involved step, including deployment of the software stack needed for each step (e.g. via the Conda package manager,
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://docs.conda.io" ext-link-type="uri">https://docs.conda.io</ext-link>, Docker,
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.docker.com" ext-link-type="uri">https://www.docker.com</ext-link>, or Singularity
+<sup>
+<xref rid="ref-30" ref-type="bibr">30</xref>
+</sup> containers).</p><p>Reproducibility is important to generate trust in scientific results. However, we argue that a data analysis is only of lasting and sustained value for the authors and the scientific field if a hierarchy of additional interdependent properties is ensured (
+<xref rid="f1" ref-type="fig">Figure 1</xref>).</p><fig id="f1" position="float"><?disp-level 2?><label>Figure 1. </label><caption><title>Hierarchy of aspects to consider for sustainable data analysis.</title><p>By supporting the top layer, a workflow management system can promote the center layer, and thereby help to obtain true sustainability.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0000.jpg"><?cloudpmc-path blobs/e1e9/12457899/b8ca1511f0e3/f1000research-10-173023-g0000.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 2249?><?original-width 7903?><?scaled-height 225?><?scaled-width 790?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0000.gif"><?cloudpmc-path blobs/e1e9/12457899/7d12246cbeee/f1000research-10-173023-g0000.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>First, to gain full
+<italic>in silico reproducibility</italic>, a data analysis has to be
+<italic>automated</italic>,
+<italic>scalable</italic> to various computational platforms and levels of parallelism, and
+<italic>portable</italic> in the sense that it is able to be automatically deployed with all required software in exactly the needed versions.</p><p>Second, while being able to reproduce results is a major achievement,
+<italic>transparency</italic> is equally important: the validity of results can only be fully assessed if the parameters, software, and custom code of each analysis step are fully accessible. On the level of the code, a data analysis therefore has to be
+<italic>readable</italic> and well-
+<italic>documented</italic>. On the level of the results it must be possible to
+<italic>trace</italic> parameters, code, and components of the software stack through all involved steps.</p><p>Finally, valid results yielded from a reproducible data analysis have greater meaning to the scientific community if the analysis can be reused for other projects. In practice, this will almost never be a plain reuse, and instead requires
+<italic>adaptability</italic> to new circumstances, for example, being able to extend the analysis, replace or modify steps, and adjust parameter choices. Such adaptability can only be achieved if the data analysis can easily be executed in a different computational environment (e.g. at a different institute or cloud environment), thus it has to be
+<italic>scalable</italic> and
+<italic>portable</italic> again (see
+<xref rid="f1" ref-type="fig">Figure 1</xref>). In addition, it is crucial that the analysis code is as
+<italic>readable</italic> as possible such that it can be easily modified.</p><p>In this work, we show how data analysis sustainability in terms of these aspects is supported by the open source workflow management system Snakemake (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.github.io" ext-link-type="uri">https://snakemake.github.io</ext-link>). Since its original publication in 2012, Snakemake has seen hundreds of releases and contributions (
+<xref rid="f2" ref-type="fig">Figure 2a</xref>). It has gained wide adoption in the scientific community, culminating in, on average, more than 12 new citations per week, and almost 3000 citations in total (
+<xref rid="f2" ref-type="fig">Figure 2b,c</xref>). Together with a download count of over 1 million
+<sup>
+<xref rid="FN1" ref-type="other">1</xref>
+</sup>, this makes Snakemake one of the most widely used workflow management systems in science.</p><fig id="f2" position="float"><?disp-level 2?><label>Figure 2. </label><caption><title>Citations and development of Snakemake.</title><p>(
+<bold>a</bold>) cumulative number of git commits over time; Releases are marked as vertical ticks. (
+<bold>b</bold>) citations by year of the original and this Snakemake article (only complete years shown). (
+<bold>c</bold>) citations by scientific discipline of the citing articles. Considered are both this publication (rolling) and the original publication (original,
+<xref rid="ref-18" ref-type="bibr">18</xref>).
+<bold>Data sources:</bold>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://badge.dimensions.ai/details/id/pub.1018944052" ext-link-type="uri">https://badge.dimensions.ai/details/id/pub.1018944052</ext-link>,
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://badge.dimensions.ai/details/id/pub.1137313608" ext-link-type="uri">https://badge.dimensions.ai/details/id/pub.1137313608</ext-link>,
+<bold>2024/09/20</bold>.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0001.jpg"><?cloudpmc-path blobs/e1e9/12457899/0bb6c4159bb8/f1000research-10-173023-g0001.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 6473?><?original-width 5199?><?scaled-height 995?><?scaled-width 799?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0001.gif"><?cloudpmc-path blobs/e1e9/12457899/bd427f2033a7/f1000research-10-173023-g0001.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>In order to address the requirements of a potentially diverse readership, we decided to split the following content into two parts.
+<xref rid="s2" ref-type="sec">section 2</xref> concisely presents Snakemake in terms of the aspects shown in
+<xref rid="f1" ref-type="fig">Figure 1</xref>, whereas
+<xref rid="s3" ref-type="sec">section 3</xref> provides further details for the particularly interested reader, including how to compose multiple workflows for integrative data analysis, advanced design patterns, and additional technical details.</p></sec><sec id="s2" disp-level="1"><title>2 Methods and Results</title><p>We present how Snakemake enables the researcher to conduct data analyses that have all the properties leading to reproducibility, transparency and adaptability. This in turn allows the analysis to become a sustainable resource both for the researcher themselves and the scientific community. We structure the results by each of the properties leading to sustainable data analyses (
+<xref rid="f1" ref-type="fig">Figure 1</xref>).</p><p>We will thereby introduce relevant features of both the workflow definition language as well as the execution environment. Several of them are shared with other tools, while others are (at the time of writing) exclusive to Snakemake. Finally, there are features that other workflow management systems provide while Snakemake does not (or not yet) offer them. We intentionally refrain from performing a full comparison with other tools, as we believe that such a view will never be unbiased (and quickly outdated), and should instead be provided by review articles or performed by the potential users based on their individual needs.</p><sec id="sec4" disp-level="2"><title>2.1 Automation</title><p id="s2.1">The central idea of Snakemake is that workflows are specified through decomposition into steps represented as
+<italic>rules</italic> (
+<xref rid="f3" ref-type="fig">Figure 3</xref>). Each rule describes how to obtain a set of output files from a set of input files. This can happen via a shell command, a block of Python code, an external script (Python, R, or Julia), a Jupyter notebook (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://jupyter.org" ext-link-type="uri">https://jupyter.org</ext-link>), or a so-called wrapper (see
+<xref rid="s2.2.1" ref-type="other">Section 2.2.1</xref>). Depending on the computing platform used and how Snakemake is configured, input and output files are either stored on disk, or in a remote storage (e.g. FTP, Amazon S3, Google Storage, Microsoft Azure Blob Storage, etc.). Through the use of wildcards, rules can be generic. For example, see the rule
+<monospace>select_by_country</monospace> in
+<xref rid="f3" ref-type="fig">Figure 3a</xref> (line 20). It can be applied to generate any output file of the form
+<monospace>results/by-country/{country}.csv</monospace>, with
+<monospace>{country}</monospace> being a wildcard that can be replaced with any non-empty string. In shell commands, input and output files, as well as additional parameters, are directly accessible by enclosing the respective keywords in curly braces (in case of more than a single item in any of these, access can happen by name or index).</p><fig id="f3" position="float"><?disp-level 3?><label>Figure 3. </label><caption><title>Example Snakemake workflow.</title><p>(
+<bold>a</bold>) workflow definition; hypothesized knowledge requirement for line readability is color-coded on the left next to the line numbers. (
+<bold>b</bold>) directed acyclic graph (DAG) of jobs, representing the automatically derived execution plan from the example workflow; job node colors reflect rule colors in the workflow definition. (
+<bold>c</bold>) content of script plot-hist.py referred from rule plot_histogram. (
+<bold>d</bold>) knowledge requirements for readability by statement category (see
+<xref rid="s3.3" ref-type="other">subsection 3.3</xref>). The example workflow downloads data, plots histograms of city populations within a given list of countries, and converts these from SVG to PDF format. Note that this is solely meant as a short yet comprehensive demonstration of the Snakemake syntax.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0002.jpg"><?cloudpmc-path blobs/e1e9/12457899/904b12fd0cbd/f1000research-10-173023-g0002.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 2302?><?original-width 2014?><?scaled-height 767?><?scaled-width 671?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0002.gif"><?cloudpmc-path blobs/e1e9/12457899/f235ee911ca9/f1000research-10-173023-g0002.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>When using script integration instead of shell commands, Snakemake automatically inserts an object giving access to all properties of the job (e.g.
+<monospace>snakemake.output[0]</monospace>, see
+<xref rid="f3" ref-type="fig">Figure 3c</xref>). This avoids the presence and repetition of boiler plate code for parsing command line arguments.</p><p>By replacing wildcards with concrete values, Snakemake turns any rule into a job which will be executed in order to generate the defined output files.</p><p>Dependencies between jobs are implicit, and inferred automatically in the following way. For each input file of a job, Snakemake determines a rule that can generate it—for example by replacing wildcards again (ambiguity can be resolved by prioritization or constraining wildcards)—yielding another job. Then, Snakemake goes on recursively for the latter, until all input files of all jobs are either generated by another job or already present in the used storage (e.g., on disk). Where necessary, it is possible to provide arbitrary Python code to infer input files based on wildcard values or even the contents of output files generated by upstream jobs.</p><p>From this inference, Snakemake obtains a directed acyclic graph of jobs (DAG, see
+<xref rid="f3" ref-type="fig">Figure 3b</xref>). The time needed for this is linear in the number of jobs involved in the workflow, and negligible compared to the usual runtimes of the workflow steps (see
+<xref rid="s3.5" ref-type="other">subsection 3.5</xref>).</p><p>
+<xref rid="f3" ref-type="fig">Figure 3a</xref> illustrates all major design patterns needed to define workflows with Snakemake: workflow configuration (line 1), aggregations (line 5–8), specific (line 33–43) and generic (line 45–53) transformations, target rules (line 3–8), log file definition, software stack definition, as well as shell command, script, and wrapper integration.
+<xref rid="s3.2" ref-type="other">subsection 3.2</xref> presents additional patterns that are helpful in certain situations (e.g. conditional execution, iteration, exploration of large parameter spaces, benchmarking, scatter/gather).</p><p>
+<bold>
+<italic>2.1.1 Automated unit test generation.</italic>
+</bold> When maintaining and developing a production workflow, it is important to test each contained step, ideally upon every change to the workflow code. In software development, such tests are called
+<italic>unit tests</italic>
+<sup>
+<xref rid="ref-31" ref-type="bibr">31</xref>
+</sup>. From a given source workflow with already computed results that have been checked for correctness, Snakemake can automatically generate a suite of unit tests, which can be executed via the Pytest framework (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://pytest.org" ext-link-type="uri">https://pytest.org</ext-link>). Each unit test consists of the execution of one rule, using input data taken from the source workflow. The generated results are by default compared byte-by-byte against the results given by in the source workflow. However, this behavior can be overwritten by the user. It is advisable to keep the input datasets of the source workflow small in order to ensure that unit tests finish quickly.</p></sec><sec id="sec5" disp-level="2"><title>2.2 Readability</title><p id="s2.2">The workflow definition language of Snakemake is designed to allow maximum readability, which is crucial for transparency and adaptability. For natural-language readability, the occurrence of known words is important. For example, the Dale-Chall readability formula derives a score from the fraction of potentially unknown words (that do not occur in a list of common words) among all words in a text
+<sup>
+<xref rid="ref-32" ref-type="bibr">32</xref>
+</sup>. For workflow definition languages, one has to additionally consider whether punctuation and operator usage is intuitively understandable. When analyzing the above example workflow (
+<xref rid="f3" ref-type="fig">Figure 3a</xref>) under these aspects, code statements fall into seven categories (
+<xref rid="s3.3" ref-type="other">subsection 3.3</xref>). In addition, for each statement, we can judge whether it</p><list list-type="label"><list-item><label>1. </label><p>needs domain knowledge (from the field analyzed in the given workflow),</p></list-item><list-item><label>2. </label><p>needs technical knowledge (e.g. about Unix-style shell commands or Python),</p></list-item><list-item><label>3. </label><p>needs Snakemake knowledge,</p></list-item><list-item><label>4. </label><p>is trivial (i.e., it should be understandable for everybody).</p></list-item></list><p>In
+<xref rid="f3" ref-type="fig">Figure 3</xref>, we hypothesize the required knowledge for readability of each code line. Most statements are understandable with either general education, domain, or technical knowledge. In particular, only six lines need Snakemake-specific knowledge (
+<xref rid="f3" ref-type="fig">Figure 3d</xref>). The rationale for each hypothesis can be found in
+<xref rid="s3.3" ref-type="other">subsection 3.3</xref>.</p><p>It should be highlighted that with production workflows, there will always be parts of the codebase that go beyond the simple example shown here, for example by using advanced design patterns (
+<xref rid="s3.2" ref-type="other">subsection 3.2</xref>), or various Python functions for retrieving parameter values, per-sample configurations, etc. Since Snakemake supports modularization of workflow definitions (
+<xref rid="s2.2.1" ref-type="other">subsubsection 2.2.1</xref>), it is however possible to hide more technical parts of the workflow definition (e.g. helper functions or variables) from readers that are just interested in a general overview. This way, workflows can try to keep a ratio between the different types of knowledge requirements that is similar to this example, while still allowing to easily enter the more complicated parts of the codebase.</p><p>Since dependencies between jobs are implicitly encoded via matching filename patterns, we hypothesize that, in many cases, no specific technical knowledge is necessary to understand the connections between the rules. The file-centric description of workflows makes it intuitive to infer dependencies between steps; when the input of one rule reoccurs as the output of another, their link and order of execution is clear. Again, one should note that this holds for simple cases as in this example. Conditional dependencies, input functions, etc. (see
+<xref rid="s3" ref-type="sec">section 3</xref>), can easily yield dependencies that are more complex to understand. Also, such a textual definition does not immediately show the entire dependency structure of a workflow. It is rather suited to zoom in on certain steps, e.g., for understanding or modifying them. Therefore, Snakemake provides mechanisms that help with understanding dependencies on a global level (e.g. allowing to visualize them via the command line, or by automatically generating interactive reports).</p><p>In summary, the readability of the example in
+<xref rid="f3" ref-type="fig">Figure 3</xref> should be seen as an optimum a Snakemake workflow developer should aim for. Where the optimum cannot be reached, modularization should be used to help the reader to focus on parts that are understandable for her or his knowledge and experience. Further, such difficulties can be diminished by Snakemake’s ability to automatically generate interactive reports that combine codebase and results in a visual way (
+<xref rid="s2.4" ref-type="other">subsection 2.4</xref>) and thereby help to explore specific parts of the codebase (e.g. to look up the code used for generating a particular plot) and dependencies without the need to understand the entire workflow.</p><p id="s2.2.1">
+<bold>
+<italic>2.2.1 Modularization</italic>
+</bold>. In practice, data analysis workflows are usually composed of different parts that can vary in terms of their readability for different audiences. Snakemake offers various levels of modularization that help to design a workflow in a way that ensures that a reader is not distracted from the aspects relevant for her or his interest.</p><p>
+<bold>Snakefile inclusion.</bold> A Snakemake workflow definition (a so-called Snakefile) can include other Snakefiles via a simple
+<monospace>include</monospace> statement that defines their path or URL. Such inclusion is best used to separate a workflow into sets of rules that handle a particular part of the analysis by working together. By giving the included Snakefiles speaking names, they enable the reader to easily navigate to the part of the workflow she or he is interested in.</p><p>
+<bold>Workflow composition.</bold> By declaring so-called workflow modules, Snakemake allows to compose multiple external workflows together, while modifying and extending them on the fly and documenting those changes transparently. A detailed description of this mechanism can be found in
+<xref rid="s3.1" ref-type="other">subsection 3.1</xref>.</p><p>
+<bold>Step-wise modularization.</bold> Some workflow steps can be quite specific and unique to the analysis. Others can be common to the scientific field and utilize widely used tools or libraries in a relatively standard way. For the latter, Snakemake provides the ability to deposit and use
+<italic>tool wrappers</italic> in/from a central repository. In contrast, the former can require custom code, often written in scripting languages like R or Python. Snakemake allows the user to modularize such steps either into scripts or to craft them interactively by integrating with Jupyter notebooks (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://jupyter.org" ext-link-type="uri">https://jupyter.org</ext-link>). In the following, we elaborate on each of the available mechanisms.</p><p>
+<bold>Script integration.</bold> Integrating a script works via a special
+<monospace>script</monospace> directive (see
+<xref rid="f3" ref-type="fig">Figure 3a</xref>, line 42). The referred script does not need any boilerplate code, and can instead directly use all properties of the job (input files, output files, wildcard values, parameters, etc.), which are automatically inserted as a global
+<monospace>snakemake</monospace> object before the script is executed (see
+<xref rid="f3" ref-type="fig">Figure 3c</xref>).</p><p>
+<bold>Jupyter notebook integration.</bold> Analogous to script integration, a
+<monospace>notebook</monospace> directive allows a rule to specify a path to a Jupyter notebook. Via the command line interface, it is possible to instruct Snakemake to open a Jupyter notebook server for editing a notebook in the context of a specific job derived from the rule that refers to the notebook. The notebook server can be accessed via a web browser in order to interactively program the notebook until the desired results (e.g. a certain plot or figure) are created as intended. Upon saving the notebook, Snakemake generalizes it such that other jobs from the same rule can subsequently re-use it automatically without the need for another interactive notebook session.</p><p>
+<bold>Tool wrappers.</bold> Reoccurring tools or libraries can be shared between workflows via Snakemake tool wrappers (see
+<xref rid="f3" ref-type="fig">Figure 3a</xref>, line 52–53). A central public repository (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake-wrappers.readthedocs.io" ext-link-type="uri">https://snakemake-wrappers.readthedocs.io</ext-link>) allows the community to share wrappers with each other. Each wrapper consists of a Python or R script that either uses libraries of the respective scripting language or calls a shell command. Moreover, each wrapper provides a Conda environment defining the required software stack, including tool and library versions (see
+<xref rid="s2.3" ref-type="other">subsection 2.3</xref>). Often, shell command wrappers contain some additional code that works around various idiosyncrasies of the wrapped tool (e.g. dealing with temporary directories or converting job properties into command line arguments). A wrapper can be used by simply copying and adapting a provided example rule (e.g. by modifying input and output file paths). Upon execution, the wrapper code and the Conda environment are downloaded from the repository and automatically deployed to the running system. In addition to single wrappers, the wrapper repository also offers pre-defined, tested combinations of wrappers that constitute entire sub-workflows for common tasks (called meta-wrappers). This is particularly useful for combinations of steps that reoccur in many data analyses. All wrappers are automatically tested to run without errors prior to inclusion in the repository, and upon each committed change. The Snakemake wrapper repository is automatically updated to the latest versions of wrapped tools (if the wrappers pass their test cases) via a weekly Github Actions job.</p><p id="s2.2.2">
+<bold>
+<italic>2.2.2 Standardized code linting and formatting.</italic>
+</bold> The readability of programming code can be heavily influenced by adhering to common style and best practices
+<sup>
+<xref rid="ref-33" ref-type="bibr">33</xref>
+</sup>. Snakemake provides automatic code formatting (via the tool
+<monospace>snakefmt</monospace>) of workflows, together with any contained Python code. Snakefmt formats plain Python parts of the codebase with the Python code formatter Black (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://black.readthedocs.io" ext-link-type="uri">https://black.readthedocs.io</ext-link>), while providing its own formatting for any Snakemake specific syntax. Thereby, Snakefmt aims to ensure good readability by using one line per input/output file or parameter, separating global statements like rules, configfiles, functions etc. with two empty lines (such that they appear as separate blocks), and breaking too long lines into shorter multi-line statements.</p><p>In addition, Snakemake has a built in
+<italic>code linter</italic> that detects code violating best practices and provides suggestions on how to improve the code. For example, this covers missing directives (e.g. no software stack definition or a missing log file), indentation issues, missing environment variables, unnecessarily complicated Python code (e.g. string concatenations), etc.</p><p>Both formatting and linting should ideally be checked for in continuous integration setups, for example via Github Actions (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/features/actions" ext-link-type="uri">https://github.com/features/actions</ext-link>). As such, there are preconfigured Github actions available for both Snakefmt (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/snakemake/snakefmt#github-actions" ext-link-type="uri">https://github.com/snakemake/snakefmt#github-actions</ext-link>) and the code linter (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/snakemake/snakemake-github-action#example-usage" ext-link-type="uri">https://github.com/snakemake/snakemake-github-action#example-usage</ext-link>).</p></sec><sec id="sec6" disp-level="2"><title>2.3 Portability</title><p id="s2.3">Being able to deploy a data analysis workflow to an unprepared system depends on: (a) the ability to install the workflow management system itself, and (b) the ability to obtain and use the required software stack for each analysis step. Snakemake itself is easily deployable via the
+<monospace>Conda</monospace> package manager (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://conda.io" ext-link-type="uri">https://conda.io</ext-link>), as a Python package (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://pypi.io" ext-link-type="uri">https://pypi.io</ext-link>), or a Docker container (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://hub.docker.com/r/snakemake/snakemake" ext-link-type="uri">https://hub.docker.com/r/snakemake/snakemake</ext-link>). Instructions and further information can be found at
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.github.io" ext-link-type="uri">https://snakemake.github.io</ext-link>.</p><p>The management of software stacks needed for individual rules is directly integrated into Snakemake itself, via two complementary mechanisms.</p><p>
+<bold>Conda integration</bold> For each rule, it is possible to define a software environment that will be automatically deployed via the
+<monospace>Conda</monospace> package manager (via a conda directive, see
+<xref rid="f3" ref-type="fig">Figure 3a</xref>, line 15). Each environment is described by a lightweight YAML file used by conda to install constituent software. While efficiently sharing base libraries like Glib with the underlying operating system, software defined in the environment takes precedence over the same software in the operating system, and is isolated and independent from the same software in other Conda environments.</p><p>
+<bold>Container integration</bold> Instead of defining Conda environments, it is also possible to define a container for each rule (via a
+<monospace>container</monospace> directive, see
+<xref rid="f3" ref-type="fig">Figure 3a</xref>, line 38). Upon execution, Snakemake will pull the requested container image and run a job inside that container using Singularity
+<sup>
+<xref rid="ref-30" ref-type="bibr">30</xref>
+</sup>. The advantage of using containers is that the execution environment can be controlled down to the system libraries, and becomes portable across operating systems, thereby further increasing reproducibility
+<sup>
+<xref rid="ref-34" ref-type="bibr">34</xref>
+</sup>. Containers already exist in centralized repositories for a wide range of scientific software applications, allowing easy integration info Snakemake workflows.</p><p>
+<bold>Automatic containerization</bold> The downside of using containers is that generating and modifying container images requires additional effort, as well as storage, since the image has to be uploaded to a container registry. Moreover, containers limit the adaptability of a pipeline, since it is less straightforward and ad hoc to modify them. Therefore, we advice to rely on Conda during the development of a workflow, while required software environments may rapidly evolve. Once a workflow becomes production ready or is published, Snakemake offers the ability to automatically generate a containerized version. For this, Snakemake generates a Dockerfile that deploys all defined Conda environments into the container. Once the corresponding container image has been built and uploaded to a container registry, it can be used in the workflow definition via the
+<monospace>containerized</monospace> directive. Upon workflow execution, Snakemake will then use the Conda environments that are found in the container, instead of having to recreate them.</p></sec><sec id="sec7" disp-level="2"><title>2.4 Traceability and documentation</title><p id="s2.4">While processing a workflow, Snakemake tracks input files, output files, parameters, software, and code of each executed job. After completion, this information can be made available via self-contained, interactive, HTML based reports. Output files in the workflow can be annotated for automatic inclusion in the report. These features enable the interactive exploration of results alongside information about their provenance. Since results are included into the report, their presentation does not depend on availability of server backends, making Snakemake reports easily portable and archivable.</p><p>First, the report enables the interactive exploration of the entire workflow, by visualizing the dependencies between rules as a graph. Thereby, the nodes of the graph can be clicked in order to show details about the corresponding rules, like input and output files, software stack (used container image or conda environment), and shell, script, or notebook code. Second, the reports shows runtime statistics for all executed jobs. Third, used configuration files can be viewed. Fourth, the report shows the included output files (e.g. plots and tables), along with job specific information (rule, wildcard values, parameters), previews of images, download functionality, and a textual description. The latter can be written via a templating mechanism (based on Jinja2,
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://jinja.palletsprojects.com" ext-link-type="uri">https://jinja.palletsprojects.com</ext-link>) which allows to dynamically react on wildcard values, parameters and workflow configuration.</p><p>An example report summarizing the data analysis conducted for this article can be found at
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://doi.org/10.5281/zenodo.4244143" ext-link-type="uri">https://doi.org/10.5281/zenodo.4244143</ext-link>
+<sup>
+<xref rid="ref-35" ref-type="bibr">35</xref>
+</sup>. In the future, Snakemake reports will be extended to additionally follow the RO-crate standard, which will make them machine-readable and allow an integration with web services like
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://workflowhub.eu" ext-link-type="uri">https://workflowhub.eu</ext-link>.</p></sec><sec id="sec8" disp-level="2"><title>2.5 Scalability</title><p id="s2.5">Being able to scale a workflow to available computational resources is crucial for reproducing previous results as well as adapting a data analysis to novel research questions or datasets. Like many other state-of-the-art workflow management systems, Snakemake allows workflow execution to scale to various computational platforms, ranging from single workstations to large compute servers, any common cluster middleware, grid computing, and cloud computing. This also entails the selection of storage methods for transparent mapping of input and output files to remote providers like object storage. The individual execution and storage backends are realized via a plugin architecture, such that their development can happen independently of the main Snakemake development team and cycle. Available plugins, as well as instructions for adding new plugins, can be explored via the daily updated Snakemake plugin catalog
+<sup>
+<xref rid="FN2" ref-type="other">2</xref>
+</sup>. At the time of writing, there are for example plugins with native execution support for SLURM
+<sup>
+<xref rid="ref-36" ref-type="bibr">36</xref>
+</sup>, LSF
+<sup>
+<xref rid="FN3" ref-type="other">3</xref>
+</sup>, HTCondor
+<sup>
+<xref rid="ref-37" ref-type="bibr">37</xref>
+</sup>, DRMAA
+<sup>
+<xref rid="FN4" ref-type="other">4</xref>
+</sup>, Kubernetes
+<sup>
+<xref rid="FN5" ref-type="other">5</xref>
+</sup>, Google Batch
+<sup>
+<xref rid="FN6" ref-type="other">6</xref>
+</sup>, Amazon AWS Batch
+<sup>
+<xref rid="FN7" ref-type="other">7</xref>
+</sup>, TES
+<sup>
+<xref rid="FN8" ref-type="other">8</xref>,
+<xref rid="FN9" ref-type="other">9</xref>
+</sup>, and storage support for S3
+<sup>
+<xref rid="FN10" ref-type="other">10</xref>
+</sup> API compatible services, Azure Blob Storage
+<sup>
+<xref rid="FN11" ref-type="other">11</xref>
+</sup>, Google Storage
+<sup>
+<xref rid="FN12" ref-type="other">12</xref>
+</sup>, iRODS
+<sup>
+<xref rid="FN13" ref-type="other">13</xref>
+</sup>, or XRootD
+<sup>
+<xref rid="FN14" ref-type="other">14</xref>
+</sup> and many more.</p><p>Snakemake’s design ensures that scaling a workflow to a specific platform should only entail the modification of command line parameters. The workflow itself can remain untouched. Via configuration profiles, it is possible to persist and share the command line setup and in general the default behavior of Snakemake for any computing platform (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.readthedocs.io/en/stable/executing/cli.html#profiles" ext-link-type="uri">https://snakemake.readthedocs.io/en/stable/executing/cli.html#profiles</ext-link>).</p><p id="s2.5.1">
+<bold>
+<italic>2.5.1 Job scheduling</italic>
+</bold>. Because of their dependencies, not all jobs in a workflow can be executed at the same time. Instead, one can imagine partitioning the DAG of jobs into three sections: those that are already finished, those that have already been scheduled but are not finished yet, and those that have not yet been scheduled (
+<xref rid="f4" ref-type="fig">Figure 4a</xref>). Let us call the jobs in the latter partition
+<italic>J
+<sup>o</sup>
+</italic>, the set of
+<italic>open</italic> jobs. Within
+<italic>J
+<sup>o</sup>
+</italic>, all jobs that have only incoming edges from the partition of finished jobs (or no incoming edge at all) can be scheduled next. We call this the set
+<italic>J</italic> of
+<italic>pending</italic> jobs. The scheduling problem a workflow manager like Snakemake has to solve is to select the subset
+<italic>E</italic> ⊆
+<italic>J</italic> that leads to an efficient execution of the workflow, while not exceeding the given resources like hard drive space, I/O capacity and CPU cores. Snakemake solves the scheduling problem at the beginning of the workflow execution and whenever a job has finished and new jobs become pending.</p><fig id="f4" position="float"><?disp-level 3?><label>Figure 4. </label><caption><title>Snakemake scheduling problem.</title><p>(
+<bold>a</bold>) Example workflow DAG. The greenish area depicts the jobs that are ready for scheduling (because all input files are present) at a given time during the workflow execution. We assume that the red job at the root generates a temporary file, which may be deleted once all blue jobs are finished. (
+<bold>b</bold>) Suboptimal scheduling solution: two green jobs are scheduled, such that only one blue job can be scheduled and the temporary file generated by the red job has to remain on disk until all blue jobs are finished in a subsequent scheduling step. (
+<bold>c</bold>) Optimal scheduling solution: the three blue jobs are scheduled, such that the temporary file generated by the red job can be deleted afterwards.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0003.jpg"><?cloudpmc-path blobs/e1e9/12457899/94e9a3473338/f1000research-10-173023-g0003.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 2254?><?original-width 3289?><?scaled-height 500?><?scaled-width 730?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0003.gif"><?cloudpmc-path blobs/e1e9/12457899/90bc9f39bd9c/f1000research-10-173023-g0003.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>Efficiency of execution is evaluated according to three criteria. First, execution should be as fast as possible. Second, high-priority jobs should be preferred (Snakemake allows prioritization of jobs via the workflow definition and the command line). Third, temporary output files should be quickly deleted (Snakemake allows output files to be marked as temporary, which leads to their automatic deletion once all consuming jobs have been finished). An example is shown in
+<xref rid="f4" ref-type="fig">Figure 4</xref>.</p><p>When running Snakemake in combination with cluster or cloud middleware (SLURM, PBS, LSF, Kubernetes, etc.), Snakemake does not need to govern all available resources at a global level. Instead, some resources are handled by the middleware (hence, constraint (
+<xref rid="M2" ref-type="other">2</xref>) in
+<xref rid="T1" ref-type="table">Table 1</xref> can be dropped for them). Instead, Snakemake can pass all information about such resource requirements to the middleware, which can use this information to choose the best fitting machine for the job. Snakemake allows to decide about this behavior per workflow or per execution, via the ability to define so-called resource scopes. For example, runtime, threads, memory, and disk usage are by default scopes as so-called local resources which are just passed to the middleware, while all other resources are by default considered so-called global resources, which are still governed by the Snakemake process via constraint (
+<xref rid="M2" ref-type="other">2</xref>). In addition, the number of jobs that shall be queued/running at a time is usually restricted in such systems, which is implemented by the same kind of constraint.</p><table-wrap id="T1" position="anchor"><?disp-level 3?><label>Table 1. </label><caption><title>Mixed integer linear program for Snakemake’s scheduling problem.</title></caption><table frame="hsides" rules="groups" content-type="article-table"><tbody><tr><td align="left" colspan="1" rowspan="1" valign="top">
+<bold>Objective:</bold>
+<break/>
+<break/>
+<inline-formula>
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="M2" display="inline" overflow="scroll"><mml:mtable columnalign="left"><mml:mtr><mml:mtd><mml:mspace width="2em"/><mml:mtext>Maximize</mml:mtext><mml:mspace width="2em"/><mml:mtext>2</mml:mtext><mml:msub><mml:mi>U</mml:mi><mml:mtext>c</mml:mtext></mml:msub><mml:mo>⋅</mml:mo><mml:mn>2</mml:mn><mml:mi>S</mml:mi><mml:mo>⋅</mml:mo><mml:mstyle displaystyle="true"><mml:munder><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi></mml:mrow></mml:munder><mml:mrow><mml:msub><mml:mi>p</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>+</mml:mo><mml:mn>2</mml:mn><mml:mi>S</mml:mi><mml:mo>⋅</mml:mo><mml:mstyle displaystyle="true"><mml:munder><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi></mml:mrow></mml:munder><mml:mrow><mml:msub><mml:mi>u</mml:mi><mml:mrow><mml:mtext>c</mml:mtext><mml:mo>,</mml:mo><mml:mi>j</mml:mi></mml:mrow></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub></mml:mrow></mml:mstyle></mml:mrow></mml:mstyle></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mspace width="7.9em"/><mml:mo>+</mml:mo><mml:mi>S</mml:mi><mml:mo>⋅</mml:mo><mml:mstyle displaystyle="true"><mml:munder><mml:mo>∑</mml:mo><mml:mrow><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi></mml:mrow></mml:munder><mml:mrow><mml:msub><mml:mi>S</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>γ</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>+</mml:mo></mml:mrow></mml:mstyle><mml:mstyle displaystyle="true"><mml:munder><mml:mo>∑</mml:mo><mml:mrow><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi></mml:mrow></mml:munder><mml:mrow><mml:msub><mml:mi>S</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>δ</mml:mi><mml:mi>f</mml:mi></mml:msub></mml:mrow></mml:mstyle><mml:mspace width="5.6em"/><mml:mo stretchy="false">(</mml:mo><mml:mn>1</mml:mn><mml:mo stretchy="false">)</mml:mo></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mspace width="2em"/><mml:mtext>subject</mml:mtext><mml:mspace width="0.2em"/><mml:mtext>to</mml:mtext></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mspace width="0.3em"/><mml:mtable><mml:mtr><mml:mtd><mml:mrow><mml:mspace width="3.7em"/><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>∈</mml:mo><mml:mo>{</mml:mo><mml:mn>0</mml:mn><mml:mo>,</mml:mo><mml:mn>1</mml:mn><mml:mo>}</mml:mo><mml:mspace width="8em"/><mml:mtext>for</mml:mtext><mml:mspace width="0.4em"/><mml:mtext>all</mml:mtext><mml:mspace width="0.2em"/><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi><mml:mo>,</mml:mo></mml:mrow></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mrow><mml:mspace width="3.7em"/><mml:msub><mml:mi>γ</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>∈</mml:mo><mml:mo>{</mml:mo><mml:mn>0</mml:mn><mml:mo>,</mml:mo><mml:mn>1</mml:mn><mml:mo>}</mml:mo><mml:mspace width="6em"/><mml:mspace width="2em"/><mml:mtext>for</mml:mtext><mml:mspace width="0.3em"/><mml:mtext>all</mml:mtext><mml:mspace width="0.2em"/><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi><mml:mo>,</mml:mo></mml:mrow></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mrow><mml:mspace width="3.7em"/><mml:msub><mml:mi>δ</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>∈</mml:mo><mml:mo stretchy="false">[</mml:mo><mml:mn>0</mml:mn><mml:mo>,</mml:mo><mml:mn>1</mml:mn><mml:mo stretchy="false">]</mml:mo><mml:mspace width="8.1em"/><mml:mtext>for</mml:mtext><mml:mspace width="0.3em"/><mml:mtext>all</mml:mtext><mml:mspace width="0.2em"/><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi><mml:mo>,</mml:mo></mml:mrow></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mrow><mml:mspace width="2.8em"/><mml:mstyle displaystyle="true"><mml:munder><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi></mml:mrow></mml:munder><mml:mrow><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>u</mml:mi><mml:mrow><mml:mi>r</mml:mi><mml:mo>,</mml:mo><mml:mi>j</mml:mi></mml:mrow></mml:msub><mml:mo>≤</mml:mo><mml:mspace width="0.1em"/><mml:msub><mml:mi>U</mml:mi><mml:mi>r</mml:mi></mml:msub><mml:mspace width="9.1em"/><mml:mtext>for</mml:mtext><mml:mspace width="0.3em"/><mml:mtext>all</mml:mtext><mml:mspace width="0.3em"/><mml:mi>r</mml:mi><mml:mo>∈</mml:mo><mml:mi>R</mml:mi><mml:mo>,</mml:mo></mml:mrow></mml:mstyle></mml:mrow><mml:mspace width="1.3em"/><mml:mo stretchy="false">(</mml:mo><mml:mn>2</mml:mn><mml:mo stretchy="false">)</mml:mo></mml:mtd></mml:mtr></mml:mtable></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mtable><mml:mtr><mml:mtd><mml:mrow><mml:mspace width="7em"/><mml:msub><mml:mi>δ</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>≤</mml:mo><mml:mspace width="0.2em"/><mml:mfrac><mml:mrow><mml:mstyle displaystyle="true"><mml:msub><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi></mml:mrow></mml:msub><mml:mrow><mml:mtext> </mml:mtext><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>z</mml:mi><mml:mrow><mml:mi>f</mml:mi><mml:mo>,</mml:mo><mml:mi>j</mml:mi></mml:mrow></mml:msub></mml:mrow></mml:mstyle></mml:mrow><mml:mrow><mml:mstyle displaystyle="true"><mml:msub><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:msup><mml:mi>J</mml:mi><mml:mi>o</mml:mi></mml:msup></mml:mrow></mml:msub><mml:mrow><mml:mspace width="0.2em"/><mml:msub><mml:mi>z</mml:mi><mml:mrow><mml:mi>f</mml:mi><mml:mo>,</mml:mo><mml:mi>j</mml:mi></mml:mrow></mml:msub></mml:mrow></mml:mstyle></mml:mrow></mml:mfrac><mml:mspace width="4.4em"/><mml:mtext>for</mml:mtext><mml:mspace width="0.3em"/><mml:mtext>all</mml:mtext><mml:mspace width="0.2em"/><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi><mml:mo>,</mml:mo></mml:mrow><mml:mspace width="1.2em"/><mml:mo stretchy="false">(</mml:mo><mml:mn>3</mml:mn><mml:mo stretchy="false">)</mml:mo></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mrow><mml:mspace width="7em"/><mml:msub><mml:mi>γ</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mo>≤</mml:mo><mml:mspace width="0.2em"/><mml:msub><mml:mi>δ</mml:mi><mml:mi>f</mml:mi></mml:msub><mml:mspace width="8.8em"/><mml:mtext>for</mml:mtext><mml:mspace width="0.3em"/><mml:mtext>all</mml:mtext><mml:mspace width="0.2em"/><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi><mml:mo>.</mml:mo></mml:mrow><mml:mspace width="1.1em"/><mml:mo stretchy="false">(</mml:mo><mml:mn>4</mml:mn><mml:mo stretchy="false">)</mml:mo></mml:mtd></mml:mtr></mml:mtable></mml:mtd></mml:mtr></mml:mtable></mml:math>
+</inline-formula>
+</td><td align="left" colspan="1" rowspan="1" valign="top">
+<bold>Variables:</bold>
+<break/>
+<break/>binary (
+<italic>x
+<sub>j</sub>
+</italic>)
+<sub>
+<italic>j</italic>∈
+<italic>J</italic>
+</sub> :
+<break/>do we schedule job
+<italic>j</italic> ∈
+<italic>J</italic>?
+<break/>
+<break/>binary (
+<italic>γ</italic>
+<sub>
+<italic>f</italic>
+</sub>)
+<sub>
+<italic>f</italic>∈
+<italic>F</italic>
+</sub> :
+<break/>can we delete file
+<italic>f</italic> ∈
+<italic>F</italic>?
+<break/>
+<break/>continuous (
+<italic>δ
+<sub>f</sub>
+</italic>)
+<sub>
+<italic>f</italic>∈
+<italic>F</italic>
+</sub> ∈ [0, 1]:
+<break/>lifetime fraction of
+<italic>f</italic> ; see (
+<xref rid="M2" ref-type="other">3</xref>)
+<break/>
+<break/>
+<bold>Parameters:</bold>
+<break/>
+<break/>        
+<italic>p
+<sub>j</sub>
+</italic> ∈ ℕ : priority of job
+<italic>j</italic> ∈
+<italic>J</italic>
+<break/>      
+<italic>u
+<sub>r,j</sub>
+</italic> ∈ ℕ :
+<italic>j</italic>’s usage of resource
+<italic>r</italic>
+<break/>              
+<italic>z
+<sub>f,j</sub>
+</italic> : does job
+<italic>j</italic> ∈
+<italic>J
+<sup>o</sup>
+</italic> need file
+<italic>f</italic> ?
+<break/>       
+<italic>U
+<sub>r</sub>
+</italic> ∈ ℕ : free capacity of resource
+<italic>r</italic>
+<break/>        
+<italic>S
+<sub>f</sub>
+</italic> ∈ ℕ : size of file
+<italic>f</italic>
+<break/>         
+<italic>S</italic> ∈ ℕ : sum of file sizes
+<inline-formula>
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="M3" display="inline" overflow="scroll"><mml:mrow><mml:mstyle displaystyle="true"><mml:msub><mml:mo>∑</mml:mo><mml:mi>f</mml:mi></mml:msub><mml:mrow><mml:msub><mml:mi>S</mml:mi><mml:mi>f</mml:mi></mml:msub></mml:mrow></mml:mstyle></mml:mrow></mml:math>
+</inline-formula>
+</td></tr></tbody></table></table-wrap><p>We solve the scheduling problem via a mixed integer linear program (MILP) as follows. Let
+<italic>R</italic> be the set of resources used in the workflow (e.g., CPU cores and memory). By default, Snakemake only considers CPU cores which we indicate with c, i.e.,
+<italic>R</italic> = {c}. Let
+<italic>F</italic> be the set of temporary files that are currently present. We first define constants for each pending job
+<italic>j</italic> ∈
+<italic>J</italic>: Let
+<italic>p
+<sub>j</sub>
+</italic> ∈ ℕ be its priority, let
+<italic>u
+<sub>r,j</sub>
+</italic> ∈ ℕ be its usage of resource
+<italic>r</italic> ∈
+<italic>R</italic>, and let
+<italic>z
+<sub>f,j</sub>
+</italic> ∈ {0, 1} indicate whether it needs temporary file
+<italic>f</italic> ∈
+<italic>F</italic> as input (
+<italic>z
+<sub>f,j</sub>
+</italic> = 1) or not (
+<italic>z
+<sub>f,j</sub>
+</italic> = 0). Further, let
+<italic>U
+<sub>r</sub>
+</italic> be the free capacity of resource
+<italic>r</italic> ∈
+<italic>R</italic> (initially what is provided to Snakemake on the command line; later what is left, given resources already used in running jobs). Let
+<italic>S
+<sub>f</sub>
+</italic> be the size of file
+<italic>f</italic> ∈
+<italic>F</italic>, and let
+<inline-formula>
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="M1" display="inline" overflow="scroll"><mml:mrow><mml:mi>S</mml:mi><mml:mspace width="0.2em"/><mml:mo>:</mml:mo><mml:mtext>=</mml:mtext><mml:mstyle displaystyle="true"><mml:msub><mml:mo>∑</mml:mo><mml:mrow><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:mi>F</mml:mi></mml:mrow></mml:msub><mml:mrow><mml:msub><mml:mi>S</mml:mi><mml:mi>f</mml:mi></mml:msub></mml:mrow></mml:mstyle></mml:mrow></mml:math>
+</inline-formula> be be total temporary file size (measured in some reasonable unit, such as MB).</p><p>Next, we define indicator variables
+<italic>x
+<sub>j</sub>
+</italic> ∈ {0, 1}, for each job
+<italic>j</italic> ∈
+<italic>J</italic>, indicating whether a job is selected for execution (1) or not (0). For each temporary file
+<italic>f</italic> ∈
+<italic>F</italic>, we define a variable
+<italic>δ
+<sub>f</sub>
+</italic> ∈ [0, 1] indicating the fraction of consuming jobs that will be scheduled among all open jobs. We also call this variable the lifetime fraction of temporary file
+<italic>f</italic> . In other words,
+<italic>δ
+<sub>f</sub>
+</italic> = 1 means that all consuming jobs will be completed after this scheduling round has been processed, such that the lifetime of that file is over and it can be deleted. To indicate the latter, we further define a binary variable
+<italic>γ
+<sub>f</sub>
+</italic> ∈ {0,1}, with
+<italic>γ
+<sub>f</sub>
+</italic> = 1 representing the case that
+<italic>f</italic> can indeed be deleted, in other words,
+<italic>γ
+<sub>f</sub>
+</italic> = 1 ⇔
+<italic>δ
+<sub>f</sub>
+</italic> = 1.</p><p>Then, the scheduling problem can be written as the MILP depicted in
+<xref rid="T1" ref-type="table">Table 1</xref>. The maximization optimizes four criteria, represented by four separate terms in (
+<xref rid="M2" ref-type="other">1</xref>). First, we strive to prefer jobs with high priority. Second, we aim to maximize the number of used cores, i.e. the extent of parallelization. Third, we aim to delete existing temporary files as soon as possible. Fourth, we try to reduce the lifetime of temporary files that cannot be deleted in this pass.</p><p>We consider these four criteria in lexicographical order. In other words, priority is most important, only upon ties do we consider parallelization. Given ties while optimizing parallelization, we consider the ability to delete temporary files. And only given ties when considering the latter, we take the lifetime of all temporary files that cannot be deleted immediately into account. Technically, this order is enforced by multiplying each criterion sum with a value that is at least as high as the maximum value that the equation right of it can acquire. Unless the user explicitly requests otherwise, all jobs have the same priority, meaning that in general the optimization problem maximizes the number of used cores while trying to remove as many temporary files as possible.</p><p>The constraints (
+<xref rid="M2" ref-type="other">2</xref>)–(
+<xref rid="M2" ref-type="other">4</xref>) ensure that the variables have the intended meaning and that the computed schedule does not violate resource constraints. Constraint (
+<xref rid="M2" ref-type="other">2</xref>) ensures that the available amount
+<italic>U
+<sub>r</sub>
+</italic> of each resource
+<italic>r</italic> ∈
+<italic>R</italic> is not exceeded by the selection. Constraint (
+<xref rid="M2" ref-type="other">3</xref>) (together with the fact that
+<italic>δ
+<sub>f</sub>
+</italic> is being maximized) ensures that
+<italic>δ
+<sub>f</sub>
+</italic> is ineed the lifetime fraction of temporary file
+<italic>f</italic> ∈
+<italic>F</italic>. Note that the sum in the denominator extends over all open jobs, while the numerator only extends over pending jobs. Constraint (
+<xref rid="M2" ref-type="other">4</xref>) (together with the fact that
+<italic>γ
+<sub>f</sub>
+</italic> is being maximized) ensures that
+<italic>γ
+<sub>f</sub>
+</italic> = 0 if and only if
+<italic>δ
+<sub>f</sub>
+</italic> &lt; 1 and hence calculates whether temporary file
+<italic>f</italic> ∈
+<italic>F</italic> can be deleted.</p><p>Additional considerations and alternatives, which may be implemented in subsequent releases of Snakemake, are discussed in
+<xref rid="s3.4" ref-type="other">subsection 3.4</xref>.</p><p id="s2.5.2">
+<bold>
+<italic>2.5.2 Caching between workflows.</italic>
+</bold> While data analyses usually entail the handling of multiple datasets or samples that are specific to a particular project, they often also rely on retrieval and post-processing of common datasets. For example, in the life sciences, such datasets include reference genomes and corresponding annotations. Since such datasets potentially reoccur in many analyses conducted in a lab or at an institute, re-executing the analysis steps for retrieval and post-processing of common datasets as part of individual analyses would waste both disk space and computation time.</p><p>Historically, the solution in practice was to compile shared resources with post-processed datasets that could be referred to from the workflow definition. For example, in the life sciences, this has led to the Illumina iGenomes resource (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://support.illumina.com/sequencing/sequencing_software/igenome.html" ext-link-type="uri">https://support.illumina.com/sequencing/sequencing_software/igenome.html</ext-link>) and the GATK resource bundle (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle" ext-link-type="uri">https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle</ext-link>).</p><p>In addition, in order to provide a more flexible way of selection and retrieval for such shared resources, so-called “reference management” systems have been published, like Go Get Data (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://gogetdata.github.io" ext-link-type="uri">https://gogetdata.github.io</ext-link>) and RefGenie (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://refgenie.databio.org" ext-link-type="uri">http://refgenie.databio.org</ext-link>). Here, the logic for retrieval and post-processing is curated in a set of recipes or scripts, and the resulting resources can be automatically retrieved via command line utilities. The downside of all these approaches is that the transparency of the data analysis is hampered since the steps taken to obtain the used resources are hidden and less accessible for the reader of the data analysis.</p><p>Snakemake provides a new, generic approach to the problem which does not have this downside (see
+<xref rid="f5" ref-type="fig">Figure 5</xref>). Leveraging workflow-inherent information, Snakemake can calculate a hash value for each job that unambiguously captures exactly how an output file is generated, prior to actually generating the file. This hash can be used to store and lookup output files in a central cache (e.g., a folder on the same machine or in a remote storage). For any output file in a workflow, if the corresponding rule is marked as eligible for caching, Snakemake can obtain the file from the cache if it has been created before in a different workflow or by a different user on the same system, thereby saving computation time, as well as disk space (on local machines, the file can be linked instead of copied).</p><fig id="f5" position="float"><?disp-level 3?><label>Figure 5. </label><caption><title>Blockchain-hashing based between workflow caching scheme of Snakemake.</title><p>If a job is eligible for caching, its code, parameters, raw input files, software environment and the hashes of its dependencies are used to calculate a SHA-256 hash value, under which the output files are stored in a central cache. Subsequent runs of the same job (with the same dependencies) in other workflows can skip the execution and directly take the output files from the cache.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0004.jpg"><?cloudpmc-path blobs/e1e9/12457899/a2744a4c38b1/f1000research-10-173023-g0004.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 1504?><?original-width 3602?><?scaled-height 301?><?scaled-width 720?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0004.gif"><?cloudpmc-path blobs/e1e9/12457899/e3bb9c149bbc/f1000research-10-173023-g0004.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>The hash value is calculated in the following way. Let
+<italic>J</italic> be the set of jobs of a workflow. For any job
+<italic>j</italic> ∈
+<italic>J</italic>, let
+<italic>c
+<sub>j</sub>
+</italic> denote its code (shell command, script, wrapper, or notebook), let
+<italic>P
+<sub>j</sub>
+</italic> = {(
+<italic>k
+<sub>i</sub>
+</italic>,
+<italic>v
+<sub>i</sub>
+</italic>) |
+<italic>i</italic> = 0,...,
+<italic>m</italic>} be its set of parameters (with key
+<italic>k
+<sub>i</sub>
+</italic> and JSON-encoded value
+<italic>v
+<sub>i</sub>
+</italic>), let
+<italic>F
+<sub>j</sub>
+</italic> be its set of input files that are not created by any other job, and let
+<italic>s
+<sub>j</sub>
+</italic> be a string describing the associated software environment (either a container unique resource identifier, a Conda environment definition, or both). Then, assuming that job
+<italic>j</italic> ∈
+<italic>J</italic> with dependencies
+<italic>D
+<sub>j</sub>
+</italic> ⊂
+<italic>J</italic> is the job of interest, we can calculate the hash value as</p><disp-formula id="e"><mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="math" display="block" overflow="scroll"><mml:mtable columnalign="left"><mml:mtr><mml:mtd><mml:mi>h</mml:mi><mml:mo stretchy="false">(</mml:mo><mml:mi>j</mml:mi><mml:mo stretchy="false">)</mml:mo><mml:mo>=</mml:mo><mml:msup><mml:mi>h</mml:mi><mml:mo>′</mml:mo></mml:msup><mml:mrow><mml:mo>(</mml:mo><mml:mrow><mml:mrow><mml:mo>(</mml:mo><mml:mrow><mml:mstyle displaystyle="true" mathsize="140%"><mml:munderover><mml:mo>⊙</mml:mo><mml:mrow><mml:mi>i</mml:mi><mml:mo>=</mml:mo><mml:mn>0</mml:mn></mml:mrow><mml:mi>m</mml:mi></mml:munderover></mml:mstyle><mml:msub><mml:mi>k</mml:mi><mml:mi>i</mml:mi></mml:msub><mml:mo>⊙</mml:mo><mml:msub><mml:mi>v</mml:mi><mml:mi>i</mml:mi></mml:msub></mml:mrow><mml:mo>)</mml:mo></mml:mrow><mml:mo>⊙</mml:mo><mml:mspace width="0.2em"/><mml:msub><mml:mi>c</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>⊙</mml:mo></mml:mrow></mml:mrow></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mspace width="4.5em"/><mml:mrow><mml:mo>(</mml:mo><mml:mrow><mml:mstyle displaystyle="true" mathsize="140%"><mml:munder><mml:mo>⊙</mml:mo><mml:mrow><mml:mi>f</mml:mi><mml:mo>∈</mml:mo><mml:msub><mml:mi>F</mml:mi><mml:mi>j</mml:mi></mml:msub></mml:mrow></mml:munder></mml:mstyle><mml:msup><mml:mi>h</mml:mi><mml:mo>′</mml:mo></mml:msup><mml:mo stretchy="false">(</mml:mo><mml:mi>f</mml:mi><mml:mo stretchy="false">)</mml:mo></mml:mrow><mml:mo>)</mml:mo></mml:mrow><mml:mo>⊙</mml:mo><mml:mspace width="0.2em"/><mml:msub><mml:mi>s</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo>⊙</mml:mo></mml:mtd></mml:mtr><mml:mtr><mml:mtd><mml:mspace width="4.5em"/><mml:mrow><mml:mrow><mml:mrow><mml:mo>(</mml:mo><mml:mrow><mml:mstyle displaystyle="true" mathsize="140%"><mml:munder><mml:mo>⊙</mml:mo><mml:mrow><mml:msup><mml:mi>j</mml:mi><mml:mo>′</mml:mo></mml:msup><mml:mo>∈</mml:mo><mml:msub><mml:mi>D</mml:mi><mml:mi>j</mml:mi></mml:msub></mml:mrow></mml:munder></mml:mstyle><mml:mi>h</mml:mi><mml:mo stretchy="false">(</mml:mo><mml:msup><mml:mi>j</mml:mi><mml:mo>′</mml:mo></mml:msup><mml:mo stretchy="false">)</mml:mo></mml:mrow><mml:mo>)</mml:mo></mml:mrow></mml:mrow><mml:mo>)</mml:mo></mml:mrow></mml:mtd></mml:mtr></mml:mtable></mml:math></disp-formula><p>with
+<italic>h′</italic> being the SHA-256
+<sup>
+<xref rid="ref-38" ref-type="bibr">38</xref>
+</sup> hash function, ⊙ being the string concatenation, and
+<inline-formula>
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="M" display="inline" overflow="scroll"><mml:mo mathsize="140%">⊙</mml:mo></mml:math>
+</inline-formula> being the string concatenation of its operands in lexicographic order.</p><p>The hash function
+<italic>h</italic>(
+<italic>j</italic>) comprehensively describes everything that affects the content of the output files of job
+<italic>j</italic>, namely code, parameters, raw input files, the software environment and the input generated by jobs it depends on. For the latter, we recursively apply the hash function
+<italic>h</italic> again. In other words, for each dependency
+<italic>j′</italic> ∈
+<italic>D
+<sub>j</sub>
+</italic> we include a hash value into the hash of job
+<italic>j</italic>, which is in fact the hashing principle behind blockchains used for cryptocurrency
+<sup>
+<xref rid="ref-39" ref-type="bibr">39</xref>
+</sup>. The hash is only descriptive if the workflow developer ensures that the cached result is generated in a deterministic way. For example, downloading from a URL that yields data which may change over time should be avoided.</p><p id="s2.5.3">
+<bold>
+<italic>2.5.3 Graph partitioning.</italic>
+</bold> A data analysis workflow can contain diverse compute jobs, some of which may be long-running, and some which may complete quickly. When executing a Snakemake workflow in a cluster or cloud setting, by default, every job will be submitted separately to the underlying queuing system. For short-running jobs, this can result in a considerable overhead, as jobs wait in a queue, and may also incur additional delays or cost when accessing files from remote storage or network file systems. To minimize such overhead, Snakemake offers the ability to partition the DAG of jobs into subgraphs that will be submitted together, as a single cluster or cloud job.</p><p>Partitioning happens by assigning rules to groups (see
+<xref rid="f6" ref-type="fig">Figure 6</xref>). Upon execution, Snakemake determines connected subgraphs with the same assigned group for each job and submits such subgraphs together (as a so called
+<italic>group job</italic>) instead of submitting each job separately. For each group, it is in addition possible to define how many connected subgraphs shall be spanned when submitting (one by default). This way, it is possible to adjust the partition size to the needs of the available computational platform. The resource usage of a group job is determined by sorting involved jobs topologically, summing resource usage per level and taking the maximum over all levels (except for the estimation of the
+<monospace>runtime</monospace> resource, for which vice versa the maximum will be taken per level, and the sum over all levels).</p><fig id="f6" position="float"><?disp-level 3?><label>Figure 6. </label><caption><title>Job graph partitioning by assigning rules to groups.</title><p>Two rules of the example workflow (
+<xref rid="f3" ref-type="fig">Figure 3a</xref>) are grouped together, (
+<bold>a</bold>) spanning one connected component, (
+<bold>b</bold>) spanning two connected components, and (
+<bold>c</bold>) spanning five connected components. Resulting submitted group jobs are represented as grey boxes.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0005.jpg"><?cloudpmc-path blobs/e1e9/12457899/60ecd6ac6a3e/f1000research-10-173023-g0005.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 2577?><?original-width 6922?><?scaled-height 286?><?scaled-width 769?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0005.gif"><?cloudpmc-path blobs/e1e9/12457899/4257732cbf75/f1000research-10-173023-g0005.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p id="s2.5.4">
+<bold>
+<italic>2.5.4 Streaming.</italic>
+</bold> Sometimes, intermediate results of a data analysis can be huge, but not important enough to store persistently on disk. Apart from the option to mark such files as temporary so that Snakemake will automatically delete them once no longer needed, it is also possible to instruct Snakemake to never store them on disk at all by directly streaming their content from the producing job to to the consuming job. This requires the producing and consuming jobs to run at the same time on the same computing node (then, the output of the producer can be written to a small in-memory buffer; on Unix, this is called a named pipe). Snakemake ensures this by submitting producer and consumer as a group job (see
+<xref rid="s2.5.3" ref-type="other">subsubsection 2.5.3</xref>).</p></sec></sec><sec id="s3" disp-level="1"><title>3 Further considerations</title><sec id="sec10" disp-level="2"><title>3.1 Workflow composition</title><p id="s3.1">Upon development, data analyses are usually crafted with a particular aim in mind, for example being able to test a particular hypothesis, to find certain patterns in a given data type, etc. In particular with larger, long-running scientific projects, it can happen that data becomes increasingly multi-modal, encompassing multiple, orthogonal types that need completely different analyses. While a framework like Snakemake easily allows to develop a large integrative analyses over such diverse data types, such an analysis can also become very specific to a particular scientific project. When aiming for re-use of an analysis, it is often beneficial to keep it rather specific to some data type or not extend it beyond a common scope. Via the declaration of external workflows as modules, integration of such separately maintained workflows is well supported in Snakemake (
+<xref rid="f7" ref-type="fig">Figure 7</xref>). By referring to a local or remote Snakefile (
+<xref rid="f7" ref-type="fig">Figure 7</xref>, line 3–4) a workflow module can be declared, while configuration is passed as a Python dictionary object (line 5). The usage of all or specific rules from the workflow module can be declared (line 7), and properties of individual rules can be overwritten (e.g.,
+<monospace>params</monospace>,
+<monospace>input</monospace>,
+<monospace>output</monospace>, line 9–11). This way, as many external workflows as needed can be composed into a new data analysis (line 13–17). Optionally, in order to avoid name clashes, rules can be renamed with the
+<monospace>as</monospace> keyword (line 17), analogously to the Python import mechanism. Moreover, the external workflows can be easily extended with further rules that generate additional output (line 19–27).</p><fig id="f7" position="float"><?disp-level 3?><label>Figure 7. </label><caption><title>Workflow composition capabilities of Snakemake.</title><p>Single or multiple external workflows can be declared as modules, along with the selection of all or specific rules. Properties of rules can be overwritten, and the analysis can be extended with further rules.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0006.jpg"><?cloudpmc-path blobs/e1e9/12457899/0bf52204e5b7/f1000research-10-173023-g0006.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 3212?><?original-width 3442?><?scaled-height 713?><?scaled-width 764?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0006.gif"><?cloudpmc-path blobs/e1e9/12457899/62c33c5da1ec/f1000research-10-173023-g0006.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>This way, both the plain use as well as extension and modification becomes immediately transparent from the source code. Often, data analyses extend beyond a template or production analysis that seemed appropriate at the beginning (at latest during the review of a publication). Hence, Snakemake’s workflow composition mechanism is also appropriate for the simple application of a published data analysis pipeline on new data. By declaring usage of the pipeline as a module as shown above, both the plain execution with custom configuration as well as an extension or modification becomes transparent. Moreover, when maintaining the applied analysis in a version controlled (e.g. git) repository, it does not need to host a copy of the source code of the original pipeline, just the customized configuration and any modifications.</p></sec><sec id="sec11" disp-level="2"><title>3.2 Advanced workflow design patterns</title><p id="s3.2">
+<xref rid="f8" ref-type="fig">Figure 8</xref> shows advanced design patterns which are less common but useful in certain situations. For brevity, only rule properties that are necessary to understand each example are shown (e.g. omitting log directives and shell commands or script directives). Below, we explain each example in detail.</p><fig id="f8" position="float"><?disp-level 3?><label>Figure 8. </label><caption><title>Additional design patterns for Snakemake workflows.</title><p>For brevity only rule properties that are necessary to understand each example are shown (e.g. omitting log directives and shell commands or script directives). (
+<bold>a</bold>) scatter/gather process, (
+<bold>b</bold>) streaming, (
+<bold>c</bold>) non-file parameters, (
+<bold>d</bold>) iteration, (
+<bold>e</bold>) sample sheet based configuration, (
+<bold>f</bold>) conditional execution, (
+<bold>g</bold>) benchmarking, (
+<bold>h</bold>) parameter space exploration. See
+<xref rid="s3.2" ref-type="other">subsection 3.2</xref> for details.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0007.jpg"><?cloudpmc-path blobs/e1e9/12457899/42de58ee4f6c/f1000research-10-173023-g0007.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 8631?><?original-width 7200?><?scaled-height 959?><?scaled-width 800?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0007.gif"><?cloudpmc-path blobs/e1e9/12457899/f1c163dcc154/f1000research-10-173023-g0007.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>
+<bold>Scatter/gather processes (
+<xref rid="f8" ref-type="fig">Figure 8a</xref>)</bold>. Snakemake’s ability to employ arbitrary Python code for defining a rule’s input and output files already enables any kind of scattering, gathering, and aggregations in workflows. Nevertheless, it can be more readable and scalable to use Snakemake’s explicit support for scatter/gather processes. A Snakemake workflow can have any number of such processes, each of which has a name (here
+<monospace>someprocess</monospace>). In this example, the rule
+<monospace>scatter</monospace> (line 4) splits some data into
+<italic>n</italic> items; the rule
+<monospace>step2</monospace> (line 8) is applied to each item; the rule
+<monospace>gather</monospace> (line 14) aggregates over the outputs of
+<monospace>step2</monospace> for each item. Thereby,
+<italic>n</italic> is defined via the
+<monospace>scattergather</monospace> directive (line 1) at the beginning, which sets
+<italic>n</italic> for each scatter/gather process in the workflow. In addition,
+<italic>n</italic> can be set via the command line via the flag
+<monospace>--set-scatter</monospace>. For example, here, we could set the number of scatter items to 16 by specifying
+<monospace>--set-scatter someprocess=16</monospace>. This enables the user to better scale the data analysis workflow to its computing platform, beyond the defaults provided by the workflow designer.</p><p>
+<bold>Streaming (
+<xref rid="f8" ref-type="fig">Figure 8b</xref>)</bold>. Snakemake allows to stream output between jobs, instead of writing it to disk (see
+<xref rid="s2.5.4" ref-type="other">subsubsection 2.5.4</xref>). Here, the output of rule
+<monospace>step1</monospace> (line 1) and
+<monospace>step2</monospace> (line 7) is streamed into rule
+<monospace>step3</monospace> (line 13).</p><p>
+<bold>Non-file parameters (
+<xref rid="f8" ref-type="fig">Figure 8c</xref>)</bold>. Data analysis steps can need additional non-file input in the form of parameters, that are for example obtained from the workflow configuration (see
+<xref rid="s2.1" ref-type="other">subsection 2.1</xref>). Both input files and such non-file parameters can optionally be defined via a Python function, which is evaluated for each job, when wildcard values are known. In this example, we define a lambda expression (an anonymous function in Python), that retrieves a threshold depending on the value of the wildcard sample (
+<monospace>w.sample</monospace>, line 7). Wildcard values are passed as the first positional argument to such functions (here
+<monospace>w</monospace>, line 7).</p><p>
+<bold>Iteration (
+<xref rid="f8" ref-type="fig">Figure 8d</xref>).</bold> Sometimes, a certain step in a data analysis workflow needs to be applied iteratively. Snakemake allows to model defining by setting the iteration count variable as a wildcard (here
+<monospace>{i}</monospace>, line 16). Then, an input function can be used to either request the output of the previous iteration (if
+<monospace>i &gt; 0</monospace>, line 10) or the initial data (if
+<monospace>i == 0</monospace>, line 8). Finally, in the rule that requests the final iteration result, the wildcard
+<monospace>{i}</monospace> is set to the desired count (here
+<monospace>10</monospace>, line 3).</p><p>
+<bold>Semantic helper functions (
+<xref rid="f8" ref-type="fig">Figure 8e</xref>).</bold> Snakemake allows to incorporate dynamic Python code for determining input files or parameters, by refering to functions via their name (cf.
+<xref rid="f8" ref-type="fig">Figure 8d,g</xref>). While this offers the full power of Python to for example implement aggregations or branching decisions, certain patterns reoccur for many workflows. To simplify those, Snakemake offers semantic helper functions
+<sup>
+<xref rid="FN15" ref-type="other">15</xref>
+</sup> which allow to avoid the definition of custom Python functions and implement certain logic in a semantically meaningful way inside of the rule definition. For example, in
+<xref rid="f8" ref-type="fig">Figure 8e</xref>, we specify that the input of the rule
+<monospace>somestep</monospace> is either
+<monospace>"results/something/{dataset}.txt"</monospace> or
+<monospace>"results/something_else/{dataset}.txt"</monospace>. The decision depends on a boolean value that is retrieved by accessing the key with the value of the wildcard
+<monospace>{dataset}</monospace> in the section
+<monospace>something</monospace> from the given
+<monospace>config</monospace> Python dictionary. Thereby this access in encoded as a so-called dpath
+<sup>
+<xref rid="FN16" ref-type="other">16</xref>
+</sup>, which is a Python interpretation of the XML path language
+<sup>
+<xref rid="FN17" ref-type="other">17</xref>
+</sup>. In other words, the given dictionary (or hierarchy of dictionaries) is interpreted as a tree and the access is encoded as a path from the root to some node while tree nodes are identified by their keys in the dictionary tree, separated by slashes.</p><p>
+<bold>Sample sheet based configuration (
+<xref rid="f8" ref-type="fig">Figure 8f</xref>)</bold>. Often, scientific experiments entail multiple samples, for which meta-information is known (e.g. gender, tissue etc. in biomedicine). Portable encapsulated projects (PEPs,
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://pep.databio.org" ext-link-type="uri">https://pep.databio.org</ext-link>) are an approach to standardize such information and provide them in a shareable format. Snakemake workflows can be directly integrated with PEPs, thereby allowing to configure them via meta-information that is contained in the sample sheets defined by the PEP. Here, a pepfile (line 1) along with a validation schema (line 2) is defined, followed by an aggregation over all samples defined in the contained sample sheet.</p><p>
+<bold>Conditional execution (
+<xref rid="f8" ref-type="fig">Figure 8g</xref>)</bold>. By default, Snakemake determines the entire DAG of jobs upfront, before the first job is executed. However, sometimes the analysis path that shall be taken depends on some intermediate results. For example, this is the case when filtering samples based on quality control criteria. At the beginning of the data analysis, some quality control (QC) step is performed, which yields QC values for each sample. The actual analysis that shall happen afterwards might be only suitable for samples that pass the QC. Hence, one might have to filter out samples that do not pass the QC. Since the QC is an intermediate result of the same data analysis, it can be necessary to determine the part of the DAG that comes downstream of the QC only after QC has been finalized. Of course, one option is to separate QC and the actual analysis into two workflows, or defining a separate target rule for QC, such that it can be manually completed upfront, before the actual analysis is started. Alternatively, if QC shall happen automatically as part of the whole workflow, one can make use of Snakemake’s conditional execution capabilities. In the example, we define that the
+<monospace>qc</monospace> rule shall be a so-called
+<monospace>checkpoint</monospace>. Rules can depend on such
+<monospace>checkpoints</monospace> by obtaining their output from a global
+<monospace>checkpoints</monospace> object (line 2), that is accessed inside of a function, which is passed to the
+<monospace>input</monospace> directive of the rule (line 11). This function is re-evaluated after the checkpoint has been executed (and its output files are present), thereby allowing to inspect the content of the checkoint’s output files, and decide about the input files based on that. In this example, the checkpoint rule
+<monospace>qc</monospace> creates a TSV file, which the function loads, in order to extract only those samples for which the column
+<monospace>"some-value"</monospace> contains a value greater than 90 (line 6). Only for those samples, the file
+<monospace>"results/processed/{sample}.txt"</monospace> is requested, which is then generated by applying the rule
+<monospace>process</monospace> for each of these samples.</p><p>
+<bold>Benchmarking (
+<xref rid="f8" ref-type="fig">Figure 8h</xref>
+</bold>). Sometimes, a data analysis entails the benchmarking of certain tools in terms of runtime, CPU, and memory consumption. Snakemake directly supports such benchmarking by defining a
+<monospace>benchmark</monospace> directive in a rule (line 7). This directive takes a path to a TSV file. Upon execution of a job spawned from such a rule, Snakemake will constantly measure CPU and memory consumption, and store averaged results together with runtime information into the given TSV file. Benchmark files can be input to other rules, for example in order to generate plots or summary statistics.</p><p>
+<bold>Parameter space exploration (
+<xref rid="f8" ref-type="fig">Figure 8i</xref>)</bold>. In Python (and therefore also with Snakemake), large parameter spaces can be represented very well via Pandas
+<sup>
+<xref rid="ref-40" ref-type="bibr">40</xref>,
+<xref rid="ref-41" ref-type="bibr">41</xref>
+</sup> data frames. When such a parameter space shall be explored by the application of a set of rules to each instance of the space (i.e., each row of the data frame), the idiomatic approach in Snakemake is to encode each data frame column as a wildcard and request all occuring combinations of values (i.e., the data frame rows), by some consuming rule. However, with large parameter spaces that have a lot of columns, the wildcard expressions could become cumbersome to write down explicitly in the Snakefile. Therefore, Snakemake provides a helper called
+<monospace>Paramspace</monospace>, which can wrap a Pandas data frame (this functionality was inspired by the JUDI workflow management system
+<sup>
+<xref rid="ref-16" ref-type="bibr">16</xref>
+</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://pyjudi.readthedocs.io" ext-link-type="uri">https://pyjudi.readthedocs.io</ext-link>). The helper allows to retrieve a wildcard pattern (via the property
+<monospace>wildcard_pattern</monospace>) that encodes each column of the data frame in the form
+<monospace>name~{name}</monospace> (i.e., column name followed by the wildcard/wildcard value). The wildcard pattern can be formatted into input or output file names of rules (line 15). The method
+<monospace>instance</monospace> of the
+<monospace>Paramspace</monospace> object, automatically returns the corresponding data frame row (as a Python
+<monospace>dict</monospace>) for given wildcard values (here, that method is automatically evaluated by Snakemake for each instance of the rule
+<monospace>simulate</monospace>, line 17). Finally, aggregation over a parameter space becomes possible via the property
+<monospace>instance_patterns</monospace>, which retrieves a concrete pattern of above form for each data frame row. Using the
+<monospace>expand</monospace> helper, these patterns can be formatted into a file path (line 8–11), thereby modelling an aggregation over the entire parameter space. Naturally, filtering rows or columns on the paramspace via the usual Pandas methods allows to generate sub-spaces.</p></sec><sec id="sec12" disp-level="2"><title>3.3 Readability</title><p id="s3.3">Statements in Snakemake workflow definitions fall into seven categories:</p><list list-type="label"><list-item><label>1.</label><p>a natural language word, followed by a colon (e.g.
+<monospace>input:</monospace> and
+<monospace>output:</monospace>),</p></list-item><list-item><label>2.</label><p>the word “rule”, followed by a name and a colon (e.g.
+<monospace>rule convert_to_pdf:</monospace>),</p></list-item><list-item><label>3.</label><p>a quoted filename pattern (e.g.
+<monospace>"{prefix}.pdf"</monospace>),</p></list-item><list-item><label>4.</label><p>a quoted shell command,</p></list-item><list-item><label>5.</label><p>a quoted wrapper identifier,</p></list-item><list-item><label>6.</label><p>a quoted container URL</p></list-item><list-item><label>7.</label><p>a Python statement.</p></list-item></list><p>Below, we list the rationale of our assessment for each category in
+<xref rid="f3" ref-type="fig">Figure 3</xref>:</p><list list-type="label"><list-item><label>1. </label><p>The natural language word is either trivially understandable (e.g.
+<monospace>input:</monospace> and
+<monospace>output:</monospace>) or understandable with technical knowledge (
+<monospace>container:</monospace> or
+<monospace>conda:</monospace>). The colon straightforwardly shows that the content follows next. Only for the wrapper directive (
+<monospace>wrapper:</monospace>) one needs to have the Snakemake specific knowledge that it is possible to refer to publicly available tool wrappers.</p></list-item><list-item><label>2. </label><p>The word “rule” is trivially understandable, and when carefully choosing rule names, at most domain knowledge is needed for understanding such statements.</p></list-item><list-item><label>3. </label><p>Filename patterns can mostly be understood with domain knowledge, since the file extensions should tell the expert what kind of content will be used or created. We hypothesize that wildcard definitions (e.g.
+<monospace>{country}</monospace>) are straightforwardly understandable as a placeholder.</p></list-item><list-item><label>4. </label><p>Shell commands will usually need domain and technical knowledge for understanding.</p></list-item><list-item><label>5. </label><p>Wrapper identifiers can be understood with Snakemake knowledge only, since one needs to know about the central tool wrapper repository of Snakemake. Nevertheless, with only domain knowledge one can at least conclude that the mentioned tool (last part of the wrapper ID) will be used in the wrapper.</p></list-item><list-item><label>6. </label><p>A container URL will usually be understandable with technical knowledge.</p></list-item><list-item><label>7. </label><p>Python statements will either need technical knowledge or Snakemake knowledge (when using the Snakemake API, as it happens here with the expand command, which allows to aggregate over a combination of wildcard values).</p></list-item></list></sec><sec id="sec13" disp-level="2"><title>3.4 Scheduling</title><p id="s3.4">While the first releases of Snakemake used a greedy scheduler, the current implementation aims at using more efficient schedules by solving a mixed integer linear program (MILP) whenever there are free resources. The current implementation already works well; still, future releases may consider additional objectives:</p><list list-type="bullet"><list-item><p>The current formulation leads to fast removal of existing temporary files. In addition, one may control creation of temporary files in the first place, such that only limited space is occupied by temporary files at any time point during workflow execution.</p></list-item><list-item><p>It may also be beneficial to initially identify bottleneck jobs in the graph and prioritize them automatically instead of relying on the workflow author to prioritize them.</p></list-item></list><p>Because we consider different objectives hierarchically and use large constants in the objective function, currently a high solver precision is needed. If more objectives are considered in the future, an alternative hierarchical formulation may be used: First find the optimal objective value for the first (or the first two) objectives; then solve another MILP that maximizes less important objectives and ensures via constraints that the optimality of the most important objective(s) is not violated, or stays within, say, 5% of the optimal value.</p><p>We also need to mention a technical detail about the interaction between the scheduler and streams (
+<xref rid="s3.2" ref-type="other">subsection 3.2</xref>). Some jobs that take part in handling a data stream may effectively use zero cores (because they mostly wait for data and then only read or write data), i.e. they have
+<italic>u</italic>
+<sub>c,
+<italic>j</italic>
+</sub> = 0 in the MILP notation, which means that they do not contribute to the objective function. We thus replace the MILP objective term that maximizes paralellization
+<inline-formula>
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="M4" display="inline" overflow="scroll"><mml:mrow><mml:mo stretchy="false">(</mml:mo><mml:mstyle displaystyle="false"><mml:msub><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi></mml:mrow></mml:msub><mml:mrow><mml:mspace width="0.2em"/><mml:msub><mml:mi>u</mml:mi><mml:mrow><mml:mtext>c</mml:mtext><mml:mo>,</mml:mo><mml:mi>j</mml:mi></mml:mrow></mml:msub><mml:mo>⋅</mml:mo><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub><mml:mo stretchy="false">)</mml:mo></mml:mrow></mml:mstyle></mml:mrow></mml:math>
+</inline-formula> by the modified term
+<inline-formula>
+<mml:math xmlns:mml="http://www.w3.org/1998/Math/MathML" id="M5" display="inline" overflow="scroll"><mml:mrow><mml:mstyle displaystyle="false"><mml:msub><mml:mo>∑</mml:mo><mml:mrow><mml:mi>j</mml:mi><mml:mo>∈</mml:mo><mml:mi>J</mml:mi></mml:mrow></mml:msub><mml:mrow><mml:mspace width="0.2em"/><mml:mi>max</mml:mi><mml:mo>⁡</mml:mo><mml:mo>{</mml:mo><mml:msub><mml:mi>u</mml:mi><mml:mrow><mml:mtext>c</mml:mtext><mml:mo>,</mml:mo><mml:mi>j</mml:mi></mml:mrow></mml:msub><mml:mo>,</mml:mo><mml:mspace width="0.2em"/><mml:mn>1</mml:mn><mml:mo>}</mml:mo><mml:mo>⋅</mml:mo><mml:msub><mml:mi>x</mml:mi><mml:mi>j</mml:mi></mml:msub></mml:mrow></mml:mstyle></mml:mrow></mml:math>
+</inline-formula> to ensure that the weight of any
+<italic>x
+<sub>j</sub>
+</italic> within the sum is at least 1.</p></sec><sec id="sec14" disp-level="2"><title>3.5 Performance</title><p id="s3.5">When executing a data analysis workflow, running time and resource usage is dominated by the executed jobs and the performance of the libraries and tools used in these. Nevertheless, Snakemake has to process dependencies between jobs, which can incur some startup time until the actual workflow is executed. In order to provide an estimate on the amount of time and memory needed for this computation, we took the example workflow from
+<xref rid="f3" ref-type="fig">Figure 3</xref> in the main manuscript and artificially inflated it by replicating the countries in the input dataset. By this, we generated workflows of 10 to 90,000 jobs. Then, we benchmarked runtime and memory usage of Snakemake for computing the entire graph of jobs on these on a single core of an 13th Gen Intel(R) Core(TM) i7-1370P with at most 5.2 GHz, 32 GB RAM and a Western Digital PC SN740 SDDPNQD-1T00 SSD (
+<xref rid="f9" ref-type="fig">Figure 9</xref>). It can be seen that both runtime and memory increase linearly, starting from 0.5 seconds with 90 MB for 11 jobs and reaching 37 seconds with 1.1 GB for 90,000 jobs.</p><fig id="f9" position="float"><?disp-level 3?><label>Figure 9. </label><caption><title>Runtime and memory usage of Snakemake while building the graph of jobs depending on the number of jobs in the workflow.</title><p>The Snakemake workflow generating the results along with a self-contained Snakemake report that connects results and provenance information is available at
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://doi.org/10.5281/zenodo.4244143" ext-link-type="uri">https://doi.org/10.5281/zenodo.4244143</ext-link>.</p></caption><alternatives><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="image" xlink:href="f1000research-10-173023-g0008.jpg"><?cloudpmc-path blobs/e1e9/12457899/2b28c4ba4c0e/f1000research-10-173023-g0008.jpg?><?cloudpmc-bucket cdn?><?image-server-status LOAD_COMPLETED?><?original-height 3846?><?original-width 7944?><?scaled-height 384?><?scaled-width 794?></graphic><graphic xmlns:xlink="http://www.w3.org/1999/xlink" content-type="thumb" xlink:href="f1000research-10-173023-g0008.gif"><?cloudpmc-path blobs/e1e9/12457899/5aeaf39c0575/f1000research-10-173023-g0008.gif?><?cloudpmc-bucket cdn?></graphic></alternatives></fig><p>For future releases of Snakemake, we plan to further improve performance, for example by making use of PyPy (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.pypy.org" ext-link-type="uri">https://www.pypy.org</ext-link>), Mojo (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.modular.com/mojo" ext-link-type="uri">https://www.modular.com/mojo</ext-link>), or PyO3 (
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/PyO3/pyo3" ext-link-type="uri">https://github.com/PyO3/pyo3</ext-link>), and by caching dependency resolution results between subsequent invocations of Snakemake.</p></sec></sec><sec id="sec15" disp-level="1"><title>4 Conclusion</title><p>While having been almost the holy grail of data analysis workflow management in recent years and being certainly of high importance, reproducibility alone is not enough to sustain the hours of work that scientists invest in crafting data analyses. Here, we outlined how the interplay of automation, scalability, portability, readability, traceability, and documentation can help to reach beyond reproducibility, making data analyses adaptable and transparent. Adaptable data analyses can not only be repeated on the same data, but also be modified and extended for new questions or scenarios, thereby greatly increasing their value for both the scientific community and the original authors. While reproducibility is a necessary property for checking the validity of scientific results, it is not sufficient. Being able to reproduce exactly the same figure on a different machine tells us that the analysis is robust and valid from a technical perspective. However, it does not tell anything about the methodological validity (correctness of statistical assumptions, avoidance of overfitting, etc.). The latter can only be secured by having a transparent yet accessible view on the analysis code.</p><p>By analyzing its readability and presenting its modularization, portability, reporting, scheduling, caching, partitioning, and streaming abilities, we have shown how Snakemake supports all these aspects, thereby providing a comprehensive framework for sustainable data analysis, and enabling an ergonomic, unified, combined representation of any kind of analysis step, from raw data processing, to quality control and fine-grained, interactive exploration and plotting of final results.</p></sec><sec id="ack1" sec-type="ack" disp-level="1"><title>Acknowledgements</title><p>We are most grateful for the thousands of Snakemake users, their enhancement proposals, bug reports, and efforts to perform sustainable data analyses. We deeply thank all contributors to the Snakemake, Snakemake-Profile, Snakemake-Workflows, and Snakemake-Wrappers codebases. We thank Google LLC.
+for supporting the development of Snakemake’s Google Life Sciences backend with free compute and storage, as well as advise on the implementation. We thank Microsoft for supporting the development of Snakemake’s Azure Batch backend with free compute and storage. We thank Kenji Takeda for helping us to set up our Azure account for testing purposes.</p></sec><sec id="funding-statement1" xml:lang="en" disp-level="1"><title>Funding Statement</title><p>This work was supported by the Netherlands Organisation for Scientific Research (NWO) (VENI grant 016.Veni.173.076, Johannes Köster), the German Research Foundation (SFB 876, Johannes Köster and Sven Rahmann), the United States National Science Foundation Graduate Research Fellowship Program (NSF-GRFP) (Grant No. 1745303, Christopher Tomkins-Tinch), and Google LLC (Vanessa Sochat and Johannes Köster).</p><p>
+<italic>The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.</italic>
+</p></sec><sec id="fn-group1" sec-type="fn-group" disp-level="1"><fn-group><fn id="fn1"><p>[version 3; peer review: 2 approved]</p></fn></fn-group></sec><sec id="fn-group2" sec-type="fn-group" disp-level="1"><title>Footnotes</title><fn-group><fn id="fn3"><p id="FN1">
+<sup>1</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://bioconda.github.io/recipes/snakemake/README.html" ext-link-type="uri">https://bioconda.github.io/recipes/snakemake/README.html</ext-link>
+</p></fn><fn id="fn4"><p id="FN2">
+<sup>2</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.github.io/snakemake-plugincatalog" ext-link-type="uri">https://snakemake.github.io/snakemake-plugincatalog</ext-link>
+</p></fn><fn id="fn5"><p id="FN3">
+<sup>3</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.ibm.com/products/hpc-workloadmanagement" ext-link-type="uri">https://www.ibm.com/products/hpc-workloadmanagement</ext-link>
+</p></fn><fn id="fn6"><p id="FN4">
+<sup>4</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.drmaa.org" ext-link-type="uri">https://www.drmaa.org</ext-link>
+</p></fn><fn id="fn7"><p id="FN5">
+<sup>5</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://kubernetes.io" ext-link-type="uri">https://kubernetes.io</ext-link>
+</p></fn><fn id="fn8"><p id="FN6">
+<sup>6</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://cloud.google.com/batch" ext-link-type="uri">https://cloud.google.com/batch</ext-link>
+</p></fn><fn id="fn9"><p id="FN7">
+<sup>7</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://aws.amazon.com/batch" ext-link-type="uri">https://aws.amazon.com/batch</ext-link>
+</p></fn><fn id="fn10"><p id="FN8">
+<sup>8</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.ga4gh.org" ext-link-type="uri">https://www.ga4gh.org</ext-link>
+</p></fn><fn id="fn11"><p id="FN9">
+<sup>9</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://azure.microsoft.com/products/batch" ext-link-type="uri">https://azure.microsoft.com/products/batch</ext-link>
+</p></fn><fn id="fn12"><p id="FN10">
+<sup>10</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://aws.amazon.com/s3" ext-link-type="uri">http://aws.amazon.com/s3</ext-link>
+</p></fn><fn id="fn13"><p id="FN11">
+<sup>11</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://azure.microsoft.com/products/storage/blobs" ext-link-type="uri">https://azure.microsoft.com/products/storage/blobs</ext-link>
+</p></fn><fn id="fn14"><p id="FN12">
+<sup>12</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://cloud.google.com/storage" ext-link-type="uri">https://cloud.google.com/storage</ext-link>
+</p></fn><fn id="fn15"><p id="FN13">
+<sup>13</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://irods.org" ext-link-type="uri">https://irods.org</ext-link>
+</p></fn><fn id="fn16"><p id="FN14">
+<sup>14</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://xrootd.slac.stanford.edu" ext-link-type="uri">https://xrootd.slac.stanford.edu</ext-link>
+</p></fn><fn id="fn17"><p id="FN15">
+<sup>15</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#semantic-helper-functions" ext-link-type="uri">https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#semantic-helper-functions</ext-link>
+</p></fn><fn id="fn18"><p id="FN16">
+<sup>16</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/dpath-maintainers/dpath-python" ext-link-type="uri">https://github.com/dpath-maintainers/dpath-python</ext-link>
+</p></fn><fn id="fn19"><p id="FN17">
+<sup>17</sup>
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.w3.org/TR/xpath-31" ext-link-type="uri">https://www.w3.org/TR/xpath-31</ext-link>
+</p></fn></fn-group></sec><sec id="sec16" disp-level="1"><title>Software availability</title><p>Snakemake is available as MIT licensed open source software (homepage:
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.github.io" ext-link-type="uri">https://snakemake.github.io</ext-link>, repository:
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://github.com/snakemake/snakemake" ext-link-type="uri">https://github.com/snakemake/snakemake</ext-link>) and can be installed via Bioconda
+<sup>
+<xref rid="ref-42" ref-type="bibr">42</xref>
+</sup>.</p></sec><sec id="sec17" disp-level="1"><title>Data availability</title><p>The Snakemake workflow generating the results presented in this work, along with the corresponding Snakemake report connecting results and provenance information is available at
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://doi.org/10.5281/zenodo.4244143" ext-link-type="uri">https://doi.org/10.5281/zenodo.4244143</ext-link>
+<sup>
+<xref rid="ref-35" ref-type="bibr">35</xref>
+</sup>.</p><p>Data are available under the terms of the Creative Commons Attribution 4.0 International license (CC-BY 4.0).</p></sec><sec id="sec18" disp-level="1"><title>Author information</title><p>Felix Mölder has designed and implemented the job scheduling mechanism (
+<xref rid="s2.5.1" ref-type="other">subsubsection 2.5.1</xref>; supervised by Johannes Köster and Sven Rahmann) and edited the manuscript. Kim Philip Jablonski has designed and implemented Jupyter notebook integration (
+<xref rid="s2.2.1" ref-type="other">subsubsection 2.2.1</xref>) and edited the manuscript. Michael Hall and Brice Letcher have designed and implemented automated code formatting (
+<xref rid="s2.2.2" ref-type="other">subsubsection 2.2.2</xref>) and Brice Letcher has edited the manuscript. Peter van Dyken has designed and implemented the handling of resource usage in graph partitioning/job grouping scenarios (
+<xref rid="s2.5.3" ref-type="other">subsubsection 2.5.3</xref>) as well as the handling and definition of resource scopes (
+<xref rid="s2.5.1" ref-type="other">subsubsection 2.5.1</xref>). Vanessa Sochat has designed and implemented the Google Cloud Life Sciences API execution backend, as well as various improvements to Google storage support (
+<xref rid="s2.5" ref-type="other">subsection 2.5</xref>) and edited the manuscript. Soohyun Lee has designed and implemented the AWS execution backend via integration with Tibanna (
+<xref rid="s2.5" ref-type="other">subsection 2.5</xref>). Sven O. Twardziok and Alexander Kanitz have designed and implemented the TES execution backend (
+<xref rid="s2.5" ref-type="other">subsection 2.5</xref>). Andreas Wilm, Jake van Campen have designed and implemented the Microsoft Azure Batch execution backend (
+<xref rid="s2.5" ref-type="other">subsection 2.5</xref>) and edited the manuscript. Venkat Malladi has advised on the implementation of the Microsoft Azure Batch execution backend (
+<xref rid="s2.5" ref-type="other">subsection 2.5</xref>). Manuel Holtgrewe has designed and implemented benchmarking support (
+<xref rid="s3.2" ref-type="other">subsection 3.2</xref>). Filipe G. Vieira maintains, has reviewed, and contributed many of the wrappers in the Snakemake wrapper repository (
+<xref rid="s2.2.1" ref-type="other">subsubsection 2.2.1</xref>). Jan Forster has designed and implemented meta-wrapper support (
+<xref rid="s2.2.1" ref-type="other">subsubsection 2.2.1</xref>). Christian Meesters has designed and implemented the native SLURM support (
+<xref rid="s2.5" ref-type="other">subsection 2.5</xref>) Christopher Tomkins-Tinch has designed and implemented Snakemake’s initial remote storage support (
+<xref rid="s2.1" ref-type="other">subsection 2.1</xref>) and edited the manuscript. Sven Rahmann has edited the manuscript. Sven Nahnsen has provided the initial idea of using blockchain hashing to fingerprint output files a priori (
+<xref rid="s2.5.2" ref-type="other">subsubsection 2.5.2</xref>). Johannes Köster has written the manuscript, supervised all contributions, and implemented all other features that occur in the text but are not explicitly mentioned in above listing. All authors have read and approved the manuscript.</p></sec><sec id="ref-list1" sec-type="ref-list" disp-level="1"><title>References</title><sec id="ref-list1_sec2" disp-level="2"><ref-list><ref id="ref-1"><label>1.</label><mixed-citation><named-content content-type="citation-string">
+Baker M:
+ 1,500 scientists lift the lid on reproducibility.
+
+<italic>Nature.</italic>
+
+2016;533(7604):452–4.
+10.1038/533452a
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1038/533452a"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="27225100"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Nature.&amp;title=1,500 scientists lift the lid on reproducibility.&amp;author=M Baker&amp;volume=533&amp;issue=7604&amp;publication_year=2016&amp;pages=452-4&amp;pmid=27225100&amp;doi=10.1038/533452a&amp;"/></mixed-citation></ref><ref id="ref-2"><label>2.</label><mixed-citation><named-content content-type="citation-string">
+Mesirov JP:
+Computer science. Accessible reproducible research.
+
+<italic>Science.</italic>
+
+2010;327(5964):415–6.
+10.1126/science.1179653
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1126/science.1179653"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC3878063"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="20093459"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Science.&amp;title=Computer science. Accessible reproducible research.&amp;author=JP Mesirov&amp;volume=327&amp;issue=5964&amp;publication_year=2010&amp;pages=415-6&amp;pmid=20093459&amp;doi=10.1126/science.1179653&amp;"/></mixed-citation></ref><ref id="ref-3"><label>3.</label><mixed-citation><named-content content-type="citation-string">
+Munafò MR, Nosek BA, Bishop DVM, et al. :
+A manifesto for reproducible science.
+
+<italic>Nat Hum Behav.</italic>
+
+2017;1:0021.
+10.1038/s41562-016-0021
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1038/s41562-016-0021"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC7610724"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="33954258"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Nat Hum Behav.&amp;title=A manifesto for reproducible science.&amp;author=MR Munafò&amp;author=BA Nosek&amp;author=DVM Bishop&amp;volume=1&amp;publication_year=2017&amp;pages=0021&amp;pmid=33954258&amp;doi=10.1038/s41562-016-0021&amp;"/></mixed-citation></ref><ref id="ref-4"><label>4.</label><mixed-citation><named-content content-type="citation-string">
+Afgan E, Baker D, Batut B, et al. :
+The Galaxy platform for accessible, reproducible and collaborative biomedical analyses: 2018 update.
+
+<italic>Nucleic Acids Res.</italic>
+
+2018;46(W1):W537–W544.
+10.1093/nar/gky379
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/nar/gky379"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC6030816"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="29790989"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Nucleic Acids Res.&amp;title=The Galaxy platform for accessible, reproducible and collaborative biomedical analyses: 2018 update.&amp;author=E Afgan&amp;author=D Baker&amp;author=B Batut&amp;volume=46&amp;issue=W1&amp;publication_year=2018&amp;pages=W537-W544&amp;pmid=29790989&amp;doi=10.1093/nar/gky379&amp;"/></mixed-citation></ref><ref id="ref-5"><label>5.</label><mixed-citation><named-content content-type="citation-string">
+Berthold MR, Cebron N, Dill F, et al. :
+KNIME: the Konstanz Information Miner.In:
+<italic>Studies in Classification, Data Analysis, and Knowledge Organization (GfKL 2007).</italic>Springer,2007.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://kops.uni-konstanz.de/handle/123456789/5434" ext-link-type="uri">Reference Source</ext-link>
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Berthold MR, Cebron N, Dill F, et al. : KNIME: the Konstanz Information Miner.In: Studies in Classification, Data Analysis, and Knowledge Organization (GfKL 2007).Springer,2007. Reference Source"/></mixed-citation></ref><ref id="ref-6"><label>6.</label><mixed-citation><named-content content-type="citation-string">
+Kluge M, Friedl MS, Menzel AL, et al. :
+Watchdog 2.0: new developments for reusability, reproducibility, and workflow execution.
+
+<italic>GigaScience.</italic>
+
+2020;9(6):giaa068.
+10.1093/gigascience/giaa068
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/gigascience/giaa068"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC7298769"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="32556167"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=GigaScience.&amp;title=Watchdog 2.0: new developments for reusability, reproducibility, and workflow execution.&amp;author=M Kluge&amp;author=MS Friedl&amp;author=AL Menzel&amp;volume=9&amp;issue=6&amp;publication_year=2020&amp;pages=giaa068&amp;pmid=32556167&amp;doi=10.1093/gigascience/giaa068&amp;"/></mixed-citation></ref><ref id="ref-7"><label>7.</label><mixed-citation><named-content content-type="citation-string">
+Cervera A, Rantanen V, Ovaska K, et al. :
+Anduril 2: upgraded large–scale data integration framework.
+
+<italic>Bioinformatics.</italic>
+
+2019;35(19):3815–3817.
+10.1093/bioinformatics/btz133
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/btz133"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="30793160"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=Anduril 2: upgraded large–scale data integration framework.&amp;author=A Cervera&amp;author=V Rantanen&amp;author=K Ovaska&amp;volume=35&amp;issue=19&amp;publication_year=2019&amp;pages=3815-3817&amp;pmid=30793160&amp;doi=10.1093/bioinformatics/btz133&amp;"/></mixed-citation></ref><ref id="ref-8"><label>8.</label><mixed-citation><named-content content-type="citation-string">
+Salim M, Uram T, Childers JT, et al. :
+Balsam: automated scheduling and execution of dynamic, data-intensive HPC workﬂows.
+ In:
+<italic>Proceedings of the 8th Workshop on Python for High-Performance and Scientiﬁc Computing.</italic> ACM Press,
+
+2018.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://arxiv.org/abs/1909.08704" ext-link-type="uri">Reference Source</ext-link>
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=In: Proceedings of the 8th Workshop on Python for High-Performance and Scientiﬁc Computing. ACM Press,&amp;title=Balsam: automated scheduling and execution of dynamic, data-intensive HPC workﬂows.&amp;author=M Salim&amp;author=T Uram&amp;author=JT Childers&amp;publication_year=2018&amp;"/></mixed-citation></ref><ref id="ref-9"><label>9.</label><mixed-citation><named-content content-type="citation-string">
+Cima V, Böhm S, Martinovič J, et al. :
+HyperLoom: a platform for defining and executing scientific pipelines in distributed environments.In:
+<italic>Proceedings of the 9th Workshop and 7th Workshop on Parallel Programming and RunTime Management Techniques for Manycore Architectures and Design Tools and Architectures for Multicore Embedded Computing Platforms.</italic>
+
+<italic>ACM,</italic>
+
+2018;1–6.
+10.1145/3183767.3183768
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1145/3183767.3183768"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=ACM,&amp;title=HyperLoom: a platform for defining and executing scientific pipelines in distributed environments.&amp;author=V Cima&amp;author=S Böhm&amp;author=J Martinovič&amp;publication_year=2018&amp;pages=1-6&amp;doi=10.1145/3183767.3183768&amp;"/></mixed-citation></ref><ref id="ref-10"><label>10.</label><mixed-citation><named-content content-type="citation-string">
+Coelho LP:
+Jug: software for parallel reproducible computation in Python.
+
+<italic>J Open Res Softw.</italic>
+
+2017;5(1):30.
+10.5334/jors.161
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.5334/jors.161"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=J Open Res Softw.&amp;title=Jug: software for parallel reproducible computation in Python.&amp;author=LP Coelho&amp;volume=5&amp;issue=1&amp;publication_year=2017&amp;pages=30&amp;doi=10.5334/jors.161&amp;"/></mixed-citation></ref><ref id="ref-11"><label>11.</label><mixed-citation><named-content content-type="citation-string">
+Tanaka M, Tatebe O:
+Pwrake: a parallel and distributed flexible workflow management tool for wide-area data intensive computing.In:
+
+<italic>Proceedings of the 19th ACM International Symposium on High Performance Distributed Computing - HPDC 2010.</italic>
+ACM Press,2010;356–359.
+10.1145/1851476.1851529
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1145/1851476.1851529"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Proceedings of the 19th ACM International Symposium on High Performance Distributed Computing - HPDC 2010.&amp;title=Pwrake: a parallel and distributed flexible workflow management tool for wide-area data intensive computing.&amp;author=M Tanaka&amp;author=O Tatebe&amp;publication_year=2010&amp;pages=356-359&amp;doi=10.1145/1851476.1851529&amp;"/></mixed-citation></ref><ref id="ref-12"><label>12.</label><mixed-citation><named-content content-type="citation-string">
+Goodstadt L:
+Ruffus: a lightweight Python library for computational pipelines.
+
+<italic>Bioinformatics.</italic>
+
+2010;26(21):2778–9.
+10.1093/bioinformatics/btq524
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/btq524"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="20847218"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=Ruffus: a lightweight Python library for computational pipelines.&amp;author=L Goodstadt&amp;volume=26&amp;issue=21&amp;publication_year=2010&amp;pages=2778-9&amp;pmid=20847218&amp;doi=10.1093/bioinformatics/btq524&amp;"/></mixed-citation></ref><ref id="ref-13"><label>13.</label><mixed-citation><named-content content-type="citation-string">
+Lampa S, Dahlö M, Alvarsson J, et al. :
+SciPipe: a workflow library for agile development of complex and dynamic bioinformatics pipelines.
+
+<italic>Gigascience.</italic>
+
+2019;8(5): giz044.
+10.1093/gigascience/giz044
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/gigascience/giz044"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC6486472"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="31029061"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Gigascience.&amp;title=SciPipe: a workflow library for agile development of complex and dynamic bioinformatics pipelines.&amp;author=S Lampa&amp;author=M Dahlö&amp;author=J Alvarsson&amp;volume=8&amp;issue=5&amp;publication_year=2019&amp;pmid=31029061&amp;doi=10.1093/gigascience/giz044&amp;"/></mixed-citation></ref><ref id="ref-14"><label>14.</label><mixed-citation><named-content content-type="citation-string">
+Hold-Geoffroy Y, Gagnon O, Parizeau M:
+Once you SCOOP, no need to fork. In:
+
+<italic>Proceedings of the 2014 Annual Conference on Extreme Science and Engineering Discovery Environment.</italic>
+ACM,2014;1–8.
+10.1145/2616498.2616565
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1145/2616498.2616565"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Proceedings of the 2014 Annual Conference on Extreme Science and Engineering Discovery Environment.&amp;title=Once you SCOOP, no need to fork&amp;author=Y Hold-Geoffroy&amp;author=O Gagnon&amp;author=M Parizeau&amp;publication_year=2014&amp;pages=1-8&amp;doi=10.1145/2616498.2616565&amp;"/></mixed-citation></ref><ref id="ref-15"><label>15.</label><mixed-citation><named-content content-type="citation-string">
+Lordan F, Tejedor E, Ejarque J, et al. :
+ServiceSs: an Interoperable Programming Framework for the Cloud.
+
+<italic>J Grid Comput.</italic>
+
+2013;12(1):67–91.
+10.1007/s10723-013-9272-5
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1007/s10723-013-9272-5"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=J Grid Comput.&amp;title=ServiceSs: an Interoperable Programming Framework for the Cloud.&amp;author=F Lordan&amp;author=E Tejedor&amp;author=J Ejarque&amp;volume=12&amp;issue=1&amp;publication_year=2013&amp;pages=67-91&amp;doi=10.1007/s10723-013-9272-5&amp;"/></mixed-citation></ref><ref id="ref-16"><label>16.</label><mixed-citation><named-content content-type="citation-string">
+Pal S, Przytycka TM:
+Bioinformatics pipeline using JUDI:
+<italic>Just Do It!</italic>
+
+
+<italic>Bioinformatics.</italic>
+
+2020;36(8):2572–2574.
+10.1093/bioinformatics/btz956
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/btz956"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC7868055"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="31882996"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=Bioinformatics pipeline using JUDI: Just Do It!&amp;author=S Pal&amp;author=TM Przytycka&amp;volume=36&amp;issue=8&amp;publication_year=2020&amp;pages=2572-2574&amp;pmid=31882996&amp;doi=10.1093/bioinformatics/btz956&amp;"/></mixed-citation></ref><ref id="ref-17"><label>17.</label><mixed-citation><named-content content-type="citation-string">
+Di Tommaso P, Chatzou M, Floden EW, et al. :
+Nextflow enables reproducible computational workflows.
+
+<italic> Nat Biotechnol.</italic>
+
+2017;35(4):316–319.
+10.1038/nbt.3820
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1038/nbt.3820"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="28398311"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Nat Biotechnol.&amp;title=Nextflow enables reproducible computational workflows.&amp;author=P Di Tommaso&amp;author=M Chatzou&amp;author=EW Floden&amp;volume=35&amp;issue=4&amp;publication_year=2017&amp;pages=316-319&amp;pmid=28398311&amp;doi=10.1038/nbt.3820&amp;"/></mixed-citation></ref><ref id="ref-18"><label>18.</label><mixed-citation><named-content content-type="citation-string">
+Köster J, Rahmann S:
+Snakemake–a scalable bioinformatics workflow engine.
+
+<italic>Bioinformatics.</italic>
+
+2012;28(19):2520– 2.
+10.1093/bioinformatics/bts480
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/bts480"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="22908215"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=Snakemake–a scalable bioinformatics workflow engine.&amp;author=J Köster&amp;author=S Rahmann&amp;volume=28&amp;issue=19&amp;publication_year=2012&amp;pages=2520&amp;pmid=22908215&amp;doi=10.1093/bioinformatics/bts480&amp;"/></mixed-citation></ref><ref id="ref-19"><label>19.</label><mixed-citation><named-content content-type="citation-string">
+Yao L, Wang H, Song Y, et al. :
+BioQueue: a novel pipeline framework to accelerate bioinformatics analysis.
+
+<italic>Bioinformatics.</italic>
+
+2017;33(20):3286–3288.
+10.1093/bioinformatics/btx403
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/btx403"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="28633441"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=BioQueue: a novel pipeline framework to accelerate bioinformatics analysis.&amp;author=L Yao&amp;author=H Wang&amp;author=Y Song&amp;volume=33&amp;issue=20&amp;publication_year=2017&amp;pages=3286-3288&amp;pmid=28633441&amp;doi=10.1093/bioinformatics/btx403&amp;"/></mixed-citation></ref><ref id="ref-20"><label>20.</label><mixed-citation><named-content content-type="citation-string">
+Sadedin SP, Pope B, Oshlack A:
+Bpipe: a tool for running and managing bioinformatics pipelines.
+
+<italic>Bioinformatics.</italic>
+
+2012;28(11):1525–6.
+10.1093/bioinformatics/bts167
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/bts167"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="22500002"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=Bpipe: a tool for running and managing bioinformatics pipelines.&amp;author=SP Sadedin&amp;author=B Pope&amp;author=A Oshlack&amp;volume=28&amp;issue=11&amp;publication_year=2012&amp;pages=1525-6&amp;pmid=22500002&amp;doi=10.1093/bioinformatics/bts167&amp;"/></mixed-citation></ref><ref id="ref-21"><label>21.</label><mixed-citation><named-content content-type="citation-string">
+Ewels P, Krueger F, Käller M, et al. :
+Cluster Flow: a user-friendly bioinformatics workflow tool [version 2; peer review: 3 approved].
+
+<italic>F1000Res.</italic>
+
+2016;5:2824.
+10.12688/f1000research.10335.2
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.12688/f1000research.10335.2"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC5310375"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="28299179"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=F1000Res.&amp;title=Cluster Flow: a user-friendly bioinformatics workflow tool [version 2; peer review: 3 approved].&amp;author=P Ewels&amp;author=F Krueger&amp;author=M Käller&amp;volume=5&amp;publication_year=2016&amp;pages=2824&amp;pmid=28299179&amp;doi=10.12688/f1000research.10335.2&amp;"/></mixed-citation></ref><ref id="ref-22"><label>22.</label><mixed-citation><named-content content-type="citation-string">
+Oliver HJ, Shin M, Sanders O:
+Cylc: a workﬂow engine for cycling systems.
+
+<italic>J Open Source Softw.</italic>
+
+2018;3(27):737.
+10.21105/joss.00737
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.21105/joss.00737"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=J Open Source Softw.&amp;title=Cylc: a workﬂow engine for cycling systems.&amp;author=HJ Oliver&amp;author=M Shin&amp;author=O Sanders&amp;volume=3&amp;issue=27&amp;publication_year=2018&amp;pages=737&amp;doi=10.21105/joss.00737&amp;"/></mixed-citation></ref><ref id="ref-23"><label>23.</label><mixed-citation><named-content content-type="citation-string">
+Cingolani P, Sladek R, Blanchette M:
+BigDataScript: a scripting language for data pipelines.
+
+<italic>Bioinformatics.</italic>
+
+2015;31(1):10–16.
+10.1093/bioinformatics/btu595
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/btu595"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC4271142"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="25189778"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=BigDataScript: a scripting language for data pipelines.&amp;author=P Cingolani&amp;author=R Sladek&amp;author=M Blanchette&amp;volume=31&amp;issue=1&amp;publication_year=2015&amp;pages=10-16&amp;pmid=25189778&amp;doi=10.1093/bioinformatics/btu595&amp;"/></mixed-citation></ref><ref id="ref-24"><label>24.</label><mixed-citation><named-content content-type="citation-string">
+Jimenez I, Sevilla M, Watkins N, et al. :
+The popper convention: making reproducible systems evaluation practical. In:
+
+<italic>2017 IEEE International Parallel and Distributed Processing Symposium Workshops (IPDPSW).</italic>
+IEEE,2017.
+10.1109/IPDPSW.2017.157
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1109/IPDPSW.2017.157"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=2017 IEEE International Parallel and Distributed Processing Symposium Workshops (IPDPSW).&amp;title=The popper convention: making reproducible systems evaluation practical&amp;author=I Jimenez&amp;author=M Sevilla&amp;author=N Watkins&amp;publication_year=2017&amp;doi=10.1109/IPDPSW.2017.157&amp;"/></mixed-citation></ref><ref id="ref-25"><label>25.</label><mixed-citation><named-content content-type="citation-string">
+Evans C, Ben-Kiki O:
+YAML Ain’t Markup Language YAML version 1.2.
+2009; Accessed: 2020-9-29.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://yaml.org/spec/1.2/spec.html" ext-link-type="uri">Reference Source</ext-link>
+</named-content></mixed-citation></ref><ref id="ref-26"><label>26.</label><mixed-citation><named-content content-type="citation-string">
+Amstutz P, Crusoe MR, Tijanić N, et al. :
+Common Workflow Language, v1.0.2016.
+10.6084/m9.figshare.3115156.v2
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.6084/m9.figshare.3115156.v2"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Amstutz P, Crusoe MR, Tijanić N, et al. : Common Workflow Language, v1.0.2016. 10.6084/m9.figshare.3115156.v2"/></mixed-citation></ref><ref id="ref-27"><label>27.</label><mixed-citation><named-content content-type="citation-string">
+Voss K, Gentry J, Van der Auwera G:
+Full-stack genomics pipelining with GATK4 + WDL + Cromwell.
+
+<italic>F1000Res.</italic>
+
+2017;6.
+10.7490/f1000research.1114634.1
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.7490/f1000research.1114634.1"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=F1000Res.&amp;title=Full-stack genomics pipelining with GATK4 + WDL + Cromwell.&amp;author=K Voss&amp;author=J Gentry&amp;author=G Van der Auwera&amp;volume=6&amp;publication_year=2017&amp;doi=10.7490/f1000research.1114634.1&amp;"/></mixed-citation></ref><ref id="ref-28"><label>28.</label><mixed-citation><named-content content-type="citation-string">
+Vivian J, Rao AA, Nothaft FA, et al. :
+Toil enables reproducible, open source, big biomedical data analyses.
+
+<italic>Nat Biotechnol.</italic>
+
+2017;35(4):314–316.
+10.1038/nbt.3772
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1038/nbt.3772"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC5546205"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="28398314"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Nat Biotechnol.&amp;title=Toil enables reproducible, open source, big biomedical data analyses.&amp;author=J Vivian&amp;author=AA Rao&amp;author=FA Nothaft&amp;volume=35&amp;issue=4&amp;publication_year=2017&amp;pages=314-316&amp;pmid=28398314&amp;doi=10.1038/nbt.3772&amp;"/></mixed-citation></ref><ref id="ref-29"><label>29.</label><mixed-citation><named-content content-type="citation-string">
+Lee S, Johnson J, Vitzthum C, et al. :
+Tibanna: software for scalable execution of portable pipelines on the cloud.
+
+<italic>Bioinformatics.</italic>
+
+2019;35(21):4424–4426.
+10.1093/bioinformatics/btz379
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/btz379"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC6931271"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="31077294"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics.&amp;title=Tibanna: software for scalable execution of portable pipelines on the cloud.&amp;author=S Lee&amp;author=J Johnson&amp;author=C Vitzthum&amp;volume=35&amp;issue=21&amp;publication_year=2019&amp;pages=4424-4426&amp;pmid=31077294&amp;doi=10.1093/bioinformatics/btz379&amp;"/></mixed-citation></ref><ref id="ref-30"><label>30.</label><mixed-citation><named-content content-type="citation-string">
+Kurtzer GM, Sochat V, Bauer MW:
+Singularity: scientific containers for mobility of compute.
+
+<italic>PLoS One.</italic>
+
+2017;12(5):e0177459.
+10.1371/journal.pone.0177459
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1371/journal.pone.0177459"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC5426675"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="28494014"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=PLoS One.&amp;title=Singularity: scientific containers for mobility of compute.&amp;author=GM Kurtzer&amp;author=V Sochat&amp;author=MW Bauer&amp;volume=12&amp;issue=5&amp;publication_year=2017&amp;pages=e0177459&amp;pmid=28494014&amp;doi=10.1371/journal.pone.0177459&amp;"/></mixed-citation></ref><ref id="ref-31"><label>31.</label><mixed-citation><named-content content-type="citation-string">
+Huizinga D, kolawa A:
+Automated defect prevention: best practices in software management. Google-Books-ID: PhnoE90CmdIC. John Wiley &amp; Sons, Aug.2007.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.wiley.com/en-us/Automated+Defect+Prevention%3A+Best+Practices+in+Software+Management-p-9780470042120" ext-link-type="uri">Reference Source</ext-link>
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Huizinga D, kolawa A: Automated defect prevention: best practices in software management. Google-Books-ID: PhnoE90CmdIC. John Wiley &amp; Sons, Aug.2007. Reference Source"/></mixed-citation></ref><ref id="ref-32"><label>32.</label><mixed-citation><named-content content-type="citation-string">
+Chall JS, Dale E:
+Readability revisited: the new Dale-Chall readability formula.English. OCLC: 32347586. Cambridge, Mass.: Brookline Books,1995.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://books.google.co.in/books/about/Readability_Revisited.html?id=2nbuAAAAMAAJ&amp;redir_esc=y" ext-link-type="uri">Reference Source</ext-link>
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Chall JS, Dale E: Readability revisited: the new Dale-Chall readability formula.English. OCLC: 32347586. Cambridge, Mass.: Brookline Books,1995. Reference Source"/></mixed-citation></ref><ref id="ref-33"><label>33.</label><mixed-citation><named-content content-type="citation-string">
+Sundkvist LT, Persson E:
+Code styling and its effects on code readability and interpretation.2017.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="http://www.diva-portal.org/smash/record.jsf?pid=diva2%3A1112978&amp;dswid=6028" ext-link-type="uri">Reference Source</ext-link>
+</named-content></mixed-citation></ref><ref id="ref-34"><label>34.</label><mixed-citation><named-content content-type="citation-string">
+Grüning B, Chilton J, Köster J, et al. :
+Practical computational reproducibility in the life sciences.
+
+<italic>Cell Syst.</italic>
+
+2018;6(6):631–635.
+10.1016/j.cels.2018.03.014
+
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1016/j.cels.2018.03.014"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC6263957"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="29953862"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Cell Syst.&amp;title=Practical computational reproducibility in the life sciences.&amp;author=B Grüning&amp;author=J Chilton&amp;author=J Köster&amp;volume=6&amp;issue=6&amp;publication_year=2018&amp;pages=631-635&amp;pmid=29953862&amp;doi=10.1016/j.cels.2018.03.014&amp;"/></mixed-citation></ref><ref id="ref-35"><label>35.</label><mixed-citation><named-content content-type="citation-string">
+Köster J:
+Data analysis for paper "Sustainable data analysis with Snakemake".
+
+<italic>Zenodo.</italic>
+
+2020.
+10.5281/zenodo.4351449
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.5281/zenodo.4351449"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Zenodo.&amp;title=Data analysis for paper &#34;Sustainable data analysis with Snakemake&#34;.&amp;author=J Köster&amp;publication_year=2020&amp;doi=10.5281/zenodo.4351449&amp;"/></mixed-citation></ref><ref id="ref-36"><label>36.</label><mixed-citation><named-content content-type="citation-string">
+Jette M, Grondona M:
+SLURM: Simplex Linux Utility for Resource Management. English. Tech. rep. UCRL-JC-147996-REV-1. Lawrence Livermore National Lab. (LLNL), Livermore, CA (United States), Apr.2003.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.osti.gov/servlets/purl/15004417" ext-link-type="uri">Reference Source</ext-link>
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Jette M, Grondona M: SLURM: Simplex Linux Utility for Resource Management. English. Tech. rep. UCRL-JC-147996-REV-1. Lawrence Livermore National Lab. (LLNL), Livermore, CA (United States), Apr.2003. Reference Source"/></mixed-citation></ref><ref id="ref-37"><label>37.</label><mixed-citation><named-content content-type="citation-string">
+Tannenbaum T, Wright D, Miller K, et al. :
+Condor – A distributed job scheduler.In:
+<italic>Beowulf Cluster Computing with Linux.</italic>Ed. by Thomas Sterling. MIT Press,2001.
+10.7551/mitpress/1556.003.0019
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.7551/mitpress/1556.003.0019"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Tannenbaum T, Wright D, Miller K, et al. : Condor – A distributed job scheduler.In: Beowulf Cluster Computing with Linux.Ed. by Thomas Sterling. MIT Press,2001. 10.7551/mitpress/1556.003.0019"/></mixed-citation></ref><ref id="ref-38"><label>38.</label><mixed-citation><named-content content-type="citation-string">
+Handschuh H:
+SHA Family (Secure Hash Algorithm). In:
+<italic>Encyclopedia of Cryptography and Security.</italic>Springer US.2005;565–567.
+10.1007/0-387-23483-7_388
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1007/0-387-23483-7_388"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Handschuh H: SHA Family (Secure Hash Algorithm). In: Encyclopedia of Cryptography and Security.Springer US.2005;565–567. 10.1007/0-387-23483-7_388"/></mixed-citation></ref><ref id="ref-39"><label>39.</label><mixed-citation><named-content content-type="citation-string">
+Narayanan A, Bonneau J, Felten E, et al. :
+Bitcoin and Cryptocurrency technologies: a comprehensive introduction.Google-Books-ID: LchFDAAAQBAJ. Princeton University Press,2016.
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://press.princeton.edu/books/hardcover/9780691171692/bitcoin-and-cryptocurrency-technologies" ext-link-type="uri">Reference Source</ext-link>
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="Narayanan A, Bonneau J, Felten E, et al. : Bitcoin and Cryptocurrency technologies: a comprehensive introduction.Google-Books-ID: LchFDAAAQBAJ. Princeton University Press,2016. Reference Source"/></mixed-citation></ref><ref id="ref-40"><label>40.</label><mixed-citation><named-content content-type="citation-string">
+McKinney W:
+Data structures for statistical computing in Python. In:
+<italic>Proceedings of the 9th Python in Science Conference</italic>. Ed. by Stéfan van der Walt and Jarrod Millman.2010;56–61.
+10.25080/Majora-92bf1922-00a
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.25080/Majora-92bf1922-00a"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="McKinney W: Data structures for statistical computing in Python. In: Proceedings of the 9th Python in Science Conference. Ed. by Stéfan van der Walt and Jarrod Millman.2010;56–61. 10.25080/Majora-92bf1922-00a"/></mixed-citation></ref><ref id="ref-41"><label>41.</label><mixed-citation><named-content content-type="citation-string">
+The pandas development team:
+pandas-dev/pandas: Pandas. Version latest.2020.
+10.5281/zenodo.3509134
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.5281/zenodo.3509134"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="The pandas development team: pandas-dev/pandas: Pandas. Version latest.2020. 10.5281/zenodo.3509134"/></mixed-citation></ref><ref id="ref-42"><label>42.</label><mixed-citation><named-content content-type="citation-string">
+Grüning B, Dale R, Sjödin A, et al. :
+Bioconda: sustainable and comprehensive software distribution for the life sciences.
+
+<italic>Nat Methods.</italic>
+
+2018;15(7):475–476.
+10.1038/s41592-018-0046-7
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1038/s41592-018-0046-7"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmcid" xlink:href="PMC11070151"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="29967506"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Nat Methods.&amp;title=Bioconda: sustainable and comprehensive software distribution for the life sciences.&amp;author=B Grüning&amp;author=R Dale&amp;author=A Sjödin&amp;volume=15&amp;issue=7&amp;publication_year=2018&amp;pages=475-476&amp;pmid=29967506&amp;doi=10.1038/s41592-018-0046-7&amp;"/></mixed-citation></ref></ref-list></sec></sec></body><sub-article article-type="reviewer-report" id="report416658"><front><journal-meta><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group></journal-meta><article-meta><article-id pub-id-type="doi">10.5256/f1000research.173023.r416658</article-id><title-group><article-title>Reviewer response for version 3</article-title></title-group><contrib-group content-type="author"><contrib><name name-style="western"><surname>Friedel</surname><given-names initials="CC">Caroline C</given-names></name><role>Referee</role><xref ref-type="aff" rid="r416658a1">1</xref></contrib></contrib-group><aff id="r416658a1">
+<label>1</label>Institute of Informatics, LMU Munich, Munich, Germany</aff><author-notes><fn id="fn20"><p>
+<bold>Competing interests: </bold>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>10</day><month>10</month><year>2025</year></pub-date><permissions><copyright-statement>Copyright: © 2025 Friedel CC</copyright-statement><license><license-p>This is an open access peer review report distributed under the terms of the Creative Commons Attribution Licence, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.</license-p></license></permissions></article-meta></front><body><p>I have no further comments to make.</p><p>Is the rationale for developing the new method (or application) clearly explained?</p><p>Yes</p><p>Is the description of the method technically sound?</p><p>Yes</p><p>Are the conclusions about the method and its performance adequately supported by the findings presented in the article?</p><p>Partly</p><p>If any results are presented, are all the source data underlying the results available to ensure full reproducibility?</p><p>Yes</p><p>Are sufficient details provided to allow replication of the method development and its use by others?</p><p>Yes</p><p>Reviewer Expertise:</p><p>Bioinformatics</p><p>I confirm that I have read this submission and believe that I have an appropriate level of expertise to confirm that it is of an acceptable scientific standard.</p></body></sub-article><sub-article article-type="reviewer-report" id="report83481"><front><journal-meta><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group></journal-meta><article-meta><article-id pub-id-type="doi">10.5256/f1000research.56004.r83481</article-id><title-group><article-title>Reviewer response for version 2</article-title></title-group><contrib-group content-type="author"><contrib><name name-style="western"><surname>Friedel</surname><given-names initials="CC">Caroline C</given-names></name><role>Referee</role><xref ref-type="aff" rid="r83481a1">1</xref></contrib></contrib-group><aff id="r83481a1">
+<label>1</label>Institute of Informatics, LMU Munich, Munich, Germany</aff><author-notes><fn id="fn21"><p>
+<bold>Competing interests: </bold>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>11</day><month>5</month><year>2021</year></pub-date><permissions><copyright-statement>Copyright: © 2021 Friedel CC</copyright-statement><license><license-p>This is an open access peer review report distributed under the terms of the Creative Commons Attribution Licence, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.</license-p></license></permissions></article-meta></front><body><p>
+<bold>Response 2</bold>
+</p><p>
+<italic>"Indeed, we agree that our initial example was lacking parameter definitions via the params directive, which are indeed quite ubiquitous in practice. We have extended our example accordingly."</italic>
+</p><p> While the params directive is now included in the new example in Figure 7, it is still mentioned as one of the design patterns that are less common in section 3.2. I would suggest reordering the design patterns in 3.2 to first mention the params directive and then the others and change the wording "...advanced design patterns which are less common but useful in certain situations" to "...advanced design patterns. Some of these are less common but useful in certain situations."</p><p> My other comments were satisfactorily addressed.</p><p>Is the rationale for developing the new method (or application) clearly explained?</p><p>Yes</p><p>Is the description of the method technically sound?</p><p>Yes</p><p>Are the conclusions about the method and its performance adequately supported by the findings presented in the article?</p><p>Partly</p><p>If any results are presented, are all the source data underlying the results available to ensure full reproducibility?</p><p>Yes</p><p>Are sufficient details provided to allow replication of the method development and its use by others?</p><p>Yes</p><p>Reviewer Expertise:</p><p>Bioinformatics</p><p>I confirm that I have read this submission and believe that I have an appropriate level of expertise to confirm that it is of an acceptable scientific standard.</p></body></sub-article><sub-article article-type="reviewer-report" id="report79773"><front><journal-meta><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group></journal-meta><article-meta><article-id pub-id-type="doi">10.5256/f1000research.32078.r79773</article-id><title-group><article-title>Reviewer response for version 1</article-title></title-group><contrib-group content-type="author"><contrib><name name-style="western"><surname>Friedel</surname><given-names initials="CC">Caroline C</given-names></name><role>Referee</role><xref ref-type="aff" rid="r79773a1">1</xref></contrib></contrib-group><aff id="r79773a1">
+<label>1</label>Institute of Informatics, LMU Munich, Munich, Germany</aff><author-notes><fn id="fn22"><p>
+<bold>Competing interests: </bold>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>11</day><month>3</month><year>2021</year></pub-date><permissions><copyright-statement>Copyright: © 2021 Friedel CC</copyright-statement><license><license-p>This is an open access peer review report distributed under the terms of the Creative Commons Attribution Licence, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.</license-p></license></permissions></article-meta></front><body><p>The authors present an updated version of their workflow management system snakemake. Here, the authors focus on particular aspects important for sustainable data analysis, in particular automation, readability, portability, documentation and scalability. This is followed by a section on "further consideration", which presents specific workflow patterns, more details on their readability analysis, some more details on scheduling as well as a performance analysis. Apart from the performance analysis at the end, these "further considerations" aspects would be more appropriate earlier in the manuscript. In particular, the scheduling considerations (3.3) would be more appropriate in the section on scalability (2.5), where scheduling is extensively described. The readability considerations (3.2) would be more appropriate in the readability section earlier (2.2), in particular as the latter refers extensively to these considerations. The current structure ironically reduces readability of the article.</p><p> The advanced workflow design patterns are more difficult to place, but would be more appropriate somewhere before readability as they are not quite as easy to read as the simple example at the beginning and their readability should be discussed. While the authors state that they are "less common but useful in certain situations", I would argue that some of them, in particular "Non-file parameters" (Fig. 7c) should be commonly used. Most bioinformatics tools one would want to use in a workflow, have multiple non-file parameters where one would not necessarily use the default values (if there even are defaults).</p><p> Apart from these issues, the authors present their case well on what they consider to be important for sustainable data analysis and show that snakemake is both well maintained, and commonly used, not only in the bioinformatics community. The section on job scheduling is very extensive, but I am also missing some details on how snakemake interacts with cluster scheduling software like SLURM etc. The question remains whether that complex mixed integer linear program for scheduling is still relevant or necessary if jobs will be submitted to a cluster with an own load-balancing software anyway. Another point that should be addressed is how or if different computing environments could be combined, e.g. if one has both a high-memory machine available for memory-intensive jobs and a separate computing cluster. Would one have to either run all jobs in the same environment or separate the workflow into two workflows that are run separately?</p><p> The main issue I have with the manuscript is that the authors overstate the readability of snakemake workflows. Readability is extensively discussed on a very simply workflow even with a sort of quantification of the readability of the workflow. However, this workflow would also be pretty easy to read as a simple bash script, so I do not think this is an appropriate example to show how readable snakemake workflows are. Furthermore, several of the lines they consider "trivial", in my opinion, still require some understanding of snakemake, make or programming. I have previously worked with snakemake, though not recently, and in my experience the rule structure is not easy to mentally parse if one is not familiar with it. Moreover, even if every single line were trivial the whole workflow could still be difficult to understand due to the dependencies which are implicitly created through use of common in- or output files. This can very easily lead to a very complex structure, in particular since the order in which rules are given does not have to be in order of their dependencies. Their argument is also somewhat contradicted by the advanced workflow design patterns presented later, which are not that easy to read even with the explanation.</p><p> I think the article would benefit if instead of trying to quantify the readability of the simple workflow, the authors would focus more on the approaches they included in snakemake for improving readability of workflows, i.e. modularization and standardized code linting and formatting. In particular, I would be interested in hearing more details on the snakefmt tool and the recommended best practices.</p><p>Is the rationale for developing the new method (or application) clearly explained?</p><p>Yes</p><p>Is the description of the method technically sound?</p><p>Yes</p><p>Are the conclusions about the method and its performance adequately supported by the findings presented in the article?</p><p>Partly</p><p>If any results are presented, are all the source data underlying the results available to ensure full reproducibility?</p><p>Yes</p><p>Are sufficient details provided to allow replication of the method development and its use by others?</p><p>Yes</p><p>Reviewer Expertise:</p><p>Bioinformatics</p><p>I confirm that I have read this submission and believe that I have an appropriate level of expertise to confirm that it is of an acceptable scientific standard, however I have significant reservations, as outlined above.</p></body></sub-article><sub-article article-type="response" id="comment6551-79773"><front><journal-meta><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group></journal-meta><article-meta><contrib-group content-type="author"><contrib><name name-style="western"><surname>Köster</surname><given-names initials="J">Johannes</given-names></name><xref ref-type="aff" rid="aff28">1</xref></contrib></contrib-group><aff id="aff28"><label>1</label>University of Duisburg-Essen, Germany</aff><author-notes><fn id="fn23"><p>
+<bold>Competing interests: </bold>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>8</day><month>4</month><year>2021</year></pub-date></article-meta></front><body><p>Thanks a lot for the comprehensive assessment of the manuscript. This was very helpful and we are confident that your suggestions have significantly improved the article. Answers to individual comments can be found below.</p><p>
+<bold>Comment 1</bold>
+</p><p> Here, the authors focus on particular aspects important for sustainable data analysis, in particular automation, readability, portability, documentation and scalability. This is followed by a section on "further consideration", which presents specific workflow patterns, more details on their readability analysis, some more details on scheduling as well as a performance analysis. Apart from the performance analysis at the end, these "further considerations" aspects would be more appropriate earlier in the manuscript. In particular, the scheduling considerations (3.3) would be more appropriate in the section on scalability (2.5), where scheduling is extensively described. The readability considerations (3.2) would be more appropriate in the readability section earlier (2.2), in particular as the latter refers extensively to these considerations. The current structure ironically reduces readability of the article.</p><p>
+<bold>Response 1</bold>
+</p><p> Thanks a lot for this suggestion. We had indeed moved around these sections several times before submission. In the end, we thought the current structure is best at addressing a potentially diverse readership (technical and non-technical, seeking for a quick overview or for in-depth details, experienced users and beginners) with section 2 providing a comprehensive overview and section 3 showing additional details for particularly interested readers.</p><p> We have added an explanation of the concept to the end of the introduction, and hope that this clarifies the intention and hopefully diminishes the negative effects of the split.</p><p>
+<bold>Comment 2</bold>
+</p><p> The advanced workflow design patterns are more difficult to place, but would be more appropriate somewhere before readability as they are not quite as easy to read as the simple example at the beginning and their readability should be discussed. While the authors state that they are "less common but useful in certain situations", I would argue that some of them, in particular "Non-file parameters" (Fig. 7c) should be commonly used. Most bioinformatics tools one would want to use in a workflow, have multiple non-file parameters where one would not necessarily use the default values (if there even are defaults).</p><p>
+<bold>Response 2</bold>
+</p><p> Thanks a lot for these important thoughts. Indeed, we agree that our initial example was lacking parameter definitions via the params directive, which are indeed quite ubiquitous in practice. We have extended our example accordingly.</p><p>
+<bold>Comment 3</bold>
+</p><p> Apart from these issues, the authors present their case well on what they consider to be important for sustainable data analysis and show that snakemake is both well maintained, and commonly used, not only in the bioinformatics community. The section on job scheduling is very extensive, but I am also missing some details on how snakemake interacts with cluster scheduling software like SLURM etc. The question remains whether that complex mixed integer linear program for scheduling is still relevant or necessary if jobs will be submitted to a cluster with an own load-balancing software anyway. </p><p>
+<bold>Response 3</bold>
+</p><p> Indeed, the scheduling problem description was lacking an explanation about what happens in a cluster/cloud setting. We have extended the text accordingly. In brief: resource requirements are passed to the cluster/cloud middleware, but the scheduling problem still has to be solved in order to prioritze jobs and minimize the lifetime of temporary files. It becomes a bit less constrained though.</p><p>
+<bold>Comment 4</bold>
+</p><p> Another point that should be addressed is how or if different computing environments could be combined, e.g. if one has both a high-memory machine available for memory-intensive jobs and a separate computing cluster. Would one have to either run all jobs in the same environment or separate the workflow into two workflows that are run separately?</p><p>
+<bold>Response 4</bold>
+</p><p> This is indeed a very good point. For addressing execution on multiple machines, Snakemake entirely relies on cluster or cloud middleware. By specifying resource requirements per rule (or dynamically per job), which are passed to the middleware, it is of course possible to run different jobs on different types of machines. What is currently not possible is to combine different execution backends like two different cluster systems or a cluster and a local high memory machine. We have updated the text accordingly.</p><p>
+<bold>Comment 5</bold>
+</p><p> The main issue I have with the manuscript is that the authors overstate the readability of snakemake workflows. Readability is extensively discussed on a very simply workflow even with a sort of quantification of the readability of the workflow. However, this workflow would also be pretty easy to read as a simple bash script, so I do not think this is an appropriate example to show how readable snakemake workflows are. Furthermore, several of the lines they consider "trivial", in my opinion, still require some understanding of snakemake, make or programming. I have previously worked with snakemake, though not recently, and in my experience the rule structure is not easy to mentally parse if one is not familiar with it. Moreover, even if every single line were trivial the whole workflow could still be difficult to understand due to the dependencies which are implicitly created through use of common in- or output files. This can very easily lead to a very complex structure, in particular since the order in which rules are given does not have to be in order of their dependencies. Their argument is also somewhat contradicted by the advanced workflow design patterns presented later, which are not that easy to read even with the explanation.</p><p> I think the article would benefit if instead of trying to quantify the readability of the simple workflow, the authors would focus more on the approaches they included in snakemake for improving readability of workflows, i.e. modularization and standardized code linting and formatting. In particular, I would be interested in hearing more details on the snakefmt tool and the recommended best practices.</p><p>
+<bold>Response 5</bold>
+</p><p> This is indeed a valid point, thanks a lot for bringing it up. We have rewritten the readability section to better reflect that the presented example shows an ideal, quite simple situation, that might be impossible to reach for parts of workflows in practice (but nevertheless should be aimed for). We have added advice on how to use modularization to help the reader of a workflow in such cases.</p><p> We still think that the example is appropriate (in combination with the mentioned changes in the text). </p><p> While it is indeed simple, a bash script that would contain all the work that Snakemake is doing behind the scenes (checking file consistency, scheduling, various execution backends, parallelization, software stack deployment, etc.) would be much longer and less readable.</p><p> We have also checked the triviality claims in all lines again (the numbers did change slightly). Of course, we'd be grateful to discuss or directly modify specific examples where you might still disagree with our judgement after the fixes.</p><p> We agree that the dependency structure can be sometimes complicated and we have therefore added some sentences that clarify this. Here, it is important to mention Snakemake's ability to visualize dependencies and to automatically generate interactive reports. Since the latter are of particular value for peeking into the codebase without needing to understand the entire workflow, we have further extended the corresponding section (2.4).</p><p> We are thankful for the suggestion to elaborate on other measures for improving readability and have therefore extended our section on the linter and formatter (Section 2.2.2). Further, we have added some additional sentences about modularization and how to use it best for ensuring readability (Section 2.2.1).</p></body></sub-article><sub-article article-type="reviewer-report" id="report77869"><front><journal-meta><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group></journal-meta><article-meta><article-id pub-id-type="doi">10.5256/f1000research.32078.r77869</article-id><title-group><article-title>Reviewer response for version 1</article-title></title-group><contrib-group content-type="author"><contrib><name name-style="western"><surname>Reich</surname><given-names initials="M">Michael</given-names></name><role>Referee</role><xref ref-type="aff" rid="r77869a1">1</xref></contrib></contrib-group><aff id="r77869a1">
+<label>1</label>Department of Medicine, University of California, San Diego, San Diego, CA, USA</aff><author-notes><fn id="fn24"><p>
+<bold>Competing interests: </bold>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>15</day><month>2</month><year>2021</year></pub-date><permissions><copyright-statement>Copyright: © 2021 Reich M</copyright-statement><license><license-p>This is an open access peer review report distributed under the terms of the Creative Commons Attribution Licence, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.</license-p></license></permissions></article-meta></front><body><p>The authors describe Snakemake, a text-based pipeline execution system that builds on the principles of the Unix 'make' utility to include optimized job scheduling, extensive specification of compute resources, advanced workflow features, integration with package managers and container technologies, and result caching. The authors identify where Snakemake exists within the large ecosystem of pipeline management systems and describe the motivating principles of Snakemake in terms of a hierarchy of sustainable data analysis that includes reproducibility, accessibility, transparency, and other objectives. They then walk through several examples illustrating the scope and use of the system. This paper updates and extends the original Snakemake publication of Köster
+<italic>et al</italic>., Bioinformatics 2012
+<sup>
+<xref rid="rep-ref-77869-1" ref-type="bibr">1</xref>
+</sup>. The value of Snakemake to the field of bioinformatics is well-established, and the paper provides usage statistics and citations to reinforce this point.</p><p> The paper thoroughly describes the features of Snakemake and the necessary background to understand their use. While it is possible to understand a Snakemake workflow at a high level with little programming knowledge, experience with Unix, Python, and an understanding of how 'make' works are necessary to author Snakemake workflows. The authors balance the conceptual overview with well-chosen usage examples that are simple enough to understand and make clear how the example can generalize to other cases. They also describe in detail the job scheduling algorithm that snakemake uses. The paper would benefit from a brief discussion of how snakemake interacts with load-balancing software (such as SLURM, Torque, LSF, etc.), because of the focus on the details of executing jobs. This information is in the documentation on the
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.github.io/" ext-link-type="uri">Snakemake web site</ext-link>, but a conceptual overview in the paper would help the reader to understand this relationship.</p><p> Information necessary to install and use snakemake is available on the snakemake web site as referenced in the paper. The instructions and tutorial are comprehensive and understandable, and the progressive exercises give a good feel for the snakemake paradigm. Given the ease and popularity of container technology, it would be useful to include how to run snakemake from a Docker container in the tutorial. I was able to do this easily from the official snakemake container on Dockerhub and think it would be a helpful alternative in the documentation to installing Miniconda.</p><p> In general, this paper provides a comprehensive introduction and overview of Snakemake and serves as an effective entry point to this popular system.</p><p>Is the rationale for developing the new method (or application) clearly explained?</p><p>Yes</p><p>Is the description of the method technically sound?</p><p>Yes</p><p>Are the conclusions about the method and its performance adequately supported by the findings presented in the article?</p><p>Yes</p><p>If any results are presented, are all the source data underlying the results available to ensure full reproducibility?</p><p>No source data required</p><p>Are sufficient details provided to allow replication of the method development and its use by others?</p><p>Yes</p><p>Reviewer Expertise:</p><p>Bioinformatics; reproducible research; workflow systems; open science</p><p>I confirm that I have read this submission and believe that I have an appropriate level of expertise to confirm that it is of an acceptable scientific standard.</p><sec id="ref-list2" sec-type="ref-list" disp-level="1"><title>References</title><sec id="ref-list2_sec2" disp-level="2"><ref-list><ref id="rep-ref-77869-1"><label>1.</label><mixed-citation><named-content content-type="citation-string">
+:
+Snakemake--a scalable bioinformatics workflow engine.
+
+<italic>Bioinformatics</italic>
+.2012;28(19) :
+10.1093/bioinformatics/bts480
+2520-2
+10.1093/bioinformatics/bts480
+
+</named-content><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="doi" xlink:href="10.1093/bioinformatics/bts480"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="pmid" xlink:href="22908215"/><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="google-scholar" xlink:href="journal=Bioinformatics&amp;title=Snakemake--a scalable bioinformatics workflow engine.&amp;volume=28&amp;issue=19&amp;publication_year=2012&amp;pages=10.1093/bioinformatics/bts480-2&amp;pmid=22908215&amp;doi=10.1093/bioinformatics/bts480&amp;"/></mixed-citation></ref></ref-list></sec></sec></body></sub-article><sub-article article-type="response" id="comment6549-77869"><front><journal-meta><journal-title-group><journal-title>F1000Research</journal-title><abbrev-journal-title>F1000Res</abbrev-journal-title></journal-title-group></journal-meta><article-meta><contrib-group content-type="author"><contrib><name name-style="western"><surname>Köster</surname><given-names initials="J">Johannes</given-names></name><xref ref-type="aff" rid="aff30">1</xref></contrib></contrib-group><aff id="aff30"><label>1</label>University of Duisburg-Essen, Germany</aff><author-notes><fn id="fn25"><p>
+<bold>Competing interests: </bold>No competing interests were disclosed.</p></fn></author-notes><pub-date><day>8</day><month>4</month><year>2021</year></pub-date></article-meta></front><body><p>Thanks a lot for the assessment of our manuscript. Your comments have led to several important improvements. Answers to individual comments can be found below.</p><p>
+<bold>Comment 1</bold>
+</p><p> The paper would benefit from a brief discussion of how snakemake interacts with load-balancing software (such as SLURM, Torque, LSF, etc.), because of the focus on the details of executing jobs. This information is in the documentation on the Snakemake web site, but a conceptual overview in the paper would help the reader to understand this relationship.</p><p>
+<bold>Response 1</bold>
+</p><p> Indeed, the paper failed to explicitly mention how this is handled. We have now added an explaining paragraph to section 2.5.1. In brief: resource requirements are passed to the middleware, but the scheduling problem still has to be solved in order to prioritze jobs and minimize the lifetime of temporary files. It becomes a bit less constrained though.</p><p>
+<bold>Comment 2</bold>
+</p><p> Information necessary to install and use snakemake is available on the snakemake web site as referenced in the paper. The instructions and tutorial are comprehensive and understandable, and the progressive exercises give a good feel for the snakemake paradigm. Given the ease and popularity of container technology, it would be useful to include how to run snakemake from a Docker container in the tutorial. I was able to do this easily from the official snakemake container on Dockerhub and think it would be a helpful alternative in the documentation to installing Miniconda.</p><p>
+<bold>Response 2</bold>
+</p><p> Offering further ways of performing the tutorial is indeed a good idea. We have considered providing instructions for performing the tutorial from a container, but felt that this would complicate editing and interaction too much. However, we now instead provide a Gitpod setup for the tutorial, which allows to directly run it, without any setup needed, from inside a browser window which offers both an editor and a terminal based on the Eclipse Theia IDE (see
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://snakemake.readthedocs.io/en/stable/tutorial/setup.html#run-tutorial-for-free-in-the-cloud-via-gitpod" ext-link-type="uri">here</ext-link>).</p></body></sub-article><sub-article article-type="associated-data" id="_ad93_"><front><article-meta><title-group><article-title>Associated Data</article-title></title-group></article-meta></front><body><sec id="_adda93_" xml:lang="en" sec-type="data-availability-statement" disp-level="1"><title>Data Availability Statement</title><p>The Snakemake workflow generating the results presented in this work, along with the corresponding Snakemake report connecting results and provenance information is available at
+<ext-link xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://doi.org/10.5281/zenodo.4244143" ext-link-type="uri">https://doi.org/10.5281/zenodo.4244143</ext-link>
+<sup>
+<xref rid="ref-35" ref-type="bibr">35</xref>
+</sup>.</p><p>Data are available under the terms of the Creative Commons Attribution 4.0 International license (CC-BY 4.0).</p></sec></body></sub-article></article>

@@ -1,0 +1,10 @@
+id: S-002
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Alfaqeeh", "given": "Mosab"}, {"family": "Horani", "given": "Omar Mohammed"}, {"family": "Hourani", "given": "Mou'th"}, {"family": "Alfaqeeh", "given": "Hashem"}], "issued": {"date-parts": [[2026, 10, 28]]}, "title": "Beyond fabrication: Misattributed numbers in papers written by AI research agents"}
+url: "https://arxiv.org/abs/2610.38691"
+accessed: 2026-12-23
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

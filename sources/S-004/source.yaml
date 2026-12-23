@@ -1,0 +1,11 @@
+id: S-004
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Zhao", "given": "Zhenyue"}, {"family": "Wang", "given": "Yihe"}, {"family": "Stuart", "given": "Toby"}, {"family": "De Vaan", "given": "Mathijs"}, {"family": "Ginsparg", "given": "Paul"}, {"family": "Yin", "given": "Yian"}], "issued": {"date-parts": [[2026, 5, 8]]}, "title": "LLM hallucinations in the wild: Large-scale evidence from non-existent citations"}
+url: "https://arxiv.org/abs/2605.07723"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: e6755229a3b75ea14a7dfc4ea62e4b86818cadeb66dd25ab11743447ad3aad0d, text: text.txt, text_sha256: 1ab4057ef7fb089d23a54168f9a97a9f0a32351cff6cdf3cd14505b0ab93eec6}
+license_note: "CC BY 4.0. text.txt is a plain-text extract of the stored copy."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

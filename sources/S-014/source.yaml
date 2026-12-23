@@ -1,0 +1,11 @@
+id: S-014
+schema_version: "1.0"
+type: document
+status: active
+csl: {"type": "webpage", "author": [{"literal": "GitHub"}], "issued": {"date-parts": [[2026]]}, "title": "Spec Kit (README)"}
+url: "https://github.com/github/spec-kit"
+accessed: 2026-12-23
+copy: {file: original.md, sha256: b0ab9499aaa475529b97c173d7b70504cd2773313e85949e0fce12a488170a12, text: text.txt, text_sha256: b0ab9499aaa475529b97c173d7b70504cd2773313e85949e0fce12a488170a12}
+license_note: "MIT License, copyright GitHub, Inc. text.txt is the same Markdown file."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

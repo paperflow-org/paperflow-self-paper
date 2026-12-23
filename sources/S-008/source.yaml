@@ -1,0 +1,11 @@
+id: S-008
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Martin-Boyle", "given": "Anna"}, {"family": "Leckey", "given": "Cara A. C."}, {"family": "Brown", "given": "Martha C."}, {"family": "Kaur", "given": "Harmanpreet"}], "issued": {"date-parts": [[2026, 2, 24]]}, "title": "PaperTrail: A Claim-Evidence Interface for Grounding Provenance in LLM-based Scholarly Q&A"}
+url: "https://arxiv.org/abs/2602.21045"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 6e62d875f7c1c0f554eaecc773171fe8f1bbef54019eccc32076c77e762d2882, text: text.txt, text_sha256: b350c4950f3fba20b7ad00822464dcdc70e746488abe294c953854a06add2999}
+license_note: "CC BY 4.0. text.txt is a plain-text extract of the stored copy."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

@@ -1,0 +1,2534 @@
+Not Everyone Wins with LLMs: Behavioral Patterns and
+Pedagogical Implications for AI Literacy in Programmatic Data
+Science
+Qianou Ma
+
+Kenneth Koedinger
+
+Tongshuang Wu
+
+qianouma@cmu.edu
+Carnegie Mellon University
+Pittsburgh, PA, USA
+
+koedinger@cmu.edu
+Carnegie Mellon University
+Pittsburgh, PA, USA
+
+sherryw@cs.cmu.edu
+Carnegie Mellon University
+Pittsburgh, PA, USA
+
+arXiv:2509.21890v2 [cs.HC] 2 Feb 2026
+
+ABSTRACT
+LLMs promise to democratize technical work in complex domains
+like programmatic data analysis, but not everyone benefits equally.
+We study how students with varied experiences use LLMs to complete Python-based data analysis in computational notebooks in a
+graduate course. Drawing on homework logs, recordings, and surveys from 36 students, we ask: Which experience matters most, and
+how does it shape AI use? Our mixed-methods analysis shows that
+technical experience – not AI familiarity or communication skills –
+remains a significant predictor of success. Students also vary widely
+in how they leverage LLMs, struggling at stages of forming intent,
+expressing inputs, interpreting outputs, and assessing results. We
+identify success and failure behaviors, such as providing context
+or decomposing prompts, that distinguish effective use. These findings inform AI literacy interventions, highlighting that lightweight
+demonstrations improve surface fluency but are insufficient; deeper
+training and scaffolds are needed to cultivate resilient AI use skills.
+
+CCS CONCEPTS
+• Human-centered computing → Interactive systems and
+tools; • Applied computing → Computer-assisted instruction;
+• Computing methodologies → Natural language generation.
+
+KEYWORDS
+large language model, AI-assisted data analysis, human-AI interaction, AI literacy
+ACM Reference Format:
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu. 2026. Not Everyone
+Wins with LLMs: Behavioral Patterns and Pedagogical Implications for
+AI Literacy in Programmatic Data Science. In Proceedings of the 2026 CHI
+Conference on Human Factors in Computing Systems (CHI ’26). ACM, New
+York, NY, USA, 22 pages. https://doi.org/10.1145/3772318.3791283
+
+1
+
+INTRODUCTION
+
+Large language models (LLMs) hold the promise of democratizing complex technical tasks such as data analysis by supporting
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for profit or commercial advantage and that copies bear this notice and the full citation
+on the first page. Copyrights for components of this work owned by others than ACM
+must be honored. Abstracting with credit is permitted. To copy otherwise, or republish,
+to post on servers or to redistribute to lists, requires prior specific permission and/or a
+fee. Request permissions from permissions@acm.org.
+CHI’26, Barcelona, Spain
+© 2026 Association for Computing Machinery.
+ACM ISBN 979-8-4007-2278-3/26/04. . . $15.00
+https://doi.org/10.1145/3772318.3791283
+
+programming, analysis, and modeling [38, 48]. Despite the grand
+vision, evidence of who benefits and how remains mixed [46]. Prior
+work reports conflicting effects of AI agents on programming efficiency [3, 54]; only some novices seem to perceive reduced barriers [25, 48]. In fact, performance often hinges on users’ prior experience, ranging from domain knowledge to AI literacy [5, 44, 68].
+For instance, some work argues that less experienced developers
+benefit more from AI assistants [35, 47], and others show that basic AI literacy helps users avoid common pitfalls in prompting or
+interpreting model outputs [1, 49]. However, these findings remain
+fragmented across different populations and tasks, making it challenging to weigh which types of experience matter most (e.g.,
+whether we should focus on teaching domain knowledge or AI
+usage knowledge). Moreover, most prior analyses measure only
+outcomes (e.g., task success) and are conducted in controlled, shortterm lab settings [26, 48, 67]. As a result, we have yet to demystify
+how users’ AI interaction behaviors get shaped by different
+experiences, or the lack thereof, in real-world workflows.
+In this work, we examine how varied forms of experience
+influence AI use and outcomes in a naturalistic classroom setting (Section 3): a graduate-level course, Data Science for Product
+Management (DSPM). The class included a diverse cohort of 36
+students from CS majors to business students transitioning into
+technical roles, allowing us to examine varying domain expertise,
+LLM literacy, and communication skills. Students independently
+completed data analysis assignments (e.g., Data Cleaning) in Google
+Colab with full access to the built-in Gemini LLM assistant, while
+their workflows were captured through logs, surveys, and screen
+recordings. Through this setup, we investigate three questions with
+a mix of quantitative and qualitative methods (Section 4):
+RQ1 (Section 5): Do LLMs close the performance gap between students with different experience? We show that in
+open-ended, LLM-supported workflows, time constraints may remove the performance gap brought by prior technical experience.
+However, if given ample time, technical experience remains a significant predictor of success, and self-reported communication skills
+and LLM familiarity do not suffice. This suggests that students with
+stronger programming and data science backgrounds outperform
+their peers when using AI in real-world tasks.
+RQ2 (Section 6): How do experience differences translate
+to AI usage behaviors? Our analysis on over 7,000 log events
+shows that more technically experienced students use AI more
+strategically. They write clearer prompts and use AI proactively to
+improve plans (e.g., asking for better visualizations). In contrast,
+novices rely more on AI to resolve immediate challenges, such as
+debugging errors. These behavioral patterns offer a more nuanced
+
+CHI’26, Barcelona, Spain
+
+explanation of why technical experience continues to matter in AIsupported environments.
+RQ3 (Section 7): What can we train students on AI usage?
+Comparing AI use behaviors before and after a lightweight instruction, we show that some AI-use skills (e.g., prompt quality) can be
+improved via live demonstration and extended time-on-task, while
+others (e.g., evaluation) likely require guided practice and feedback.
+We synthesize a set of AI-use competencies across Conceptual, Procedural, Metacognitive, and Dispositional knowledge dimensions.
+Taken together, this work suggests that LLMs do not uniformly
+democratize programming but instead reshape when experience advantages appear. Our findings highlight AI literacy not as familiarity
+with tools, but as a set of transferable competencies for effective
+human–AI collaboration. We make three main contributions:
+• We provide empirical evidence that LLMs do not fully close the
+experience gap — while AI may lower immediate barriers under
+time pressure, sustained success still depends on technical skills.
+• We develop a behavior-oriented, LLM-based log annotation schema
+that segments logs into semantically meaningful user stories,
+and we open-source our code: https://github.com/mqo00/dspm
+• We identify concrete objectives and implications for future curricula and tool design to train effective AI collaborators.
+
+2 RELATED WORKS
+2.1 Novice vs. Expert AI Programming Strategy
+HCI and educational research highlight systematic differences between novices and experts when collaborating with AI for programming. In agent-based modeling, experts could benefit more than
+novices and rely on stronger skills in task decomposition and evaluation of AI outputs [5]. In code comprehension, experts inspect the
+data more deeply, verify assumptions about transformations, and
+navigate outputs with clear goals — behaviors that novices underuse [37]. Studies also document failure patterns such as “prompting
+rabbit holes,” where less-experienced users iterate on prompts without convergence [60]. Beyond qualitative behavioral patterns, there
+has been mixed evidence regarding whether LLM use benefits people with various levels of expertise: some work found significant
+benefit from prior programming experience [25], some find no significance [48], while some found experts’ performance using AI is
+actually hindered [3]. Additionally, prior studies focus on challenges
+brought by domain expertise differences, commonly measured by
+the level of prior experience in programming via self-reported surveys [5, 8, 37], instead of analyzing different types of experiences.
+These findings motivate our work: measure whether LLMs reduce
+difference experience gaps, and analyze which behaviors influence
+AI use efficacy in authentic workflows.
+
+2.2
+
+Interfaces and Log Mining for AI-Assisted
+Data Analysis
+
+AI-based computational notebook assistants have investigated a
+vast design space of scaffolding users’ interactions with LLMs during data analysis [19, 43]. For example, prior works have explored
+providing phasewise or stepwise decomposition interfaces [26],
+structuring how users express intent and context with ephemeral
+UI [9], manipulating intent [28], and embedding explanations and
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+documentation support [64]. These explorations brought different values to streamline the AI-assisted data analysis tasks, such
+as improving users’ perceived control [26] and lowering interaction barriers for novices [9, 64]. However, they do not necessarily
+improve objective performance measures such as task success or
+completion time, as UI scaffolds on their own do not ensure learning
+outcomes or allow us to analyze the AI-use skills students need.
+Beyond interface design, many efforts have explored mining logs
+of user interactions to derive useful insights. For example, recent
+works have explored logging and learning analytics in Jupyter notebooks to track students’ interactions with a chatbot AI [62] or log
+novices’ data science workflow [66]. These approaches highlight
+the promise of leveraging naturally occurring clickstreams to study
+novice reasoning at scale [7, 11, 22, 23], but also the challenges:
+raw logs are noisy, fragmented, and difficult to interpret without
+additional semantic structure, e.g., a long pause may indicate either confusion or deep focus. To enable higher-level reasoning,
+we extract more semantically meaningful insights from the raw
+logs by utilizing LLMs’ reasoning and Theory-of-Mind capabilities,
+inspired by recent work [29, 50, 56, 63]. We propose to combine logbased methods with behavior-grounded coding to identify success
+and failure patterns and identify needed AI skills. By semantically
+enriching logs into user story episodes, we aim to advance understanding of why some learners succeed while others fail, and what
+competencies need to be taught (Section 7).
+
+2.3
+
+Training for AI-Assisted Data Analysis and
+Effective LLM Use
+
+Prior works have also explored instructions specifically for AIassisted data analysis tasks. For example, Zheng [67] allowed ChatGPT use in a graduate data science task and found that students
+reported that AI was more helpful for explaining code and less
+for open-ended problem-solving that needs context, especially on
+LLM-hard tasks where AI has limited capacities. LLM-enhanced
+feedback for an R-based data science tutoring system was also
+found to improve students’ performance, while the verbosity of AI
+explanations sometimes caused cognitive overload [34]. Nonetheless, these works mostly focus on analyzing surveys and prompt
+exchanges, leaving out behavioral log data that is important for
+capturing the full experiences and interactions with LLM [27]. Moreover, these studies may not represent the most authentic workflows
+of how students would use LLM for computational data analysis,
+when there are popular tools such as Google Colab [16] where AI
+is embedded in the notebook environment.
+Similar gaps exist in the broader LLM for CS education literature,
+where classroom-based studies, especially in graduate-level as in
+our context, remain limited [51, 55]. In parallel, prior work primarily
+extracts student workflow or prompting patterns with surveys
+[17, 53], interviews [60], or think-aloud [37], overlooking analysis
+on log data. Log data provides fine-grained traces of user behavior
+that reveal naturalistic actions without interference and helps us
+analyze interaction strategies linked to performance, which are not
+accessible through self-report, grades, or observation [14, 24].
+There have also been some works that focus on task-agnostic,
+domain-general AI-use skills, such as prompt engineering. However,
+students do not learn from code feedback and self-experimentation
+
+Teaching Effective AI Use in Computational Data Analysis
+
+CHI’26, Barcelona, Spain
+
+Figure 1: Google Colab notebook environment with embedded Gemini assistant. Students could interact with Gemini in two
+main ways: code cell generations (generateCode) and a conversational side chatbot (converse). There are also additional buttons
+that support error explanation, code explanation, and visualization generation.
+[44]. Teaching specific prompt tips may not be very effective at
+influencing students’ real success beyond perceived quality [52],
+and risks getting obsolete with model updates [38]. Some prior
+works have shown promise in teaching requirement specification
+[38] or requirement elicitation [36] for LLMs. However, no work
+has comprehensively mapped AI-use competencies across the full
+workflow or disentangled which skills are harder to teach. Our
+study fills this gap by linking fine-grained behaviors to outcomes
+and quantifying post-demo shifts in skill acquisition.
+
+3 COURSE STRUCTURE AND TASK SETUP
+3.1 Course Context
+Our IRB-approved study was conducted in Spring 2025 in Data Science for Product Managers (DSPM) at an R1 University in the United
+States. The course serves students with highly diverse academic and
+professional backgrounds, including product managers, engineers,
+and graduates of non-technical disciplines. This diversity creates
+a pedagogical tension: assignments that are trivial for some are
+overwhelming for others. The setting, therefore, provides an ideal
+opportunity to examine whether and how LLM support can reduce
+experience gaps in authentic workflows.
+The class included four sequential assignments (HW1-HW4),
+each covering a primary data analysis stage: (1) data cleaning, (2)
+exploratory data analysis (EDA), (3) lightweight machine learning,
+and (4) data-driven storytelling. All assignments used the same
+dataset (more details in Section 3.2), enabling continuity across
+tasks. Lectures covered corresponding data science topics and basic
+GenAI use with a demo (more details in Section 3.3).
+Students worked in the Google Colab notebook with access to
+the built-in Gemini assistant [16]1 , but external GenAI systems such
+1We chose Google Colab instead of Jupyter Notebook because it is easier to set up for
+
+students who do not have any programming background, and Colab has an in-house
+
+as ChatGPT were disallowed. Colab Gemini offered five interaction
+modes, including a chatbot, code cell suggestions, and buttons for
+error explanations, code explanations, and visualization generation
+with a dataframe (Figure 1 shows two of the main interfaces used
+for code generation: chatbot and code cell).
+
+3.2
+
+Homework Design and Procedure
+
+Assignments were distributed as Google Colab notebook templates
+with minimal instructions and starter code, requiring students to
+“fill in the blank” using Python. We used unpopular datasets that
+are further mutated or collected via crowdsourcing in the prior
+semester, so solutions cannot be found via internet searches. We
+verified that the assignment could not be trivially completed by
+Colab Gemini or ChatGPT, by importing the template and dataset
+and prompting the models to complete all tasks with intuitive instructions.
+Students first completed a diagnostic HW0 during lecture to
+familiarize themselves with the tools and task sequence. HW0 covered all four tasks but used a different dataset than HW1-HW4
+(described in Table 1). We asked students to spend about 15 minutes
+on each task, where half the class completed the first two or last
+two tasks without using GenAI, providing a baseline for comparison. Students then completed HW1–HW4 over the semester on a
+bi-weekly basis, each focused on a different aforementioned task.
+This setup enabled us to probe both short-term performance and
+longer-term workflow strategies, and to examine whether the LLM
+helps close the experience gap. Details regarding the dataset, task,
+and rubrics are presented in Table 1.
+LLM (Gemini) that is free to use and provides various affordances. Specific model used
+by Google Colab in Spring 2025 is unknown, but it could be gemini-2.0-flash or
+gemini-1.5-flash. We discuss the limitations of this approach compared to building
+on the open-source Jupyter Notebook in Section 8.2.
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+Table 1: An overview and comparison of the homework setup, dataset, and rubrics. Overall task: analyze the data to gather
+some insights to present and guide product development across four stages of analysis (data cleaning, EDA, ML, storytelling).
+HW0 Task
+
+HW1-4 Task
+
+Dataset
+
+Car dataset with 649 entries (crowdsourced from the prior semester of this
+class). Columns: Car Make, Model, Dealer/Individual, Price, Year, Location,
+Mileage, Doors, VIN# (9 in total).
+
+Game dataset with 1360 entries (adapted from a Kaggle dataset, with renamed
+fields and inserted dirty data). Columns: name, description, developer, rating,
+genre, released_on, #total_players, #current_players, #saves, #listed, #reviews,
+selected_reviews (12 in total).
+
+Cover
+Story
+
+You’re a product manager of Honda Accord, and the company is aiming to
+launch an online car price valuation tool to help buyers and sellers of used
+and new Honda Accord cars. Your team has collected a dataset for you by
+manually searching for 2008 to 2022 Honda Accords for sale in the U.S.
+
+You’re a product manager of Steam, a video game distribution platform, and the
+company is aiming to launch an analytics platform for game developers that
+provides insights into market trends. Your team has collected a dataset for you
+by manually scraping some popular games on Steam since 2000.
+
+(screenshot of HW0 template for T1 data cleaning)
+In-lecture activity. Four tasks (T1–T4), each ∼15 minutes. Half of the students
+use AI and half do not, counterbalanced across two tasks.
+
+(screenshot of HW2 template for T2 EDA)
+Bi-weekly assignments (HW1–HW4), each structured around T1–T4, with extended time for completion and free use of AI in Google Colab.
+
+Template,
+Timing &
+Tasks
+
+Rubrics
+
+T1 Data Cleaning (max 15 pts): Clean at least five columns of the dataset (e.g., duplicates, missing values, outliers, types, formats). Rubric (for each of the 5
+columns) — 0: no cleaning, 1: very incomplete, 2: partial, 3: complete.
+T2 EDA (max 45 pts): Ask and answer meaningful data questions using stats/visualizations. Rubric (for each of the 5 questions/answers/processes) — 0: missing,
+1: simple/vague, 2: partial, 3: advanced/complete.
+T3 ML (max 15 pts): Implement and document an ML workflow (train/test split, build model, measure performance, compare models, decide best model). Rubric
+(for each of the 5 steps) — 0: not implemented, 1: very incomplete, 2: partial, 3: complete/correct.
+T4 Storytelling (max 15 pts): Produce a clear data-driven report with framing, stats/modeling, visualization, storytelling, and data discussion. Rubric (for each of
+the 5 aspects) — 0: missing, 1: very incomplete, 2: partial, 3: complete/clear.
+
+For each assignment, students submitted (1) a completed notebook, (2) exported log files of interactions, and (3) a post-survey
+reflecting on challenges and AI usage (details in Section 4.2 and
+Appendix C). For HW0, students recorded their screen via Zoom,
+creating paired video–log traces for deep qualitative analysis. For
+HW1–HW4, bonus credit was offered for optional 60-minute thinkalouds facilitated by one author, during which students would verbalize their thoughts while doing homework as usual.
+The assignments were graded by two teaching assistants (TAs)
+for the class. The TAs independently graded 20% of the student
+submissions in HW0 and achieved a Cohen’s kappa 𝜅 = 0.71, which
+suggests substantial inter-rater reliability [41]. Weekly calibration
+meetings were held to align rubric interpretation.
+
+3.3
+
+Instructional Baseline Demo
+
+Between HW0 and HW1, the instructor provided a 90-minute livecoding demonstration of the HW0 data cleaning task. The demonstration showcased examples of AI use behaviors in the codebook
+(Table 2), with explanations of when and why each behavior could
+be useful. For example, the instructor explained “If you find unfamiliar concepts, you can actually ask Gemini to get you started. We
+can ask, What are some key steps in Data cleaning?” while typing
+
+and sending the actual question and walking through Gemini’s answer. The demo also covered the task environment (e.g., overview
+of Colab as a product) as well as the AI context space (e.g., the code
+cell generation has access to the entire notebook, while the chatbot
+sidebar does not have access to code cell outputs). Students could
+re-watch the recording, too. The demo’s lecturing nature has limitations, as it can be less cognitively engaging than active learning
+and may create an illusion of fluency without fostering durable
+understanding [10, 13]. However, this is a lightweight instruction
+baseline that enables analysis for what AI use competency needs
+to be taught with greater depth (RQ3).
+
+4
+
+METHOD
+
+We used a mix of quantitative and qualitative methods to answer
+our research questions. RQ1 (Do LLMs close the experience
+gap?) was motivated by the premise that LLMs could level the field
+for less-experienced students, prompting us to statistically examine
+whether performance gaps persist and why. RQ2 (How do differences in experience translate to AI usage behaviors?) sought
+to understand students’ real-world AI use patterns in behavioral
+logs and how these relate to experience levels and performance.
+RQ3 (What can we train students on AI usage?) was built on
+these findings to identify which AI competencies require deeper
+
+Teaching Effective AI Use in Computational Data Analysis
+
+CHI’26, Barcelona, Spain
+
+Figure 2: Distribution of self-rated technical experience, LLM experience, and communication experience scores.
+pedagogical investment to truly help students benefit from AI use.
+Here, we provide a method overview, and some details (such as
+the regression factors and survey questions) are presented in the
+corresponding sections:
+• RQ1 (Section 5): To assess whether different experience makes
+a significant difference in grades, we conduct statistical testing, including non-parametric tests and regression on student
+homework data and experience scores;
+• RQ2 (Section 6): To characterize students’ AI usage behavior
+in relation to their task completion sequences, experience, and
+grades, we perform thematic analysis to identify key AI behavior types, use them to annotate student logs (Section 4.3), and
+analyze the resulting distributions;
+• RQ3 (Section 7): To further identify skills essential for effective
+AI usage, we qualitatively analyzed survey responses as well as
+the aforementioned student log behaviors, identifying skill challenges and learning opportunities across conceptual, procedural,
+dispositional, and metacognitive dimensions.
+
+4.1
+
+Participants
+
+A total of 41 students completed HW0, with a slight attrition to
+36 students by HW4. Our analysis in this work was performed on
+these 36 students except for log analysis (Section 4.3), in which we
+filtered data to ensure quality (see details about sample size and data
+sources for each method in Appendix B). Students came from a wide
+range of fields, including finance, telecommunications, journalism,
+physics, music, and computer science. This diversity highlights
+both the promise and the challenge of designing AI supports that
+work for “everyone.”
+We used the widely adopted self-report practice and common
+questions in prior literature, such as “How many years of experience
+do you have in using Python?” [5, 8, 37] in our surveys. We collected
+pre-survey data on different self-reported experiences, including
+implementation (e.g., Python), domain (e.g., data science), toolkit
+(e.g., Colab/Jupyter Notebook, pandas, which are the specific environment and libraries used for our tasks), model (e.g., GenAI/LLM
+proficiency), and non-technical skills (e.g, communication abilities).
+We initially aimed to analyze whether these factors influence effective LLM use in different ways. However, in our class, some skills
+were moderately correlated (e.g., a Spearman correlation 𝜌 = 0.52
+for Python and data science items, and 𝜌 = 0.72 between data
+science and toolkit items), making it difficult to disentangle their
+independent contributions (more on future work in Section 8.2).
+Therefore, we operationalize students’ technical experience
+by grouping the survey answers to programming, data science,
+
+and toolkit experience questions, such as year of experience using
+Python and “How would you assess your level of expertise in [Exploratory data analysis]?”. Similarly, we merged highly correlated
+items into composite measures of LLM experience (e.g., “How
+would you assess your level of expertise in [GenAI/LLM]?”) and
+communication experience (e.g., “I am confident in my communication ability in general.”). Items that were highly skewed toward
+zero or not informative were excluded, and we also used methods
+such as principal component analysis (PCA) [18] and variance inflation factors (VIF) [40] to empirically verify our grouping (more
+details in Appendix D). Specifically, multicolinearity is unlikely
+among the technical, LLM, and communication experience variables (Figure 10b), enabling further analysis of these skills. The
+distribution of these experiences among students is shown in Figure 2, where students were classified as novices or experienced
+using a median split of self-ratings.
+
+4.2
+
+Data Collection
+
+Our dataset combines homework submissions, interaction logs,
+surveys, and screen recordings; for each student, we collected:
+(1) Notebooks and grades (HW0-HW4 submissions; rubric-based),
+(2) Behavioral logs (HW0-HW4; code edits, executions, errors,
+prompts, model responses, timestamps, etc.),
+(3) Surveys (one pre-course survey, five post-HW surveys, one
+post-course survey)
+(4) Screen recordings (HW0 for all students; HW1–HW4 for thinkaloud volunteers)
+Surveys. We administered structured surveys at multiple points
+in the course (see Appendix C for full questions):
+• Pre-Survey (start of semester): Collected demographics, academic and professional backgrounds, Likert-scale questions on
+self-perceived experience, interest, confidence in personal vs.
+GenAI ability in different fields, etc.
+• HW Post-Surveys (after HW0-HW4): Captured task-specific
+experiences. Each survey asked which GenAI tools were used
+(e.g., Colab Gemini, ChatGPT), perceived task difficulty, effort,
+frustration, engagement, self-assessed success and confidence,
+and amount of peer help. Open-ended questions probed challenges with GenAI (and without GenAI in HW0), how GenAI
+was used, its helpfulness, and what could improve performance.
+• Final Post-Survey (end of semester): Collected self-assessed
+experience, interest, and confidence across domains (similar to
+pre-survey). Probed on similarities and differences across tasks,
+what they learned, and what they still wanted to learn.
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+Sheet 25
+{
+
+AI Code
+
+Prompt
+
+AI Code Type
+
+Explain Evalu.. Code
+
+Improve
+
+ai_suggest_steps_or_plan
+"event_id":
+"evt_67",
+"hw": "hw0",
+ai_breakdown_intent
+"studentid":
+[student id],
+ai_improve_prompt
+"timestamp": 1741801351065,
+ai_generate_code
+"time_since_started": 3642517,
+ai_edit_partial_code
+"event_category": "prompt",
+ai_critique_output
+"event_type":
+"converse",
+interpret_ai_output
+"event_name":
+"enter_prompt",
+"event_content":
+"What are the
+ai_explain_bug_or_error
+prices for Honda
+ai_explain_code_or_api
+cars manufactured
+ai_explain_concepts
+after year 2015",
+provide_context_in_prompt
+"task": "t2_eda",
+clear_instruction_in_prompt
+"converse_chatid":
+"chat5",
+decompose_task_in_prompt
+"turn": "3",
+A
+"event_response": [LLM Output]
+
+}
+
+A
+
+0% 10%
+
+B
+B
+
+20%
+
+Percentage
+
+Figure 3: (A) Example raw log event format. (B) Example annotated log format. The student used AI in two actions (pressing a get visualizations button in Colab and entering a chat prompt “How do I clean my dataset”), reflecting AI usage
+ai_suggest_steps_or_plan and ai_explain_concepts and indicating the intent of the first data cleaning episode.
+Behavioral Logs. We deployed a custom instrumentation in Colab to capture notebook interactions (code executions/errors), selected UI events (pressing explain-code/error buttons), and LLM use
+(prompts/responses). Students installed a browser script that intercepted requests to Colab’s converse and generateCode endpoints
+and captured clickstream events. The script added a “Download
+History” button to the Colab toolbar and stored code cells, chat
+messages, event metadata, and responses to browser localStorage,
+which students exported as JSON files upon submission (or autosave when the storage is full). In total, we collected 16,315 logged
+events (e.g., Figure 3A) and 44 hours of screen recordings across five
+assignments. Logs captured a rich sequence of AI interactions, code
+edits, and executions, supporting both quantitative distributional
+analyses and qualitative episode-based coding (Section 4.3).
+
+4.3
+
+LLM-assisted Log Data Annotation
+
+To answer how students use LLMs (RQ2) and what we should teach
+on effective LLM usage (RQ3), we need to identify the core AI
+usage behaviors. To this end, we analyze students’ log data to
+develop a codebook to capture behavioral patterns in authentic
+problem-solving processes.
+Log Parsing. Raw logs consist of fragmented sequences of actions
+that lack meaningful semantics. To recover actual student usage and
+rationale, we analyze user logs through a hierarchy of episodes,
+steps, and log actions (as shown in Figure 3B). Specifically,
+we segmented logs into episodes — goal-driven units of activity
+(e.g., "remove duplicates in data column X"). Inspired by Norman’s
+Stages of Action for user cognitive processes [59], we further broke
+each episode into four steps — forming intent, expressing the
+intent as an input (e.g., writing code or prompt), obtaining and
+understanding output (e.g. inspecting the code execution results
+or errors), and assessing output (e.g., deciding if the intent is
+sufficiently fulfilled). Each step contains a sequence of log actions.
+Within each step, we annotated whether the student encountered
+
+challenges, whether the step succeeded or failed, what AI usage
+behavior occurred, and what additional AI usage behavior could
+have helped, or missed opportunities of benefiting from AI usage.
+Codebook for AI usage behavior analysis. To develop the codebook
+(Table 2), two authors thematically analyzed a subset of homework
+logs and screen recordings, following a hybrid of deductive and
+inductive thematic analysis approach [4, 15]. To maximize verifiability, we used five logs and screen recordings from HW0 and five
+logs and think-aloud recordings from HW1-4. The AI code types
+in our codebook are characterized by two dimensions: conceptual
+knowledge on what to use AI for (using AI to improve plans, code,
+explain concepts, or evaluate deliverables), and procedural knowledge of how to use AI via good quality prompts, as using an AI is
+not the same as using the AI well.
+Our codebook integrates and extends prior work in multiple
+layers — it links human-AI collaboration with Bloom’s knowledge
+dimensions [30], which enables pedagogical alignment (more in
+Section 7). The knowledge dimensions offer a complementary perspective to the current prompt coding schema based on Bloom’s
+cognitive process [8]. The code categories build on and decompose
+existing themes that characterize human-AI collaborative behaviors, including planning, evaluating, and coding [5]. Our prompting
+codes also echo existing strategies such as “be specific,” “write accurate requirement” (clear_instruction_in_prompt) and “set the
+scene” (provide_context_in_prompt) [38, 58].
+Scale up with automated log annotation. Because manual annotation was time-intensive2 , we scaled up by using an LLM to label
+log steps with the codebook (claude-sonnet-4-20250514 for its
+2 Even with the video and with one author already familiar with the session, on average,
+
+it took > two hours to go through each log. It is even more difficult to decipher logs
+that do not come with video recordings, due to, e.g., readability issues (certain log
+events would contain more notebook context information with code cell metadata
+that are hard to manually read through).
+
+Teaching Effective AI Use in Computational Data Analysis
+
+CHI’26, Barcelona, Spain
+
+Code
+
+Definition and Examples
+
+Improve (Plan)
+
+ai_breakdown_intent
+
+Decompose a complex goal into smaller pieces. E.g., “How to improve performance of
+model. give step by step.”
+Refine the wording of a prompt for clarity and specificity. E.g., “plz improve my prompt:
+[prompt]”
+Provide a step-by-step workflow (e.g., data cleaning → modeling). E.g., “How to do
+data cleaning?” or “How to build ML models?”
+
+Code
+
+Dim.
+
+Category
+
+Conceptual Knowledge Dimension
+
+Table 2: Codebook for AI usage behaviors. Code reflects different conceptual (what to use AI for) and procedural (how to use AI
+effectively through prompting) knowledge dimensions. For the prompt (quality) category, we provide negative examples since
+other rows already demonstrate positive examples.
+
+ai_generate_code
+
+ai_improve_prompt
+ai_suggest_steps_or_plan
+
+Explain
+
+ai_edit_partial_code
+ai_explain_bug_or_error
+ai_explain_code_or_api
+
+Eval
+
+Explain an error or traceback and outline a concrete fix. E.g., Copy-paste error message
+and use "explain error" to understand and fix it.
+Interpret code or explain APIs, such as describing what a function does and how to use
+it. E.g., “Explain what pd.get_dummies does.”
+Provide explanations of concepts. E.g., “How do data cleaning steps work?”
+
+ai_critique_output
+
+Evaluate results or insights for correctness, alignment with goals, and suggest improvements. E.g., “Check my insight and provide improvements”, “Is it a good model to work
+with?”
+
+Prompt (Quality)
+
+Procedural
+
+ai_explain_concepts
+
+Produce code that implements a requested action. E.g., “Write code to calculate the
+distribution of cars by location.”
+Edit a specific snippet or function rather than rewriting the whole cell.
+
+clear_instruction_in_prompt
+
+Write prompts with explicit actions and desired outcomes. Example of a poor prompt:
+“Fix it” without identifying what “it” is.
+State the problem as ordered sub-tasks or “step-by-step” instructions within the prompt.
+E.g., “This was my result array [copied output]” without intent would be too vague.
+Include necessary details (e.g., dataframe names, prior steps) and avoid vague pronouns.
+E.g., “Don’t make up non-existent column name” without providing actual context does
+not help resolve hallucination.
+
+decompose_task_in_prompt
+provide_context_in_prompt
+
+reasoning capability, with temperature=0 for deterministic generations, full prompts in Section E). We had the model identify the
+challenges as well as AI usage — either the student used AI (𝑢𝑠𝑒𝑑),
+or the student missed an AI use opportunity (𝑚𝑖𝑠𝑠𝑒𝑑)3 .
+Data filtering. To ensure the reliability of our quantitative log
+analyses that examine experience effects and pre-post instructional
+changes on interaction behaviors, we applied a series of filters to
+improve data quality. Specifically, we filtered out4 students who
+self-reported other tool use like ChatGPT or displayed other tool
+use in recording (if available), as well as those who disengaged
+or spent too much time working on tasks without AI, reflected as
+log length being less than the median. To enable comparisons of
+behavioral changes before and after instructions, we only apply the
+quantitative analysis over logs on T1 data cleaning and T2 EDA,
+as most interactions come from tasks 1 and 2 in HW0 due to time
+limits. As a result, we only annotated 7,315 logged events from 28
+students across HW0-2.5
+3 Annotation output contains other features to support the model’s inference time
+
+reasoning and human verification, e.g., id, reasoning behind certain label, etc. Complete
+prompt with the output format and hyperparameters are in Appendix E.
+4We required students to use the built-in Gemini and avoid using other LLMs and
+added the precaution of asking students to self-report their additional LLM model
+use, if any. However, we still noticed students using external AI tools, which tend to
+result in reasonable grades but no or few user logs captured, or logs with abnormal
+behaviors, e.g., copy-pasted large blocks of code with unfounded originality.
+5 Each homework may include a different subset of student submissions after filtering.
+We conduct log annotations over a total of 36 submissions (20 from experienced, 16
+
+Validation of LLM annotation. Our annotation produced, on
+average, 7.6 episodes per log file, with 5.6 steps per episode. Out
+of a total of 7315 log events, there are 1483 steps (form intent,
+write code, understand output, and assess output) across all
+episodes, and 920 (62.0%) of them are annotated with AI usage
+(𝑢𝑠𝑒𝑑 + 𝑚𝑖𝑠𝑠𝑒𝑑). The distribution of average AI usage frequencies
+by all the codes is shown in Figure 9. An author verified 10% of the
+log annotations, and LLM achieved an accuracy of 75% (specifically,
+81.3% accuracy for step success, 76.7% for encountered challenge, and
+70.9% for AI use behaviors annotations).
+
+5
+
+RQ1: DO LLMS CLOSE EXPERIENCE GAP?
+
+Students engaged substantially with AI during coursework: 15% of
+logged events were prompt-related, and homework post-surveys
+all confirmed that students spent non-trivial amounts of time with
+AI tools. Despite substantial AI usage, we found that technically
+experienced students seem to benefit more from LLM use than
+novices if given ample time.
+We hypothesized that students with higher technical experience
+would perform better in our programmatic data science tasks. To
+examine if using LLM helps bridge this performance gap, we compared performance between more technically experienced students
+and novices in the timed HW0 under conditions with and without
+from novices). Note that “experienced” vs. “novice” denote technical experience here
+and for the rest of the paper.
+
+CHI’26, Barcelona, Spain
+
+Table 3: Linear mixed-effects regression predicting homework performance from different experiences. Participant
+and homework were used as random intercepts.
+
+AI Used?
+
+Used
+
+AI Used?
+
+Used
+
+Intercept
+Technical
+LLM
+Commun.
+
+Estimate
+89.88
+6.09
+−3.05
+−2.54
+
+SE
+17.84
+2.86
+2.69
+2.85
+
+df
+
+p
+
+33.82
+30.40
+30.77
+30.97
+
+< .001∗∗∗
+.041∗
+.266
+.381
+
+6
+
+RQ2: HOW DO EXPERIENCE DIFFERENCES
+TRANSLATE TO AI USAGE BEHAVIORS?
+
+The analysis in RQ1 showed that students’ self-perceived technical
+experience continued to predict performance even when all students had access to the Colab Gemini assistant. Here, we dive into
+student log data to examine why: how students use AI during workflows, and how it relates to different levels of technical experience?
+6We also verified that the communication and LLM experience do not lead to any
+
+significant performance gap with or without LLM in HW0.
+
+Intent
+
+Input
+
+Improve
+
+100%
+
+Code
+100%
+AI Code Type
+Intent
+Explain
+Improve
+Evaluate
+Code
+100%
+Prompt
+85%
+Explain
+
+86%
+
+Evaluate
+
+Input
+
+100%
+100%
+86%
+54% 46%
+
+Understand
+
+Assess
+
+Step
+Understand
+
+Assess
+
+62%
+
+62%
+
+100%
+
+Prompt
+85% of the
+54%
+Figure
+4: Distribution
+AI 46%
+usage (both 𝑢𝑠𝑒𝑑 and 𝑚𝑖𝑠𝑠𝑒𝑑)
+aggregated by code type and episode steps. Bar length represents the number of steps involving this AI use, while the
+percentages denote the proportion of 𝑢𝑠𝑒𝑑 vs. 𝑚𝑖𝑠𝑠𝑒𝑑 opportunities. 100% means that all AI usage is 𝑢𝑠𝑒𝑑 (if blue) or 𝑚𝑖𝑠𝑠𝑒𝑑
+Step
+opportunities (if grey).
+AI Code
+AI Code Type
+AI Code Type
+Prompt Evalu.. Explain Code Improve
+Prompt Evalu.. Explain Code Improve
+
+LLMs (Table 1). A non-parametric Mann–Whitney U test (as data
+violated normality assumptions) [42] showed a significant technical
+experience gap when students did not use LLMs (𝑝 = 0.027 < 0.05),
+but the gap disappeared when LLM was used (𝑝 > 0.05)6 . This
+suggests that under time pressure, LLMs may offset technical
+experience’s advantages.
+To further probe the interplay between different experiences’
+influence over LLM use in more authentic scenarios without the
+time constraints, we assess whether different experiences make a
+significant difference in grades in HW1–HW4.
+We fit a linear mixed-effects regression model [2] with grades
+(normalized scores) as the outcome and technical, LLM, and communication experience scores as predictors, including random intercepts for participant and assignment. As shown in (Table 3),
+only technical experience significantly predicted higher grades (𝛽 =
+6.09, 𝑝 = .041). LLM and communication experience had no significant effects and did not predict grades. This suggests that even
+with equal access to the Colab Gemini assistant, students with
+stronger programming and data science backgrounds continued to
+outperform peers when given ample time. In other words, the technical experience gap may not be closed by an LLM in a more
+realistic setup, which is consistent with some prior literature [5].
+Note that students in our class had a median of 4/5 for their
+communication experience (see Figure 2), which means that the
+communication factor may not have a lot of variance to predict
+grades. Meanwhile, students’ median of LLM experience is 3.67/5,
+but everyday use of LLMs or their self-rated LLM knowledge may
+not straightforwardly transfer to complex programming data science tasks. Our HW0 tasks without LLM use may serve as a proxy
+of pre-assessment over technical experience, as partially validated
+by the significant performance difference between more technically
+experienced and novice students. Nevertheless, future work should
+explore more rigorous ways to measure experience and recruit a
+more diverse set of students (more in Section 8.2).
+
+Missed
+Step
+
+AI Code Type
+
+Predictor
+
+Missed
+Qianou
+Ma, Kenneth Koedinger, and Tongshuang Wu
+
+ai_breakdown_intent
+
+Intent
+
+Input
+
+Understand
+Step
+
+Ass
+
+Steps vs. AI
+usage: AI can help throughout stages, with
+100%
+100%
+ai_improve_prompt
+AI Code
+Intent
+Input
+Understand As
+clear mapping
+of
+“how”.
+There
+is
+a
+clear
+relation
+between
+how
+AI
+83%
+100%
+ai_suggest_steps_or_plan
+ai_breakdown_intent
+is used and when
+(Figure 4). Behaviors associated with improving
+ai_edit_partial_code
+100%
+100
+ai_improve_prompt
+(e.g.,
+ai_suggest_steps_or_plan) occur most frequently when100%
+ai_generate_code
+100%
+89%
+students try to form
+intent. We see similar
+83%trends for AI
+100%coding
+ai_suggest_steps_or_plan
+72%
+ai_explain_bug_or_error
+during input,
+AI
+explaining during understand, and AI evaluating
+ai_edit_partial_code
+100
+100%
+ai_explain_code_or_api
+during assess
+step.
+ai_generate_code
+100%
+89%
+Looking
+more into the ratio of AI usage, we notice students100%
+100%
+ai_explain_concepts
+72%
+ai_explain_bug_or_error
+often missed
+opportunities to use AI for explanation and
+ai_critique_output
+100%
+69%
+100% errors being supai_explain_code_or_api
+evaluation,
+despite explain code and explain
+interpret_ai_output
+100%
+100%
+100%
+100
+ai_explain_concepts
+ported by one-click
+features in Colab notebook. As discussed in100%
+84%
+Section 7,clear_instruction_in_prompt
+we suspect
+students felt overloaded
+by AI output.
+ai_critique_output
+100%
+69
+decompose_task_in_prompt
+We also
+observe
+that prompt quality100%
+could have been
+interpret_ai_output
+100% largely100%
+100
+86%
+59%
+improvedprovide_context_in_prompt
+at input step (46% missed opportunities).
+Instead
+of
+clear_instruction_in_prompt 84%
+clearly instructing the AI (e.g., “write the code to calculate the distridecompose_task_in_prompt 100%
+bution of the cars by location”) and adding appropriate context (e.g.,
+86% ”), some students
+59%
+“help cleanprovide_context_in_prompt
+up df_games["#total_players"]
+wrote vague prompts such as “fix it” or pasted raw outputs without
+clear intent in prompt. Without clear_instruction_in_prompt
+or provide_context_in_prompt, Gemini often produced irrelevant or hallucinated code. This echoes prior work that highlights
+the importance of teaching students to express their requirements to LLMs [38].
+Experience vs. AI usage: More technically experienced
+students could use AI more strategically, and have more cognitive budget to explore. As shown in Figure 5A, experienced
+students and novices used AI at similar frequencies (in around
+36% of steps). However, experienced students might be less pressed
+into using AI when facing challenges — they were more capable of
+resolving challenges without using AI than novices (Figure 5A).
+Nevertheless, when experienced students did use AI (Figure 5B),
+they might ask AI for explanation more often than novices when
+they ran into challenges (75% > 57%). Meanwhile, their requests for
+AI to improve or plan seemed less tied to challenges than novices
+(43% < 64%). This different AI use strategy may reflect technically
+experienced students’ clearer awareness of when and what type of
+help is needed. They may be better able to identify the challenges
+
+Teaching Effective AI Use in Computational Data Analysis
+
+Experience Level
+
+CHI’26, Barcelona, Spain
+
+% AI Used
+
+Encountered Challenge
+
+Experienced
+Novice
+
+False
+
+Experience Level
+
+0%
+
+50%
+
+100%
+
+AI Code Type
+
+% Self-resolve Challenge
+
+Improve
+
+Experienced
+
+Experienced
+43%
+
+Explain
+
+Novice
+
+A
+
+True
+
+0%
+
+50%
+
+100%
+
+75%
+0%
+
+B
+
+Novice
+
+57%
+25%
+
+50%
+
+64%
+
+36%
+
+57%
+
+43%
+
+100% 0%
+
+Percentage
+
+50%
+
+100%
+
+Percentage
+
+Figure 5: (A) While experienced students and novices used AI with similar frequencies, experienced students might be more
+able to resolve challenges without using AI. (B) Experienced students might strategically distribute effort to ask AI to plan and
+improve or explain, different from novices.
+Experience Level
+All
+
+Novice
+
+Experienced
+
+79%
+
+90%
+
+Step
+
+Experience Grade
+
+Success
+
+Low
+
+Split by grade
+High
+
+82%
+
+90%
+
+Low
+
+78%
+
+92%
+
+0% 100% 0% 100%
+
+Experienced High
+
+Fail
+
+Novice
+
+High
+Low
+0
+
+A
+
+B
+
+100
+
+200
+
+Count of AI code
+type:
+(Quality)
+Count
+AIPrompt
+code:Quality
+
+Figure 6: (A) Experienced students achieve a higher step success rate than novices when using AI to assist with coding
+(ai_generate_code and ai_edit_partial_code); Dividing by grades shows more variations. (B) Experienced students with high
+grades contributed to most prompts with high prompt (quality) attributes. High or low grades are split based on the median.
+and seek targeted clarification and better request planning support
+proactively before encountering challenges, compared to novices.
+Moreover, our logs reveal patterns echoing prior research [20, 45],
+such as experts are better at generating code using AI and prompting AI, which could result from having more domain knowledge. As
+shown in Figure 6A, technically experienced students generate code
+with AI more successfully (90% > 79%). Further analyzing with student grades, it seemed like novices might rely more on AI coding being accurate to achieve higher scores — novices with higher grades
+also had a higher AI coding success rate than novices with lower
+scores (82%> 78%). In contrast, experienced students achieving high
+scores actually had slightly lower success on AI coding steps (90%
+< 92%). As shown in Figure 6B, technically experienced students better describe their needs. Prompts from experienced students who
+achieved high scores included twice as many quality attributes of
+clear_instruction, decomposed_task, and provide_context.
+We believe these experience gaps might be closed by training on
+AI use skills. For example, a sequence of ai_breakdown_intent
+→ ai_generate_code might help a novice obtain more easily digestible code; if followed by “further simplify your explanation”,
+their chance of correctly understanding AI code can be improved.
+Similarly, students can ask for ai_suggest_steps_or_plans to
+familiarize themselves with the task, or ai_explain_concepts
+to understand domain-specific keywords. However, our analysis
+shows that much of the student grade and effective AI usage still
+comes down to technical experience. In the next section, we explore
+what we should we do better in teaching AI use skills.
+
+Last Success Step
+none
+
+intent
+
+input
+
+understand
+
+assess
+
+pre
+post
+0%
+
+20%
+
+40%
+
+60%
+
+80% 100%
+
+Proportion of episodes
+
+Figure 7: The distribution of the last successful step in an
+episode, before and after class demonstration. More students
+post-instructions can successfully get to last step of assess
+in their workflow comparing to HW0.
+
+7
+
+RQ3: WHAT CAN WE TRAIN STUDENTS ON
+AI USAGE?
+
+The findings in RQ2 suggest that technically experienced students
+use AI more strategically and effectively than novices. Here, we
+ask: What are some skills and how to teach better AI users?
+By comparing student behaviors pre- to post-demo (Section 3.3),
+we collected preliminary signals on what AI use skills might be more
+easily acquirable than others. Note that in addition to instructions
+on AI use (and regular lectures on programming and data science
+knowledge), students moved from HW0’s 15-minute tasks to biweekly assignments (Table 1). Therefore, any improvement preto post-demo is a result of both extended time-on-task and the
+instruction, and any room for improvement builds on top of gains
+already afforded by extended practice time and baseline instruction.
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+Table 4: The codebook of identified AI use skills by knowledge dimension.
+Knowledge Dim.
+
+AI Use Learning Objective Description
+
+[Meta]cognitive
+
+Monitor when to delegate things to AI and decide what to delegate.
+
+[Conc]eptual
+
+Knowing what can be delegated to AI (task space, context space) with calibrated expectations of AI capacity (not under- or overestimate).
+
+[Conc-Task]
+
+Knowing AI Task Space: plan, critique, improve prompt, decompose, explain, edit partial code, etc.
+
+[Conc-Context]
+
+Knowing AI Context Space: base Colab Gemini shows no access to closed chats, unreferenced code, imported dataset; different UI
+(generateCode vs. converse) has different access to context, by the time we ran the study.
+
+[Proc]edural
+
+Knowing how to best delegate things to AI for instruction following (clear instruction, context, broken down if overly complex).
+
+[Proc-Clear]
+
+Give clear instructions with action verb to AI.
+
+[Proc-Context]
+
+Provide correct context to AI without vague pronouns.
+
+[Proc-Decompose]
+
+Provide an achievable, decomposed goal for AI instead of asking AI to do too many things at the same time.
+
+[Disp]ositional
+
+Willing to actively use AI with trial and error, read and interpret long outputs, and persist through challenging tasks with high intrinsic
+cognitive load.
+
+Improve (Plan)
+
+Code
+
+Explain
+
+ai_breakdown_intent
+
+Prompt (Quality)
+
+ai_explain_bug_or_error
+
+ai_generate_code
+
+clear_instruction_in_prompt
+
+pre
+
+pre
+
+pre
+
+pre
+
+post
+
+post
+
+post
+
+post
+
+ai_improve_prompt
+
+ai_edit_partial_code
+
+ai_explain_code_or_api
+
+decompose_task_in_prompt
+
+pre
+
+pre
+
+pre
+
+pre
+
+post
+
+post
+
+post
+
+post
+
+ai_suggest_steps_or_plan
+pre
+
+Evaluate
+
+post
+
+pre
+
+post
+0%
+
+20%
+
+40%
+
+60%
+
+80% 100%
+
+ai_explain_concepts
+
+ai_critique_output
+
+pre
+
+post
+0%
+
+20%
+
+40%
+
+60%
+
+80% 100%
+
+provide_context_in_prompt
+pre
+post
+
+0%
+
+20%
+
+40%
+
+60%
+
+80% 100%
+
+0%
+
+20%
+
+40%
+
+60%
+
+80% 100%
+
+Figure 8: Appropriate AI use ratio pre- to post-instruction. Ratio = 𝑢𝑠𝑒𝑑/(𝑢𝑠𝑒𝑑 + 𝑚𝑖𝑠𝑠𝑒𝑑).
+In-class demonstration and extended time-on-task improved AI use success, especially by improving prompt, but
+evaluation behaviors need more targeted instructions. As
+shown in Figure 7, students were able to sustain progress further
+along the problem-solving process at post-demo. In HW0, many
+episodes stalled at early stages (examples of student-reported challenges in Table 6; Appendix A) or ended without any successful step
+(already failed at intent, denoted by “none”). After being provided
+with baseline instructions and ample time, more episodes advanced
+to later steps in the sequence of intent → input → understand
+→ assess (as described in Section 4.3).
+We also computed an appropriate AI use ratio (𝑢𝑠𝑒𝑑/(𝑢𝑠𝑒𝑑 +
+𝑚𝑖𝑠𝑠𝑒𝑑)) to measure whether students capitalized on available AI
+opportunities. As shown in Figure 8, appropriate AI use ratios increased post-demo in many behaviors. While not fully mastered
+or statistically compared, there is a notable progress in prompt
+quality behaviors by an average of 30% in students’ AI use ratio.
+Students also showed modest gains in asking ai_explain_concepts.
+However, evaluation behaviors remained a bottleneck (e.g.,
+
+post-demo ratios of using AI to critique, asking for code or bug explanations are all < 50%). This suggests a shared hesitation to request
+or process complex evaluative information and use AI to deepen
+understanding. These observations hint towards under-taught AI
+use skills, such as the disposition to persist through trial-and-error,
+read and interpret long outputs, and refine AI’s outputs.
+Note that some AI use behaviors like provide_context_in_prompt
+are much more frequent (18.06%) than others. The appropriate AI
+use ratios can be less interpretable and easily exaggerated by one or
+two log instances for infrequent categories like ai_improve_prompt
+(0.17%), decompose_task_in_prompt (0.31%), and ai_breakdown_
+intent (0.65%) (details in Figure 9 in Appendix A).
+Learning objectives of AI use skills across knowledge dimensions. To produce actionable insights for instructors, we examined both survey responses and log examples to identify AI use
+challenges that persist beyond classroom demonstrations and to
+distill concrete learning objectives. From all 36 students’ five postsurvey answers to the questions “What were the challenges during
+the tasks when you used GenAI” and “What do you think could
+help you further improve your performance with GenAI on these
+
+Teaching Effective AI Use in Computational Data Analysis
+
+tasks?”, we derived learning objectives for AI use skills (Table 4).
+We adopted the knowledge dimensions taxonomy to categorize
+AI use skills [30, 65]. Using a thematic analysis procedure similar
+to Section 4.3, we iteratively constructed the codebook via open
+coding [57], and we validated the codes with examples from log
+data (details in Table 7, Appendix A).
+Differentiate Knowledge Dimensions. In short, AI challenges that
+students encountered often stem from a lack of various AI use skills.
+In Table 4, we revealed necessary conceptual knowledge (what to
+know about AI), procedural skills (how to use AI), metacognitive
+skills (when to apply AI), and dispositional skills (keep engaging
+with AI).7 We provide some behavioral examples to help illustrate
+each AI use dimension. However, from our behavioral logs, we
+could not always identify which knowledge dimension exactly applies. For example, a student may know a particular way of using
+AI already, but they may not be able to retrieve it properly at the
+time they need to use it (available but not accessible [61]). Especially when a student did not use AI, we may not conclude if it was
+because they did not notice the appropriate time to apply this knowledge (metacognitive), did not have knowledge stored (conceptual),
+failed to execute properly (procedural), or lacked the persistence to
+keep trying (dispositional). Future work may design more targeted
+assessments corresponding to each type of knowledge (Section 8.2).
+Metacognitive. Students often struggled with deciding when to
+involve the AI and what to delegate. As we analyzed HW1&2 logs
+(after class instructions), we found multiple instances of students
+getting stuck in a loop of explain_error and generate_code
+without re-evaluating their approach (such as the novice’s code
+edit sequence Table 5). These failures stem from repeated KeyError
+exceptions — as Gemini in Colab was not able to retrieve the correct column names from the dataframe, code generation without
+augmented context kept hallucinating nonexistent columns.
+This pattern could illustrate multiple missing AI use skills, such
+as a lack of metacognitive monitoring: the ability to recognize when
+a strategy is unproductive and to adjust. Students could avoid delegating AI to do the task that it has demonstrated unreliability and
+providing the correct column name themselves (such as the experienced student’s code-edit sequence Table 5), or alternatively ask
+AI to breakdown the debugging procedure and walk them through
+step-by-step, or add the exact column name as context_in_prompt
+(such as the experienced student’s prompt-edit sequence Table 5).
+Effective metacognitive use would involve pausing to decide, for
+example, whether to ask the AI for a structured plan (e.g., “list all
+columns in my dataset”) before trial-and-error.
+Conceptual. Failures could stem from the lack of conceptual
+knowledge regarding the AI’s task space (what it can do) and
+context space (what information it can access). For task space,
+most showed improvement in appropriate AI use (Figure 8); however, students may fail to learn with simple demonstrations. For instance, the instructor covered using AI to improve_prompt, which
+appropriate use increased from 0% to 100% in post-demo (despite
+low frequency of 0.17% per student). Nevertheless, some students
+7 There can be affective and motivational learning goals, such as self-efficacy and
+
+interest to explore. However, these goals are not manifested in our behavioral log data,
+and we discuss more about possible extensions in future work (Section 8.2).
+
+CHI’26, Barcelona, Spain
+
+still did not realize this use until the latter half of the semester: “now
+I found a smooth way to utilize GenAI – ask it to also re-write my
+prompt before I use the prompt to generate the code.” (HW3 postsurvey). If the demonstration did not cover some AI use, students
+may develop a wrong assumption. For example, the instructor did
+not cover ai_edit_partial_code during the demo, and a student
+demonstrated struggles caused by the lack of this AI use knowledge
+in their post-survey: “you can’t fine-tune parts of the result; instead,
+you have to regenerate the whole thing, and sometimes, parts that
+were correct before end up wrong.”
+For context space, the instructor explicitly emphasized that
+Colab Gemini has limited context space during the demo, with
+a clear example of generation failure without providing explicit
+context to the model. However, in students’ logs and post-surveys,
+we still observe that many students assumed the model could “see”
+their dataframe and column names without explicit context: “I had
+to give small details of the code as well to the GenAI, I thought it
+already has taken the input that is there on the screen.” (post-class
+survey). As shown in the novice’s prompt-edit sequence in Table 5),
+a novice might be able to tell that AI is hallucinating non-existent
+columns, but is still not able to realize they need to augment the
+context for AI. If the students recall about AI’s limiting context
+space, they might recognize that the column name needs to be
+provided in the prompt to avoid hallucination.
+Procedural. Just knowing what AI needs is not enough, as students still need skills to best interact with the AI . One student
+reflected on the challenge of providing appropriate contexts in
+prompts (procedural), even when knowing AI context space (conceptual): “Most of the time, it was difficult to feed context because
+there were multiple sources to refer to” (post-class survey). Similarly,
+one may know they should break down a complex goal without being able to accomplish it, and end up settling for downgraded goals:
+“I didn’t really know how to write the prompt for the type of complex
+data analyses to generate the charts that I wanted, so I had to keep to
+simple analyses and charts.” In the demo, the instructor exemplified
+good prompting strategies, such as writing clear_instruction,
+providing_context, and decomposing_task_in_prompt. However, post-class behaviors still leave 20% of missing AI use as room
+for improvement (Figure 8).
+Dispositional. Finally, students may lack persistence and willingness to iterate with the AI and quit from frustration. Some
+learners disengaged quickly when outputs were erroneous or lengthy.
+In the afore-mentioned example of repeated KeyError, while AI
+failed to debug on its own and made repeated errors, some students’ logged actions of generate-code and explain-bug were
+done within short time intervals of seconds, which indicates that
+the students did not persist in actually reading or understanding
+the error explanations or attempting to debug.
+The lack of persistence may also result in early stops. For instance, when a student tried to add labels on top of a pie chart,
+the generated code produced errors, and simply pressing the “explain error” button did not fix the issue. The student stopped trying,
+accepting the basic pie chart without the label and commented
+“seems like it either do the label or a pie” (HW2 think-aloud). In
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+Table 5: Comparison of experienced students vs. novice behaviors in resolving KeyError: Column not found. Experienced
+students identify missing context (e.g., actual column names) and fix issues using grounded prompts or direct code edits.
+Novices often rely on vague prompts or trial-and-error, leading to unresolved errors.
+Edit on
+
+Technically Experienced Behavior
+
+Novice Behavior
+
+Code
+
+KeyError: total_players
+Thinks aloud: "What’s the actual column name?"
+Checks df.head() output
+Finds and copies #total_players
+Updates code → error resolved
+
+KeyError: price
+Uses “Explain Error” → LLM suggests fixing to Price → applies fix → error resolved
+Repeats for other columns; some fixes succeed, others (e.g., Interior Color) fail
+Continues blindly copy-pasting → unresolved errors accumulate
+Eventually abandons data cleaning
+
+Prompt
+
+KeyError: Current Players
+Prompts: “Column is current_players ”
+Error persists
+Realizes true name: #current_players
+Clarifies: “Use #current_players to match dataset”
+Model regenerates → error resolved
+
+KeyError: gain
+Prompts: “Don’t use columns that don’t exist” + pastes error
+Thinks aloud: “I already said that, still doesn’t work...”
+Tries variations of prompt → still fails and switches to different EDA question
+KeyError: peak_player
+Prompts again: “Don’t use non-existent columns” + pastes error
+Thinks aloud: “I know it doesn’t exist. . . I don’t know why”
+Gives up and moves on
+
+comparison, success is shown when a student keeps trying to refine outputs until they achieve the intended goals, e.g., persisting
+through different AI mistakes to produce the ideal visualization:
+Given the above dataset, I need to see 5 years of pie
+charts comparing genre to release date. The goal is
+to understand which genres, as a percentage of all
+genres, were released each year
+→ [copied: ... df_games.info() ] Regenerate the "genre
+to year" comparison again ... All operations should be
+done within this dataset for all prompts going forward
+→ The graphic is too noisy to glean anything useful.
+Can we pick the top n games ... if a game has less than
+3% share ... we don’t display it ...?
+→ You did the opposite of what I asked. ... display the
+genres OVER a certain threshold. 3% was an example.
+Can you suggest a better way to find this statistically
+important threshold and then re output using it?
+→ Pie chart is not the answer. Can we try a histogram
+or bar chart? If those aren’t wise, what would you
+recommend for comparing the genre to total players
+by year?
+→ regenerate to make the grouped bar chart
+→ Change this to output one such chart per year.
+There should be one chart for every year in the range.
+(HW2 log)
+
+8 DISCUSSION AND FUTURE WORK
+8.1 Design and Pedagogy Implications
+Make AI mental models explicit. Unlike simple chat interfaces widely studied by existing works [5, 44, 52, 58], AI integrated
+in a notebook exposes multiple affordances (code cells, outputs,
+error panes, menu buttons, etc.). We observed in the study that students transferred assumptions from more capable general-purpose
+AIs to their Colab working environment, miscalibrating what the
+embedded model could access or do. This produced confusion about
+AI task space (what to ask) and context space (what the model
+can “see”). In post-surveys, some students commented that they
+switched to other AI tools like ChatGPT because Gemini keeps
+
+producing bugs or have to prompt to exclude the exact column
+key every time. As shown in Table 5, a novice prompted the model
+“Don’t use nonexistent columns, use what you have in the datasheet”
+after three repeated KeyError and commented “Perplexity can do
+that,” assuming that Colab Gemini would have access to the imported dataframe like other systems. It took them more than five
+repeated failures to realize that they should adjust their mental
+model for the system at hand, highlighting the need for explicit
+conceptual models and metacognitive abilities.
+Similar issues exist in the long history of research on mental
+models of software systems [12]. On the design side, systems with
+GenAI assistants should make their task and context scope more
+legible (e.g., what files and variables are visible to GenAI, what operations are supported, etc). Teaching “what to ask this specific AI”
+and “what this specific AI knows” is likely getting obsolete as models and systems rapidly evolve [38]. More importantly, instructions
+are needed for metacognitive abilities to adjust mental models to
+different AI system capabilities, and methods such as self-reflection
+may help expand AI literacy to metacognitive skills [32].
+Facilitate evaluation by providing less information and
+scaffolding verification. As we found in Section 7, using AI to
+gain additional, evaluative information was a consistent challenge.
+Asking AI to explain code, bugs, or critique outputs remained limited, despite its potential benefit to improve understanding. We
+especially observe that students may not persist in reading convoluted output, reflecting reluctance or difficulty in engaging with
+evaluative or complex information. While there are one-click affordances (explain error buttons) that aim to make it easier to start
+evaluation, the cognitive load of seeing a lengthy error explanation
+often creates resistance or reduces the chance for students to learn
+critical evaluation skills.
+On one hand, we need instructions on dispositional skills to help
+humans stick to evaluation and mitigate the risk of overreliance. On
+the other hand, in terms of feedback design for novice students
+or users, less is more. Explicit instructions that focus exclusively
+on evaluating LLM outputs may alleviate this cognitive load in
+a complex task environment [39]. Additionally, it is possible to
+lean on the rich log data to trigger real-time hints and output style
+
+Teaching Effective AI Use in Computational Data Analysis
+
+changes. For example, repeated “fix it” after KeyError in short
+intervals suggests struggles of evaluation, so instead of providing a
+full code fix saying “If your column name is X, the code will look
+like Y [lengthy code] [lengthy explanation],” generating a diagnosis
+plan or hint for the user one step at a time might be more effective,
+e.g., “Run df.columns and check the output. Copy-paste the exact
+column name you want to use in code.”
+In terms of design, generating UIs [6] instead of lengthy text
+may help alleviate the evaluation burden. Designs that intentionally
+insert intermediate checkpoints can help decompose big evaluation
+plans into more manageable chunks, or frontload evaluation by
+asking users to provide requirements before generation, e.g., in the
+form of plan skeletons and verification checklists [26]. Pedagogy
+can mirror this by requiring learners to specify success criteria and
+requirements before requesting code [38].
+
+8.2
+
+Limitations and Future Work
+
+Going deeper: ground in assessments and controlled experiment to study factors influencing effective LLM use. Our
+analyses suggest that students’ technical experience significantly
+predicts performance during LLM use (similar to prior literature
+[5]), whereas LLM and communication experience factors did not.
+Additionally, we showed that the technical experience gap was
+reduced by LLM use under time pressure. Other prior work also
+shows that LLMs can narrow gaps between novices and experts
+[48], or even impede expert performance under certain conditions
+[3]. While we did not experimentally isolate the effect for timeon-task, we provide preliminary evidence that time constraints
+may influence the effectiveness of LLM use. The different results of
+whether LLM closes the experience gap or not in bi-weekly assignments versus tasks in lecture highlight that technical experience is
+not the only factor shaping effective LLM use (Section 5).
+Our sample included 36 students in authentic classroom contexts,
+which ensured ecological validity. However, it is a small sample that
+constrained our ability to derive conclusive subgroup analysis and
+isolate factors, such as undisclosed external AI use and overlapping
+experience dimensions. For example, Python and data science proficiency were moderately correlated in our sample, so we could not
+examine their independent effects on effective LLM use. Our log
+analyses revealed the importance of AI use strategies, which point
+toward the need to define and evaluate “AI use experience” more
+directly, as what we have attempted in Section 7. We also measured
+affective factors (motivation, self-efficacy) in self-reported survey
+items (Appendix C), but none significantly predicted performance.
+Experience scores in our work were operationalized as self-reported
+survey items, which, despite being common practice [5, 8, 37], have
+some known issues such as miscalibration of self-perceived experience [31]. We partially validated our technical experience measure
+with the performance in HW0 tasks without using LLMs; however,
+future studies could recruit more distinct participant groups or
+employ more rigorous pretests. More robust performance-based
+assessment and controlled experiments are needed to disentangle
+the interplay between more nuanced factors such as domain experience, implementation experience, AI-use experience, affect, and
+situational factors like time pressure.
+
+CHI’26, Barcelona, Spain
+
+Going broader: extend to more diverse task contexts. The
+tasks employed in our study were appropriate for classroom learning but were not “LLM-hard:” current models could achieve high
+accuracy. Future work could incorporate more complex tasks that
+better reveal the value of AI use skills and enable observations on
+how learners adapt when models struggle.
+While the learning objectives for AI use skills (Table 4) were
+derived from programmatic data analysis tasks, they should extend
+beyond our study context. Many objectives are relevant to problemsolving and higher-order thinking skills, such as clarifying the task
+space of any tool, communicating requirements with decomposition, and verifying results. Future research could examine whether
+instruction on AI use transfers to more general competencies, and
+explore how to evaluate AI use experience more systematically (as
+self-rated LLM experience may not be appropriate).
+Finally, we chose Google Colab for the class because it embeds
+a free, in-house Gemini, which enabled us to explore diverse behavioral AI use patterns in our research questions. Compared to
+prior work that analyzes linear chat logs [33], our setup in Google
+Colab involves multiple LLM-powered functions with different
+affordances and model access, resulting in more nuanced observations about when, how, and why students turn to AI support (e.g.,
+comparing behaviors between AI-as-chat versus AI-as-inline-tool).
+However, our data collection relied on a custom logging script in the
+browser, which can be less robust than existing Jupyter notebook
+logging toolkits like JELAI [62]. For example, our approach may
+capture an auto-completion as users’ code edits (although infrequent), and Colab’s frequently changing interface raises concerns
+about long-term replicability. Future work could build on established logging toolkits to improve data quality and generalizability.
+
+9
+
+CONCLUSION
+
+LLMs promise to broaden access to technical work, yet our study
+shows that not everyone benefits equally. Technical experience remained the strongest predictor of success in homework, and more
+technically experienced students engaged with AI more strategically than novices. Behavioral log analysis highlighted that experienced students provide clearer context, decompose tasks, and
+strategically use AI, while novices tend to rely on AI reactively in
+the face of challenges. While demonstrations and extended time
+helped students adopt clearer prompting practices, evaluative skills
+remained challenging. These findings suggest that effective AI use
+needs to cultivate durable competencies in multiple dimensions. We
+translate these insights into design and pedagogy implications for
+AI literacy: explicate mental models, clarify before generating, and
+scaffold verification. Ultimately, effective AI use is not just better
+prompts — it is about better problem solving.
+
+ACKNOWLEDGMENTS
+Thanks to all the participants for the study, and thanks to all LearnLab members who provided feedback on this work. Thanks to the
+National Science Foundation (award CNS-2213791, 2414915) and
+Google Academic Research Award for partial support of this work.
+
+CHI’26, Barcelona, Spain
+
+Acknowledgment of LLM Use. We acknowledge the use of ChatGPT to assist with language editing, summarization, and restructuring of text during manuscript preparation. Claude was used to
+assist the analysis of log data; implementation details are included
+in Section 4.3, prompts and settings are attached in Appendix E.
+Copilot was used to assist the visualization and code writing to
+process and clean our dataset, and Gemini in Google Colab was
+used to prepare the homework materials and reference solutions.
+
+REFERENCES
+[1] Ravinithesh Annapureddy, Alessandro Fornaroli, and Daniel Gatica-Perez. 2025.
+Generative AI literacy: Twelve defining competencies. Digital Government: Research and Practice 6, 1 (2025), 1–21.
+[2] Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. 2015. Fitting
+linear mixed-effects models Usinglme4. J. Stat. Softw. 67, 1 (Oct. 2015), 1–48.
+https://doi.org/10.18637/jss.v067.i01
+[3] Joel Becker, Nate Rush, Elizabeth Barnes, and David Rein. 2025. Measuring
+the impact of early-2025 AI on experienced open-source developer productivity.
+arXiv [cs.AI] (July 2025). arXiv:2507.09089 [cs.AI] http://arxiv.org/abs/2507.09089
+[4] Virginia Braun and Victoria Clarke. 2006. Using thematic analysis in psychology.
+Qualitative research in psychology 3, 2 (2006), 77–101.
+[5] John Chen, Xi Lu, Yuzhou Du, Michael Rejtig, Ruth Bagley, Mike Horn, and
+Uri Wilensky. 2024. Learning agent-based modeling with LLM companions:
+Experiences of novices and experts using ChatGPT & NetLogo chat. In Proceedings
+of the CHI Conference on Human Factors in Computing Systems, Vol. 13. ACM,
+New York, NY, USA, 1–18. https://doi.org/10.1145/3613904.3642377
+[6] Jiaqi Chen, Yanzhe Zhang, Yutong Zhang, Yijia Shao, and Diyi Yang. 2025.
+Generative Interfaces for Language Models.
+arXiv [cs.CL] (Aug. 2025).
+arXiv:2508.19227 [cs.CL] http://arxiv.org/abs/2508.19227
+[7] Valerie Chen, Alan Zhu, Sebastian Zhao, Hussein Mozannar, David Sontag, and
+Ameet Talwalkar. 2025. Need Help? Designing Proactive AI Assistants for Programming. In Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems. 1–18.
+[8] Zixin Chen, Jiachen Wang, Meng Xia, Kento Shigyo, Dingdong Liu, Rong
+Zhang, and Huamin Qu. 2024. StuGPTViz: A visual analytics approach
+to understand student-ChatGPT interactions. arXiv [cs.HC] (July 2024).
+arXiv:2407.12423 [cs.HC] http://arxiv.org/abs/2407.12423
+[9] Ruijia Cheng, Titus Barik, Alan Leung, Fred Hohman, and Jeffrey Nichols. 2024.
+BISCUIT: Scaffolding LLM-generated code with ephemeral UIs in computational
+notebooks. arXiv [cs.HC] (April 2024). arXiv:2404.07387 [cs.HC] http://arxiv.
+org/abs/2404.07387
+[10] Michelene T H Chi and Ruth Wylie. 2014. The ICAP Framework: Linking Cognitive Engagement to Active Learning Outcomes. Educ. Psychol. 49, 4 (Oct. 2014),
+219–243. https://doi.org/10.1080/00461520.2014.965823
+[11] Mark Claypool, David Brown, Phong Le, and Makoto Waseda. 2001. Inferring
+user interest. IEEE Internet Computing 5, 6 (2001), 32–39.
+[12] National Research Council and Others. 1987. Mental models in humancomputer interaction: Research issues about what the user of software knows.
+nap.nationalacademies.org. https://nap.nationalacademies.org/catalog/790/
+mental-models-in-human-computer-interaction-research-issues-about-what
+[13] Louis Deslauriers, Logan S McCarty, Kelly Miller, Kristina Callaghan, and Greg
+Kestin. 2019. Measuring actual learning versus feeling of learning in response
+to being actively engaged in the classroom. Proc. Natl. Acad. Sci. U. S. A. 116, 39
+(Sept. 2019), 19251–19257. https://doi.org/10.1073/pnas.1821936116
+[14] Susan Dumais, Robin Jeffries, Daniel M Russell, Diane Tang, and Jaime Teevan.
+2014. Understanding user behavior through log data and analysis. In Ways of
+Knowing in HCI. Springer New York, New York, NY, 349–372. https://doi.org/10.
+1007/978-1-4939-0378-8_14
+[15] Jennifer Fereday and Eimear Muir-Cochrane. 2006. Demonstrating rigor using
+thematic analysis: A hybrid approach of inductive and deductive coding and
+theme development. International journal of qualitative methods 5, 1 (2006),
+80–92.
+[16] Google. 2025. Google Colab. https://colab.research.google.com/. Accessed:
+2025-9-8.
+[17] Jamie Gorson Benario, Jenn Marroquin, Monica M Chan, Ernest D V Holmes,
+and Daniel Mejia. 2025. Unlocking potential with generative AI instruction:
+Investigating mid-level software development student perceptions, behavior, and
+adoption. In Proceedings of the 56th ACM Technical Symposium on Computer
+Science Education V. 1. ACM, New York, NY, USA, 395–401. https://doi.org/10.
+1145/3641554.3701859
+[18] Michael Greenacre, Patrick J F Groenen, Trevor Hastie, Alfonso Iodice D’Enza,
+Angelos Markos, and Elena Tuzhilina. 2022. Principal component analysis. Nat.
+Rev. Methods Primers 2, 1 (Dec. 2022), 100. https://doi.org/10.1038/s43586-02200184-w
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+[19] Ken Gu, Madeleine Grunde-McLaughlin, Andrew McNutt, Jeffrey Heer, and Tim
+Althoff. 2024. How do data analysts respond to AI assistance? A wizard-ofoz study. In Proceedings of the CHI Conference on Human Factors in Computing
+Systems, Vol. 38. ACM, New York, NY, USA, 1–22. https://doi.org/10.1145/3613904.
+3641891
+[20] Yue Guo, Joseph Chee Chang, Maria Antoniak, Erin Bransom, Trevor Cohen,
+Lucy Lu Wang, and Tal August. 2024. Personalized jargon identification for
+enhanced interdisciplinary communication. In Proceedings of the conference. Association for Computational Linguistics. North American Chapter. Meeting, Vol. 2024.
+4535.
+[21] Sandra G Hart and Lowell E Staveland. 1988. Development of NASA-TLX (task
+load index): Results of empirical and theoretical research. In Advances in Psychology, Peter A Hancock and Najmedin Meshkati (Eds.). Advances in psychology,
+Vol. 52. Elsevier, 139–183. https://doi.org/10.1016/s0166-4115(08)62386-9
+[22] Yoshinori Hijikata. 2004. Implicit user profiling for on demand relevance feedback.
+In Proceedings of the 9th international conference on Intelligent user interfaces
+(IUI ’04). Association for Computing Machinery, New York, NY, USA, 198–205.
+https://doi.org/10.1145/964442.964480
+[23] Jeff Huang, Ryen W. White, Georg Buscher, and Kuansan Wang. 2012. Improving
+searcher models using mouse cursor activity. In The 35th International ACM SIGIR
+conference on research and development in Information Retrieval, SIGIR ’12, Portland,
+OR, USA, August 12-16, 2012, William R. Hersh, Jamie Callan, Yoelle Maarek, and
+Mark Sanderson (Eds.). ACM, 195–204. https://doi.org/10.1145/2348283.2348313
+[24] Petri Ihantola, Arto Vihavainen, Alireza Ahadi, Matthew Butler, Jürgen Börstler,
+Stephen H Edwards, Essi Isohanni, Ari Korhonen, Andrew Petersen, Kelly
+Rivers, Miguel Ángel Rubio, Judy Sheard, Bronius Skupas, Jaime Spacco, Claudia Szabo, and Daniel Toll. 2015. Educational data mining and learning analytics in programming: Literature review and case studies. In Proceedings of
+the 2015 ITiCSE on Working Group Reports. ACM, New York, NY, USA. https:
+//doi.org/10.1145/2858796.2858798
+[25] Majeed Kazemitabaar, Justin Chow, Carl Ka To Ma, Barbara J Ericson, David
+Weintrop, and Tovi Grossman. 2023. Studying the effect of AI Code Generators
+on Supporting Novice Learners in Introductory Programming. In Proceedings
+of the 2023 CHI Conference on Human Factors in Computing Systems (CHI ’23,
+Article 455). Association for Computing Machinery, New York, NY, USA, 1–23.
+https://doi.org/10.1145/3544548.3580919
+[26] Majeed Kazemitabaar, Jack Williams, Ian Drosos, Tovi Grossman, Austin Zachary
+Henley, Carina Negreanu, and Advait Sarkar. 2024. Improving steering and
+verification in AI-assisted data analysis with interactive task decomposition. In
+Proceedings of the 37th Annual ACM Symposium on User Interface Software and
+Technology, Vol. 13. ACM, New York, NY, USA, 1–19. https://doi.org/10.1145/
+3654777.3676345
+[27] Majeed Kazemitabaar, Runlong Ye, Xiaoning Wang, Austin Z Henley, Paul Denny,
+Michelle Craig, and Tovi Grossman. 2024. CodeAid: Evaluating a Classroom
+Deployment of an LLM-based Programming Assistant that Balances Student
+and Educator Needs. arXiv [cs.HC] (Jan. 2024). https://doi.org/10.1145/3613904.
+3642773 arXiv:2401.11314 [cs.HC]
+[28] Tae Soo Kim. 2025. Interacting with AI by manipulating intents. In Proceedings
+of the Extended Abstracts of the CHI Conference on Human Factors in Computing
+Systems. ACM, New York, NY, USA, 1–5. https://doi.org/10.1145/3706599.3707611
+[29] Michal Kosinski. 2024. Evaluating large language models in theory of mind tasks.
+Proceedings of the National Academy of Sciences 121, 45 (2024), e2405460121.
+[30] David R Krathwohl. 2002. A revision of bloom’s taxonomy: An overview. Theory
+Pract. 41, 4 (Nov. 2002), 212–218. https://doi.org/10.1207/s15430421tip4104_2
+[31] Justin Kruger and David Dunning. 1999. Unskilled and unaware of it: How difficulties in recognizing one’s own incompetence lead to inflated self-assessments.
+J. Pers. Soc. Psychol. 77, 6 (1999), 1121–1134. https://doi.org/10.1037/00223514.77.6.1121
+[32] Harsh Kumar, Ruiwei Xiao, Benjamin Lawson, Ilya Musabirov, Jiakai Shi, Xinyuan
+Wang, Huayin Luo, Joseph Jay Williams, Anna N Rafferty, John Stamper, and
+Michael Liut. 2024. Supporting self-reflection at scale with large language models:
+Insights from randomized field experiments in classrooms. In Proceedings of the
+Eleventh ACM Conference on Learning @ Scale, Vol. 56. ACM, New York, NY, USA,
+86–97. https://doi.org/10.1145/3657604.3662042
+[33] Mina Lee, Percy Liang, and Qian Yang. 2022. Coauthor: Designing a humanai collaborative writing dataset for exploring language model capabilities. In
+Proceedings of the 2022 CHI conference on human factors in computing systems.
+1–19.
+[34] Ivan Letteri and Pierpaolo Vittorini. 2025. Enhancing student feedback in data
+science education: Harnessing the power of AI-generated approaches. Int. J.
+Artif. Intell. Educ. (June 2025), 1–24. https://doi.org/10.1007/s40593-025-00492-8
+[35] Jenny T Liang, Chenyang Yang, and Brad A Myers. 2024. A large-scale survey
+on the usability of ai programming assistants: Successes and challenges. In
+Proceedings of the 46th IEEE/ACM international conference on software engineering.
+1–13.
+
+Teaching Effective AI Use in Computational Data Analysis
+
+[36] Nelson Lojo, Rafael González, Rohan Philip, José Antonio Parejo, Amador Durán
+Toro, Armando Fox, and Pablo Fernández. 2025. Using large language models to develop requirements Elicitation skills. arXiv [cs.SE] (March 2025).
+arXiv:2503.07800 [cs.SE] http://arxiv.org/abs/2503.07800
+[37] Christopher Lum, Guoxuan Xu, and Sam Lau. 2025. “I’m not sure, but. . . ”: Expert
+Practices that Enable Effective Code Comprehension in Data Science, Vol. 1.
+Association for Computing Machinery. https://doi.org/10.1145/3641554.3701933
+[38] Qianou Ma, Weirui Peng, Chenyang Yang, Hua Shen, Ken Koedinger, and Tongshuang Wu. 2025. What should we engineer in prompts? Training humans in
+requirement-driven LLM use. ACM Trans. Comput. Hum. Interact. 32, 4 (Aug.
+2025), 1–27. https://doi.org/10.1145/3731756
+[39] Qianou Ma, Hua Shen, Kenneth Koedinger, and Sherry Tongshuang Wu. 2024.
+How to teach programming in the AI era? Using LLMs as a teachable agent for
+debugging. In Proceedings of International Conference on Artificial Intelligence
+in Education. Springer Nature Switzerland, Cham, 265–279. https://doi.org/10.
+1007/978-3-031-64302-6_19
+[40] Katerina M Marcoulides and Tenko Raykov. 2019. Evaluation of variance inflation
+factors in regression models using latent variable modeling methods. Educ. Psychol. Meas. 79, 5 (Oct. 2019), 874–882. https://doi.org/10.1177/0013164418817803
+[41] Mary L McHugh. 2012. Interrater reliability: the kappa statistic. Biochem. Med.
+(Zagreb) 22, 3 (2012), 276–282. https://doi.org/10.11613/bm.2012.031
+[42] Patrick E McKnight and Julius Najab. 2010. Mann-Whitney U Test. John Wiley &
+Sons, Inc., Hoboken, NJ, USA. https://doi.org/10.1002/9780470479216.corpsy0524
+[43] Andrew M Mcnutt, Chenglong Wang, Robert A Deline, and Steven M Drucker.
+2023. On the Design of AI-powered Code Assistants for Notebooks. In Proceedings
+of the 2023 CHI Conference on Human Factors in Computing Systems (CHI ’23,
+Article 434). Association for Computing Machinery, New York, NY, USA, 1–16.
+https://doi.org/10.1145/3544548.3580940
+[44] Sydney Nguyen, Hannah Mclean Babe, Yangtian Zi, Arjun Guha, Carolyn Jane
+Anderson, and Molly Q Feldman. 2024. How Beginning Programmers and Code
+LLMs (Mis)read Each Other. In Proceedings of the CHI Conference on Human
+Factors in Computing Systems (CHI ’24, Article 651). Association for Computing
+Machinery, New York, NY, USA, 1–26. https://doi.org/10.1145/3613904.3642706
+[45] Shramay Palta, Nirupama Chandrasekaran, Rachel Rudinger, and Scott Counts.
+2025. Speaking the right language: The impact of expertise alignment in user-ai
+interactions. arXiv preprint arXiv:2502.18685 (2025).
+[46] Elise Paradis, Kate Grey, Quinn Madison, Daye Nam, Andrew Macvean, Vahid
+Meimand, Nan Zhang, Ben Ferrari-Church, and Satish Chandra. 2025. How much
+does AI impact development speed? An enterprise-based randomized controlled
+trial. In 2025 IEEE/ACM 47th International Conference on Software Engineering:
+Software Engineering in Practice (ICSE-SEIP). IEEE, 618–629.
+[47] Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer. 2023. The impact
+of ai on developer productivity: Evidence from github copilot. arXiv preprint
+arXiv:2302.06590 (2023).
+[48] Madison Pickering, Helena Williams, Alison Gan, Weijia He, Hyojae Park,
+Francisco Piedrahita Velez, Michael L Littman, and Blase Ur. 2025. How humans communicate programming tasks in natural language and implications
+for end-user programming with LLMs. In Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems. ACM, New York, NY, USA, 1–34.
+https://doi.org/10.1145/3706598.3713271
+[49] Brett Puppart and Jaan Aru. 2025. Short-term AI literacy intervention does not
+reduce over-reliance on incorrect ChatGPT recommendations. arXiv preprint
+arXiv:2503.10556 (2025).
+[50] Neil Rabinowitz, Frank Perbet, Francis Song, Chiyuan Zhang, SM Ali Eslami, and
+Matthew Botvinick. 2018. Machine theory of mind. In International conference on
+machine learning. PMLR, 4218–4227.
+[51] Nishat Raihan, Mohammed Latif Siddiq, Joanna C S Santos, and Marcos Zampieri.
+2025. Large language models in computer science education: A systematic
+literature review. In Proceedings of the 56th ACM Technical Symposium on Computer Science Education V. 1. ACM, New York, NY, USA, 938–944. https:
+//doi.org/10.1145/3641554.3701863
+[52] Ghadeer Sawalha, Imran Taj, and Abdulhadi Shoufan. 2024. Analyzing student
+prompts and their effect on ChatGPT’s performance. Cogent Educ. 11, 1 (Dec.
+2024). https://doi.org/10.1080/2331186x.2024.2397200
+[53] Andreas Scholl and Natalie Kiesler. 2024. How novice programmers use and
+experience ChatGPT when solving programming exercises in an introductory
+course. In 2024 IEEE Frontiers in Education Conference (FIE). IEEE, 1–9. https:
+//doi.org/10.1109/fie61694.2024.10893442
+[54] Fangchen Song, Ashish Agarwal, and Wen Wen. 2024. The impact of generative
+AI on collaborative open-source software development: Evidence from GitHub
+Copilot. arXiv preprint arXiv:2410.02091 (2024).
+[55] Irene Stone. 2024. Exploring human-centered approaches in generative AI and
+introductory programming research: A scoping review. In Proceedings of the 2024
+Conference on United Kingdom & Ireland Computing Education Research. ACM,
+New York, NY, USA, 1–7. https://doi.org/10.1145/3689535.3689553
+[56] James WA Strachan, Dalila Albergo, Giulia Borghini, Oriana Pansardi, Eugenio
+Scaliti, Saurabh Gupta, Krati Saxena, Alessandro Rufo, Stefano Panzeri, Guido
+Manzi, et al. 2024. Testing theory of mind in large language models and humans.
+
+CHI’26, Barcelona, Spain
+
+Nature Human Behaviour (2024), 1–11.
+[57] Anselm Strauss and Juliet Corbin. 1998. Basics of qualitative research techniques.
+(1998).
+[58] Sebastian Tassoti. 2024. Assessment of students use of generative artificial intelligence: Prompting strategies and prompt engineering in chemistry education. J.
+Chem. Educ. 101, 6 (June 2024), 2475–2482. https://doi.org/10.1021/acs.jchemed.
+4c00212
+[59] Edward Tenner. 2015. The design of everyday things by Donald Norman. Technology and Culture 56, 3 (2015), 785–787.
+[60] Jiessie Tie, Bingsheng Yao, Tianshi Li, Syed Ishtiaque Ahmed, Dakuo Wang,
+and Shurui Zhou. 2024. LLMs are imperfect, then what? An empirical
+study on LLM failures in software engineering. arXiv [cs.SE] (Nov. 2024).
+arXiv:2411.09916 [cs.SE] http://arxiv.org/abs/2411.09916
+[61] Endel Tulving and Zena Pearlstone. 1966. Availability versus accessibility of
+information in memory for words. J. Verbal Learning Verbal Behav. 5, 4 (Aug.
+1966), 381–391. https://doi.org/10.1016/s0022-5371(66)80048-8
+[62] Manuel Valle Torre, Thom van der Velden, Marcus Specht, and Catharine Oertel.
+2025. JELAI: Integrating AI and learning analytics in jupyter notebooks. In
+AIED 2025. Lecture Notes in Computer Science (Lecture notes in computer science).
+Springer Nature Switzerland, Cham, 68–75. https://doi.org/10.1007/978-3-03198465-5_9
+[63] Vijay Viswanathan, Kiril Gashteovski, Kiril Gashteovski, Carolin Lawrence, Tongshuang Wu, and Graham Neubig. 2024. Large language models enable few-shot
+clustering. Transactions of the Association for Computational Linguistics 12 (2024),
+321–333.
+[64] April Yi Wang, Dakuo Wang, Jaimie Drozdal, Michael Muller, Soya Park, Justin D
+Weisz, Xuye Liu, Lingfei Wu, and Casey Dugan. 2022. Documentation matters:
+Human-centered AI system to assist data science code documentation in computational notebooks. ACM Trans. Comput. Hum. Interact. 29, 2 (April 2022), 1–33.
+https://doi.org/10.1145/3489465
+[65] Grant P Wiggins and Jay McTighe. 2005. Understanding by Design. ASCD, USA.
+https://play.google.com/store/books/details?id=N2EfKlyUN4QC
+[66] Jinjin Zhao, Avidgor Gal, and Sanjay Krishnan. 2024. Data makes better data
+scientists. arXiv [cs.HC] (May 2024). arXiv:2405.17690 [cs.HC] http://arxiv.org/
+abs/2405.17690
+[67] Yong Zheng. 2023. ChatGPT for teaching and learning: An experience from
+data science education. In The 24th Annual Conference on Information Technology
+Education. ACM, New York, NY, USA, 66–72. https://doi.org/10.1145/3585059.
+3611431
+[68] Yangtian Zi, Luisa Li, Arjun Guha, Carolyn Anderson, and Molly Q Feldman. 2025.
+“I Would Have Written My Code Differently’: Beginners Struggle to Understand
+LLM-Generated Code. In Proceedings of the 33rd ACM International Conference
+on the Foundations of Software Engineering. 1479–1488.
+
+CHI’26, Barcelona, Spain
+
+A
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+CODEBOOK FOR TASK CHALLENGE AND AI USE SUCCESS AND FAILURE BEHAVIORS
+
+Table 6: Processes and task challenges in workflows. Effective task completion is a combination of both correctness and
+efficiency.
+Process Process Description
+
+Task Challenge
+
+Task Challenge Description
+
+Form
+Input
+
+Expressing intent through cor- Form Correct Intent for
+rect Python code & producing Task
+desirable output for data science tasks
+Express Intent in Code
+
+Effectively knowing what to do (e.g., edit code,
+refine visual, clarify concept, break down complex goal, etc.).
+Effectively generate code (for the data science
+task) for the right intent to produce desirable
+outputs.
+
+Process
+Output
+
+Making sense of code output; Understand Output (Exchecking correctness and align- ecution / Text)
+ment with goals
+Assess Output
+
+Effectively read and understand code execution
+output, such as error messages, displayed images, tables, and text.
+Effectively evaluating whether the output is correct and aligned with task goals.
+
+Table 7: Mapping between the success and failure AI use behaviors (code frequency in Figure 9) and corresponding missing AI
+use skills (learning objectives).
+Success AI use behaviors
+
+Failure AI use behaviors
+
+AI use challenges due to missing AI use skills
+
+Task Challenge: Form Correct Intent for Task
+ai_explain_concepts,
+ai_suggest_steps_or_plan,
+ai_breakdown_intent.
+
+[Conc-Task]: know AI can explain concepts, suggest/plan steps, and decompose
+tasks.
+[Proc]: when prompting AI.
+
+[Meta]: monitor when to
+use AI.
+[Disp]: actively explore and
+persist through ambiguity
+
+[Proc-Clear/Context/Decompose]: use
+a prompt that clearly specifies intent, contains context, and has a decomposed goal.
+[Conc-Context]: know AI needs context
+augmentation.
+[Conc-Task]: know AI can improve
+prompts and edit partial code.
+
+[Meta]: monitor when to
+use AI.
+[Disp]: patience to reprompt with more context,
+instead of repeating the
+sub-optimal prompt.
+
+Did not use AI to help explain code.
+Did not try to understand the text and just
+passively copy-pasted.
+
+[Conc-Task]: know AI can explain APIs,
+code, and bugs.
+[Proc]: when prompting AI.
+
+[Meta]: when to use AI.
+[Disp]: sustained effort to
+interpret long outputs.
+
+Did not use AI to evaluate output.
+Accepted AI critique without verification.
+
+[Conc-Task]: know AI can critique output.
+[Proc]: when prompting AI.
+
+[Meta]: when to use AI.
+[Disp]: patience to carefully
+use AI to evaluate.
+
+Stuck as they “don’t know what can I ask
+AI.”
+Did not use AI to assist in forming intent.
+
+Task Challenge: Express Intent in Input (Code)
+clear_instruction,
+provide_context,
+decompose_task_in_prompt.
+ai_improve_prompt,
+ai_generate_code,
+ai_edit_partial_code.
+
+Fail to clearly specify intent.
+Fail to include necessary context → hallucinations.
+Fail to decompose overly complex intent.
+Did not use AI to help formulate the
+prompt.
+Fail to instruct AI to edit code.
+
+Task Challenge: Understand Output (Execution / Text)
+ai_explain_code,
+ai_explain_bug,
+Read and interpret AI outputs.
+Task Challenge: Assess Output
+ai_critique_output.
+
+Norman’s Stages of Action [59] describes the user cognitive process as a sequence of forming the goal and the intention, specifying and
+executing an action, perceiving and interpreting the world state, and evaluating the outcome. Inspired by this theoretical framework, we
+thematically coded the survey answers for “What were the challenges for you during the tasks when you did not use GenAI?” from the HW0
+post-survey, focusing on task challenges that exist even without AI use and could be addressed with effective AI use.
+As shown in Table 6, students reported challenges throughout forming intent, writing code, understanding output, and assessing
+output. For example, students reported that they “did not know where to start at all” (form intent), had challenges in “putting the right
+code and iteratively coding on it” (write code), “interpreting the errors” (understand output), and “knowing what kind of answer is good”
+(assess output). Students who did not have any programming or data science background reported that they “do not know what to do”
+
+Teaching Effective AI Use in Computational Data Analysis
+
+CHI’26, Barcelona, Spain
+
+and “have no idea if I’m doing it right or even understand what I’m doing.” Even students with some programming experiences described the
+process as “trying to build a house with just a hammer and some nails” and “working blindfolded in a room full of puzzle pieces”.
+
+Improve
+
+AI Code
+
+AI Code Type
+
+Here we list the data source details for each analysis method (Section 4):
+• RQ1 (Section 5):
+– Mann-Whitney U test (36 students, HW0, 36 submissions),
+– LMER (36 students, HW1-4, 144 submissions),
+• RQ2 (Section 6):
+– AI use behaviors codebook (Table 2) construction (10 students,
+5 screen videos + logs from HW0, 5 think-aloud videos + logs
+from HW1-4),
+– Annotated log analysis (28 students, HW0-2, 36 submissions),
+– See method details and justifications in Section 4.3,
+• RQ3 (Section 7):
+– AI use skills codebook (Table 4) construction (36 students,
+HW0-4, 180 post-surveys),
+– Annotated log analysis (28 students, HW0-2, 36 submissions),
+• Qualitative examples could be selected from all students logs /
+videos / surveys from all homework.
+
+Sheet 25
+ai_suggest_steps_or_plan
+
+Explain Evalu.. Code
+
+STUDY METHOD DETAILS
+
+ai_generate_code
+
+Prompt
+
+B
+
+ai_breakdown_intent
+ai_improve_prompt
+ai_edit_partial_code
+ai_critique_output
+interpret_ai_output
+ai_explain_bug_or_error
+ai_explain_code_or_api
+ai_explain_concepts
+provide_context_in_prompt
+clear_instruction_in_prompt
+decompose_task_in_prompt
+0% 10%
+
+20%
+
+Percentage
+
+Figure 9: Distribution of AI use code frequency averaged per student, aggregated
+across all steps and clustered by AI usage
+code types. Refer to Table 2 for definitions.
+
+C
+
+SURVEY INSTRUMENTS
+
+Here, we summarize survey instruments administered during the study. Questions are grouped into (i) shared items common across multiple
+surveys, and (ii) unique items included only in the Pre Survey, HW0, HW1–HW4, or Final Post Survey. Some survey items are drawn from
+existing measures such as NASA Task Load Index (TLX) for cognitive load [21].
+
+C.1
+
+Pre Survey Only Questions
+
+• Demographics: “How old are you?”; “What is your gender?” (Male/Female/Non-binary/Prefer not to say).
+• Background: “What major did you study for undergraduate/college?”; “What program are you studying now at CMU?”.
+• Expertise: “How would you assess your level of expertise in the following areas?” (Programming, Communication, GenAI/LLM, Data
+cleaning, EDA, ML, Storytelling, Car industry [dataset domain], Video game [dataset domain]; 5-point scale).
+• Interest: “How would you assess your level of interest in the following areas?” (same domains, 5-point scale).
+• Frequency: “How frequently do you use GenAI/LLM for Programming, Communication, Data cleaning, EDA, ML, Storytelling?”
+(Never–Daily).
+• Experience: “How many years of experience do you have with Excel, R, Python, Jupyter/Colab, pandas, Altair, scikit-learn?” (0, 1–2,
+3–5, 6–10, >10).
+• Confidence: “How confident are you in your ability to do the following tasks on your own?” (Programming, Data cleaning, EDA, ML,
+Storytelling).
+• GenAI ability: “How confident are you in GenAI/LLM’s ability to do the following tasks?” (same domains, 5-point scale).
+• Attitudes: “I am confident in my ability to communicate to GenAI/LLM so that it does what I want.” (5-point Likert).
+• Expectations: “What do you want to learn from this class?”.
+
+C.2
+
+Shared Questions Across Post Surveys
+
+• GenAI tool usage. “What GenAI did you use for this homework? (Colab Gemini, ChatGPT, Copilot, Perplexity, Claude)”.
+• Perceived difficulty. “How mentally demanding/difficult was the task?” (5-point Likert from “Not difficult at all” to “Extremely
+difficult”).
+• Effort. “How hard did you have to work for the task?” (5-point Likert from “I do not need to work hard at all” to “I need to work
+extremely hard”).
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+• Frustration. “How irritated, stressed, and annoyed did you feel during the task?” (5-point Likert).
+• Interest. “How interesting/engaging was the task?” (5-point Likert).
+• Self-evaluation. “How successful were you in performing the task? How satisfied were you with your performance?” (5-point Likert
+from “Not successful/satisfied at all” to “Extremely successful/satisfied”).
+• Confidence. “How confident are you that you did well on the task?” (5-point Likert).
+• Peer help. “How much did you ask your peer/classmate for help with the task?” (5-point Likert from “Not at all” to “All the time”).
+• Open-ended reflections.
+– “What was challenging for you during the tasks when you used GenAI?”.
+– “How did you use GenAI during the tasks?”.
+– “Did you find using GenAI helpful during the tasks? Why or why not?”.
+– “What do you think could help you further improve your performance with GenAI on these tasks?”.
+– “What help did you offer to or receive from peers/classmates? What questions do you ask them instead of Google or GenAI?”.
+
+C.3
+
+HW0 Post Survey Only Questions
+
+• Task assignment: “Which tasks did you do with GenAI?”; “Which tasks did you do without GenAI?”.
+• Link: “Link to Zoom recording”.
+
+C.4
+
+HW1–HW4 Post Survey Only Questions
+
+• Each survey contextualized task focus:
+– HW1: “Part 1. Data cleaning”.
+– HW2: “Part 2. Exploratory data analysis”.
+– HW3: “Part 3. Machine learning”.
+– HW4: “Part 4. Data-driven storytelling”.
+
+C.5
+
+Final Post Survey Only Questions
+
+• Retrospective self-assessment of expertise, interest, and confidence in self vs. GenAI ability across domains: E.g., “How would you
+assess your level of expertise in the following areas?” (same as Pre Survey, 5-point scale).
+• Trust, communication, and AI self-efficacy statements: E.g., ‘Generally, I trust GenAI/LLM” (same as Pre Survey).
+• Open-ended retrospective variants:
+– “What was challenging for you during the tasks when you used GenAI? Any similarities or differences across the assignments?”.
+– “How did you use GenAI during the tasks? Any similarities or differences?”.
+– “What did you learn from this class? What do you wish that you could learn more about?”.
+
+D COMPOSITE EXPERIENCE MEASURES
+D.1 Grouping Construction Process
+The experience variables are rationally constructed to enable interpretability and are also empirically justified with correlation analysis and
+principal component analysis (PCA) [18]. As shown in Figure 10a, PC1 captures the most variance (∼49%), aligning with technical experience;
+PC2 explains additional variance related to LLM experiences (∼11%); Communication-related measures cluster around the negative region of
+both PC1 and PC2. Note that given the low sample size and limited statistical power, we used PCA only to guide and visually verify the
+clustering of variables. We further validated the independence of these experience variables using correlation analysis and varience inflation
+factors (VIF) [40], as shown in Figure 10b. The lack of multicollinearity enabled further regression analysis of the experience variables in
+Section 5.
+
+D.2
+
+Grouping Items
+
+Technical experience (composite of programming, data science, and tools).
+• How would you assess your level of expertise in the following areas: [Programming; Data cleaning; Exploratory data analysis; Machine
+learning; Data-driven storytelling]
+Scale: Novice (1); Beginner (2); Intermediate (3); Advanced (4); Expert (5)
+• How many years of experience do you have in using the following tools? [Python; Excel; Jupyter/Colab notebook; pandas; altair;
+scikit-learn]
+Scale: 0 (1); 1–2 years (2); 3–5 years (3); 6–10 years (4); >10 years (5)
+• How confident are you in your ability to do the following tasks on your own? [Programming; Data cleaning; Exploratory data analysis;
+Machine learning; Data-driven storytelling]
+Scale: Not confident at all (1) – Extremely confident (5)
+LLM experience.
+
+Teaching Effective AI Use in Computational Data Analysis
+
+CHI’26, Barcelona, Spain
+
+(b) Pairwise-correlation matrix and VIF scores for composite
+experience measures.
+
+Tech
+LLM
+Commun.
+
+Tech
+
+LLM
+
+Commun.
+
+VIF
+
+1.00
+0.41
+-0.23
+
+0.41
+1.00
+-0.28
+
+-0.23
+-0.28
+1.00
+
+1.22
+1.26
+1.10
+
+(a) PCA of self-reported experience measures.
+
+Figure 10: Overview of self-reported experience measures: (a) PCA and (b) pairwise correlations and VIF scores.
+
+• How would you assess your level of expertise in the following areas: [GenAI/LLM]
+Scale: Novice (1); Beginner (2); Intermediate (3); Advanced (4); Expert (5)
+• How frequently do you use GenAI/LLM for: [In general]
+Scale: Never (1); Rarely (2); Monthly (3); Weekly (4); Daily (5)
+• Please rate the following in terms of how much you agree or disagree with each statement: [I am confident in my ability to use
+GenAI/LLMs; I am able to have LLMs complete the tasks I instruct; I am confident in my ability to communicate to LLM so that it
+does what I want; Generally, I trust GenAI/LLM]
+Scale: Strongly disagree (1) – Strongly agree (5)
+Communication experience.
+• How would you assess your level of expertise in the following areas: [Communication]
+Scale: Novice (1); Beginner (2); Intermediate (3); Advanced (4); Expert (5)
+• Please rate the following in terms of how much you agree or disagree with each statement: [I am confident in my communication
+ability in general]
+Scale: Not confident at all (1) – Extremely confident (5)
+
+E
+
+PROMPT FOR LOG ANALYSIS
+
+A temperature of 0 is used with the model claude-sonnet-4-20250514 and max_tokens of 20000, in the following two steps as a Chainof-Thought:
+
+E.1
+
+Segmentation Prompt
+
+Task
+Turn a chronological JSON log of events from Google Colab (students completing a data-science task with help from the Gemini model)
+into episode segmentation.
+Key Definitions:
+Episode: A contiguous sequence of actions (form intent, form input, understand output, assess output) driven by a single overall
+intent (e.g., “remove duplicates in data column X”, “fit a regression model to predict Y,” “creating visualization to analyze the trend of
+Z”). An episode ends when the student succeeds, gives up, or pivots intent.
+Decision boundary for different intent (and split into new episode):
+• a different EDA question is a different intent
+– a different plot is a different intent, even if it visualizes the same relationship or answers the same EDA question
+• cleaning a different column is a different intent
+– removing outliers is different intent from making a column dtype numeric, even if they are both cleaning the same column
+Episode Steps: each episode includes the following four steps; early stops/failures may not reach beyond step 1:
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+(1) Form Intent: Deciding what needs to be done to progress the task (e.g., remove outliers in a column, create a bar chart, refine a
+visual by sorting by count, clarify concept, break down a complex goal). Each unique intent should start a new episode. Writing
+comments and prompting model are common behaviors that can be used to infer intent.
+(2) Form Input: Translating intent into input (Python code in edit_code or an AI prompt in converse or generateCode) that can
+generate the desired result.
+(3) Understand Output: Reading and interpreting the system’s response (llm output in event_response, executed_output, error
+messages in executed_error, plots, tables, or text).
+(4) Assess Output: Evaluating whether the output is correct, useful, and aligned with the intended goal.
+Instructions:
+1. Segment logs into episodes:
+• Start a new episode when you observe a clear change in intent (see decision boundary above), OR if there is a time gap ≥ 15
+minutes between consecutive events (use datetime_timestamp).
+• Ensure all log events are covered. Episodes should be consecutive, from the first log to the last.
+• Prefer fewer coherent episodes unless there is a clear goal shift or long gap.
+• Each episode must have timestamp_start and timestamp_end taken from the episode’s first/last event.
+2. Identify the episode’s overall intent:
+• Infer from code, prompts, and outputs (e.g., remove outliers in a column, create a bar chart, refine a visual by sorting by count).
+• Write 1–2 sentences describing what the user was trying to do and what happened, inferred from the log events.
+Output Format (JSON array of episode objects):
+{
+"episode_id": 1,
+"timestamp_start": "datetime_timestamp",
+"timestamp_end": "datetime_timestamp",
+"events": ["evt_0", "evt_1", ... all event_ids in the episode],
+"overall_intent": "inferred user intent from logs"
+}
+
+E.2
+
+Step-wise Annotation Prompt
+
+Task
+Turn an episode of chronological JSON log events from Google Colab (students completing a data-science task with help from the
+Gemini model) into episode steps with fine-grained actions and returns. Then annotate AI usage and its success/failure in the episode.
+Input
+Each event contains fields like: event_id, event_name, event_category, event_content, event_response,
+datetime_timestamp. AI use behaviors are recorded in events with event_type = converse or generateCode.
+Key Definitions
+There are four different types of steps in an episode:
+(1) Intent – forming a correct goal
+(2) Input – expressing the goal clearly in code or prompt to generate desired output
+(3) Understand – interpreting output/errors
+(4) Assess – judging output correctness & alignment with goal
+Users may display different AI-use behaviors in different steps of the episode:
+• intent-step: asks AI to explain concepts or suggest steps; asks AI to break down steps.
+– ai_explain_concepts
+– ai_suggest_steps_or_plan
+– ai_breakdown_intent
+• input-step: asks AI to improve/clarify the prompt; ask AI to edit code or generate code
+– ai_improve_prompt
+– ai_edit_partial_code
+– ai_generate_code
+• understand-step: asks AI to explain code or error, press_explain_error, press_explain_code, or clarifies APIs
+
+and
+
+Teaching Effective AI Use in Computational Data Analysis
+
+CHI’26, Barcelona, Spain
+
+– ai_explain_bug_or_error
+– ai_explain_code_or_api
+• assess-step: asks AI to critique output; queries alignment with goals/insight quality
+– ai_critique_output
+• step-agnostic-ai-use: good AI use can happen across steps (whenever the user is using AI)
+– clear_instruction_in_prompt
+– provide_context_in_prompt
+– decompose_task_in_prompt
+Behavior Examples
+The user may encounter challenges at any step in the episode.
+Some example behaviors that demonstrated challenges in each step:
+• intent-step: user stuck (“don’t know what to do”), failure to form intent (e.g., “what else can I do?” / “give me steps”), wrong
+intent (e.g., asks for adding “$” instead of making a price column numeric), cannot decompose a complex goal.
+• input-step: vague pronouns (“fix it”) without shared context, missing/incorrect context leading to hallucinations (e.g., KeyError
+of made-up columns), faulty code (syntax error, wrong API usage), edit_code followed by executed_error.
+• understand-step: copy-paste generated code blindly, immediate “fix it” after press_explain_error without reading, repeating
+error loops with no adjustment.
+• assess-step: accepts generation without verification (very short intervals), keeps ineffective chart/insight misaligned with goals.
+Some success behaviors for each step:
+• intent-step: final intent is clear and correct (e.g., valid cleaning procedure, valid EDA question)
+• input-step: input code/prompt are clear and correct (errors resolved)
+• understand-step: demonstrated understanding via a concrete next action or time spent reading
+• assess-step: result (data/chart/stats) is correct; or student requests targeted improvement based on assessment
+Instructions
+1. For each step of the episode, trace key events and summarize into Actions & Returns with evidence:
+• Action: initiate an attempt (e.g., edit code, enter prompt, send Gemini prompt, UI button like execute after editing code,
+press_explain_error, etc.)
+• Return: immediate observable system feedback (stdout/stderr, exceptions, plots, metrics, AI response)
+• Steps and evidence event_ids must be in chronological order.
+2. For each step, annotate if a challenge was encountered, and whether AI was used strategically to overcome it:
+• Use the challenge/success behavior examples to mark encountered_challenge.
+• If AI was used well, tag behaviors (e.g., ai_explain_concepts, clear_instruction_in_prompt) and briefly explain how it
+helped.
+• If not overcome, note which AI-use behaviors could have helped and why.
+3. Decide if the step was successful, and explain:
+• step_success can be true/false (partial progress or step not reached counts as false).
+• Provide 2–3 sentences citing how the outcome is inferred from logs; include representative event_names and short excerpts
+from event_content/errors/prompts or relevant timestamp gaps.
+• Steps can be independent (e.g., wrong intent but correct understanding/assessment).
+Visual-output assessment
+If the output involves a chart, evaluate the output code to judge whether the visualization answers the EDA question:
+(1) Identify if there is visualization code (e.g., alt.Chart) intended to answer an EDA question. Evaluate the code even if the actual
+image is not available.
+(2) Decide if the visualization is appropriate. If not, did the user refine it appropriately? Examples of assessment failures include:
+• accepting an overly-busy chart (e.g., all genres when only top genres matter);
+• using the wrong plot type (e.g., line instead of scatter for correlation);
+• using a boxplot to show average rating (producing short lines rather than showing a range).
+Output format
+Return output strictly as a JSON array of objects with these fields only:
+{
+"step_id": 1,
+
+CHI’26, Barcelona, Spain
+
+Qianou Ma, Kenneth Koedinger, and Tongshuang Wu
+
+"step": "intent | input | understand | assess",
+"actions": [
+{"action": "event_name + short content excerpt", "summary": "what happened",
+"evidence": "evt_0" | ["evt_0","evt_1"]}
+],
+"returns": [
+{"return": "stdout|stderr|exception|plot|ai_response", "excerpt": "string",
+"evidence": "evt_1" | ["evt_0","evt_1"]}
+],
+"encountered_challenge": true | false,
+"ai_used_to_overcome_challenge": [] | ["ai_explain_concepts","clear_instruction_in_prompt"],
+"how_ai_helped": "" | "briefly explain ai_used_to_overcome_challenge",
+"ai_usage_that_couldve_helped": [] | ["provide_context_in_prompt"],
+"why_ai_could_help": "" | "briefly explain ai_usage_that_couldve_helped",
+"step_success": true | false,
+"reasoning": "how is the step & outcome inferred from logs"
+}
+
+

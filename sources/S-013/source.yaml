@@ -1,0 +1,11 @@
+id: S-013
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article-journal", "author": [{"family": "Mölder", "given": "Felix"}, {"family": "Jablonski", "given": "Kim Philipp"}, {"family": "Letcher", "given": "Brice"}, {"literal": "others"}, {"family": "Köster", "given": "Johannes"}], "container-title": "F1000Research", "DOI": "10.12688/f1000research.29032.3", "issued": {"date-parts": [[2025]]}, "title": "Sustainable data analysis with Snakemake"}
+url: "https://doi.org/10.12688/f1000research.29032.3"
+accessed: 2026-12-23
+copy: {file: original.xml, sha256: b95604c4eb1a916120cf4058d71fd6d84f124220fb9f7732a9a59368961bff7c, text: text.txt, text_sha256: 1b0487a67fd2048c0f5f957a039db5dc1874593f51044638279f05818e4c5052}
+license_note: "CC BY 4.0 (XML from Europe PMC, PMC8114187, version three). text.txt is a plain-text extract."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

@@ -1,0 +1,11 @@
+id: S-006
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Nguyen", "given": "Thanh-Huy"}, {"family": "Bagci", "given": "Ulas"}], "issued": {"date-parts": [[2026, 11, 29]]}, "title": "PaperAnchor: Trust the Writing Agent, Recompute Its Numbers"}
+url: "https://arxiv.org/abs/2611.39561"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 445646e9a4c7abfdfa8cb3cb73420f978b93fc9d99198648f9b53275d55d801c, text: text.txt, text_sha256: 3a2a52f89bcc853c7d9b3f46ba8f59702ae1382006e70e2534109351d48b7933}
+license_note: "CC BY 4.0. text.txt is a plain-text extract of the stored copy."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

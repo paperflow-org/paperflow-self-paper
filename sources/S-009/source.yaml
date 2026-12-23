@@ -1,0 +1,10 @@
+id: S-009
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Yang", "given": "Zonglin"}, {"family": "Liu", "given": "Xingtong"}, {"family": "Xu", "given": "Xinyan"}], "issued": {"date-parts": [[2026, 5, 11]]}, "title": "SciIntegrity-Bench: A Benchmark for Evaluating Academic Integrity in AI Scientist Systems"}
+url: "https://arxiv.org/abs/2605.10246"
+accessed: 2026-12-23
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored. The cited claim was checked against the arXiv PDF on 2026-12-23; the status stays unverified because no copy can be stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

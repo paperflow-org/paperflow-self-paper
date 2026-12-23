@@ -1,0 +1,11 @@
+id: S-010
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "paper-conference", "author": [{"family": "Ma", "given": "Qianou"}, {"family": "Koedinger", "given": "Kenneth"}, {"family": "Wu", "given": "Tongshuang"}], "container-title": "CHI 2026", "DOI": "10.1145/3772318.3791283", "issued": {"date-parts": [[2026]]}, "title": "Not Everyone Wins with LLMs: Behavioral Patterns and Pedagogical Implications for AI Literacy in Programmatic Data Science"}
+url: "https://arxiv.org/abs/2509.21890"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 210f4687c7a163beb588ae5641a9591f1a6c58c01fa109ff6cfc252a1696aaed, text: text.txt, text_sha256: c9bfabbc415099ac22f562877272fd4e778f9c5179779eea0e57b6f7819fb3b8}
+license_note: "arXiv version, licensed CC BY 4.0 on its arXiv page. The PDF also carries the ACM permission notice of the conference version. text.txt is a plain-text extract."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []

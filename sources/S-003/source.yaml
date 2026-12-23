@@ -1,0 +1,11 @@
+id: S-003
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Zhang", "given": "Zhengxin"}, {"family": "Wang", "given": "Ning"}, {"family": "Galhotra", "given": "Sainyam"}, {"family": "Cardie", "given": "Claire"}], "issued": {"date-parts": [[2026, 5, 18]]}, "title": "How Far Are We From True Auto-Research?"}
+url: "https://arxiv.org/abs/2605.19156"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: e8757cc8b7b03ac74177f4d08e8661e16f54bdfb71e26fe272856dcf385cc57e, text: text.txt, text_sha256: fbe9891aed6a788f267d04cc22dc65534224bd0e9af6f0121f11067a657990ba}
+license_note: "CC BY 4.0. text.txt is a plain-text extract of the stored copy."
+verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+tags: []
