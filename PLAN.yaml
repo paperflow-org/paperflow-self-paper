@@ -1,0 +1,8 @@
+schema_version: "1.0"
+assignments:
+  - {hypothesis: H-001, stage: questions, assignee: kun-yu}
+  - {hypothesis: H-002, stage: questions, assignee: kun-yu}
+  - {hypothesis: H-003, stage: questions, assignee: kun-yu}
+  - {hypothesis: H-004, stage: questions, assignee: kun-yu}
+  - {hypothesis: H-005, stage: questions, assignee: kun-yu}
+  - {hypothesis: H-006, stage: questions, assignee: kun-yu}

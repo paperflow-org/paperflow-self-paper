@@ -1,0 +1,5 @@
+name: paperflow-self
+title: "Does Paperflow help beginners and language models keep research under control?"
+schema_version: "1.0"
+language: en
+purpose: "Describe the Paperflow method correctly first; later, test whether it gives AI-assisted research a process that beginners and agents can follow."
