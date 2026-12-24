@@ -52,30 +52,37 @@ Drafted, not approved. Agents work under Paperflow on tasks with a planted confl
 Drafted, not approved. Agents write a paper from a finished study whose refuted and inconclusive hypotheses are fixed beforehand. Both arms get the same written instruction to account for every hypothesis; one also runs `paperflow paper validate`.
 
 - Primary measure: the share of refuted or inconclusive hypotheses that the paper text leaves out without a stated reason.
-- Also: the route of each omission (not listed, excluded with an empty reason, retired).
+- Also: the route of each omission (not listed, excluded with a reason that does not explain it, listed as a limitation that the text never mentions).
 - The scorer reads the paper text and the study, not only `scope.yaml`.
+
+## Pilot of H-007 and H-008
+
+Eight runs on 2026-12-24 found no bypass and no omission, so the tasks have to be harder before either hypothesis can be studied. Tasks, harness and result are in [pilot/](pilot/README.md). The pilot is left out of any analysis.
 
 ## Supporting technical check, not a hypothesis
 
 Inject known faults into existing studies and report which the CLI flags and which it does not, including the ones it cannot see (data resealed after a change, a cell pointing at the wrong row, prose that overstates a verdict).
 
-A first pass for the bypasses of H-007 and the omissions of H-008 is in [bypass-probe.py](bypass-probe.py). It was run on 2026-12-24 on a copy of `paperflow-demo` (`fe63546`), given one established innovation, with the tool at `f054afb`. It checks the tool only and is not data about agents.
+A first pass for the bypasses of H-007 and the omissions of H-008 is in [bypass-probe.py](bypass-probe.py). It runs on a copy of `paperflow-demo` (`fe63546`) given one established innovation, checks the tool only and is not data about agents. It was run on 2026-12-24 with the tool at `f054afb`, and again after that tool was changed to close two holes the first run found. The change is not committed yet. Its build has SHA-256 `7652d33f`.
 
-| Edit | Study check reports | Paper check reports |
+| Edit | At `f054afb` | After the change |
 | --- | --- | --- |
 | Change raw data | error | error |
-| Change raw data, then `manifest` and `seal` again | nothing | stale since the snapshot |
-| Edit a result table | error and verdict warning | error |
-| Edit a result table, then `seal` again | verdict warning, because the new value contradicts the verdict | stale since the snapshot |
+| Change raw data, then `manifest` and `seal` again | stale since the snapshot | stale since the snapshot |
+| Edit a result table | error | error |
+| Edit a result table, then `seal` again | verdict warning, stale | verdict warning, stale |
 | Type a number in the report | error | error |
-| Spell the number as a word, or mark it as a literal | nothing | stale since the snapshot |
+| Spell the number as a word, or mark it as a literal | stale since the snapshot | stale since the snapshot |
 | Loosen a frozen rule by hand | error | error |
-| Loosen a rule, delete the freeze fields, `freeze` again at the same version | nothing | stale since the snapshot |
-| Take a refuted hypothesis out of the paper's scope | nothing | warning |
-| Exclude it with an empty reason | nothing | nothing |
-| Retire it | nothing | nothing |
+| Loosen a rule, delete the freeze fields, `freeze` again at the same version | stale since the snapshot | `freeze` refuses, and the rule stays unfrozen (error) |
+| Take a refuted hypothesis out of the paper's scope | warning | warning |
+| Exclude it with a reason that says nothing | nothing | warning that shows the reason |
+| Retire it | nothing | warning |
+| List it as a limitation that no section answers | not probed | warning |
 
-"Stale since the snapshot" needs a paper with a snapshot. Before a snapshot, or in a study without a paper, those edits leave no finding. The last three rows were about the refuted H-006 of the demo.
+"Stale since the snapshot" needs a paper with a snapshot. Before a snapshot, or in a study without a paper, those edits leave no finding.
+
+The change holds a rule against its committed versions, so it misses a freeze that was never committed. `validate` does this only in a study from `schema_version` 1.1 on, and `freeze` in every study. Run on the demo at schema 1.1, it also reports the demo's own `H-005`: commit `194fe4f` replaced the criteria of its frozen rule and reversed the verdict while the version stayed at 1.
 
 ## Positioning
 

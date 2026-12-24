@@ -12,7 +12,7 @@ paperflow paper validate papers/paperflow
 ```
 
 - `STUDY.yaml`, `TEAM.yaml`, `PLAN.yaml`: the study, its team, and who holds each hypothesis.
-- `hypotheses/` (H-001 to H-008), `innovations/` (I-001 to I-005), `notes/` (study ideas and a probe script), `products/` (declared lineage only).
+- `hypotheses/` (H-001 to H-008), `innovations/` (I-001 to I-005), `notes/` (study ideas, a probe script and the harness of a pilot, whose runs are not study data), `products/` (declared lineage only).
 - `data/`: empty, since no data has been collected.
 - `sources/` (S-001 to S-045): one folder per source with a `source.yaml`. A copy is stored only where its licence allows it; otherwise the source is link-only.
 - `papers/paperflow/`: the paper. `presentation/`: presentation text and report. `rules/`: empty.
