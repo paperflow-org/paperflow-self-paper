@@ -1,0 +1,11 @@
+id: S-024
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "McMillan", "given": "Damon"}], "issued": {"date-parts": [[2026]]}, "title": "Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables"}
+url: "https://arxiv.org/abs/2605.10039"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 922118fe2003e8d257a8e4836dcce8fac2a11500e61e776e4a7ba70f0b6dbd70, text: text.txt, text_sha256: f1fc5e20f76b769219aa608d6e4a898c55b7ca8039ce02a0375d889f433ffb68}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

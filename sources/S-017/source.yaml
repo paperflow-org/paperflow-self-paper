@@ -1,0 +1,10 @@
+id: S-017
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Bertin", "given": "Audrey M."}, {"family": "Baumer", "given": "Benjamin S."}], "issued": {"date-parts": [[2020, 8, 18]]}, "title": "Creating optimal conditions for reproducible data analysis in R with 'fertile'"}
+url: "https://arxiv.org/abs/2008.12098"
+accessed: 2026-12-23
+license_note: "Licence is not CC BY (arXiv non-exclusive distribution licence, or no stated licence): no copy is stored, so the source is link-only."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

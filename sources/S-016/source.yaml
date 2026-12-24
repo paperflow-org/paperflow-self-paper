@@ -1,0 +1,11 @@
+id: S-016
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"literal": "Gustavo Pinto Enne"}, {"literal": "Rebeca Silva de Freitas"}, {"literal": "Danilo Monteiro Ribeiro"}], "issued": {"date-parts": [[2026, 11, 16]]}, "title": "Is This Code Mine? Student Ownership When AI Agents Write the Spec and the Code"}
+url: "https://arxiv.org/abs/2611.21501"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: bd118ecddec535c8ad52429c19181ebb7f09a49fad528862e787421feff36de3, text: text.txt, text_sha256: be2718c9a34c26d28a2ef7b694f2fb9d786b3f6c04e99398a202d390da87173f}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

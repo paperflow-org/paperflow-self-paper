@@ -1,0 +1,10 @@
+id: S-018
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Chen", "given": "Peter"}, {"family": "Zhang", "given": "Ni"}, {"family": "Zhang", "given": "Siyuan"}], "issued": {"date-parts": [[2026, 11, 3]]}, "title": "Patching the Protocol: A Taxonomy of Pre-Registration Repairs in LLM-Proposer Experiments"}
+url: "https://arxiv.org/abs/2611.04338"
+accessed: 2026-12-23
+license_note: "Licence is not CC BY (arXiv non-exclusive distribution licence, or no stated licence): no copy is stored, so the source is link-only."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

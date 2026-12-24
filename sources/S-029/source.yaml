@@ -1,0 +1,10 @@
+id: S-029
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "paper-conference", "author": [{"family": "Pang", "given": "Yuren"}, {"family": "Reinecke", "given": "Katharina"}, {"family": "Just", "given": "René"}], "container-title": "CHI 2022", "issued": {"date-parts": [[2022]]}, "title": "Apéritif: Scaffolding Preregistrations to Automatically Generate Analysis Code and Methods Descriptions"}
+url: "https://homes.cs.washington.edu/~rjust/publ/scaffolding_preregistration_chi_2022.pdf"
+accessed: 2026-12-23
+license_note: "Licence is not CC BY (arXiv non-exclusive distribution licence, or no stated licence): no copy is stored, so the source is link-only."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

@@ -1,0 +1,11 @@
+id: S-019
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Voria", "given": "Gianmario"}, {"family": "Kashiwa", "given": "Yutaro"}, {"family": "Catolino", "given": "Gemma"}, {"family": "Palomba", "given": "Fabio"}], "issued": {"date-parts": [[2026, 11, 10]]}, "title": "Do They Do as They Are Told? Investigating Coding Agents' Adherence to Explicit Instructions in Context Files"}
+url: "https://arxiv.org/abs/2611.13709"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: ade9ceb2420f8058f5a6a089d123ea29dd9be5071d30bb07c32771801bd0b623, text: text.txt, text_sha256: 3f24e36198d65044c61e654eee5164af7a25ae31eb758db80c32d62749f8e63f}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

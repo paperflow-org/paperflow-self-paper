@@ -1,0 +1,11 @@
+id: S-030
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Thomas", "given": "Maria"}, {"family": "Gligorić", "given": "Kristina"}, {"family": "Shah", "given": "Nihar B."}], "issued": {"date-parts": [[2026, 6, 26]]}, "title": "Mitigating LLM-based p-Hacking by Preregistering for the Next LLM"}
+url: "https://arxiv.org/abs/2606.27687"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 7eb2c015ccea2305ae07b96ca14d87c1d59dbbce58c9930c831bf57537557daa, text: text.txt, text_sha256: 52f5446c7face008c6df95f2ed7adde416deb7a73ed83f26cf18cf11cc1386f7}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

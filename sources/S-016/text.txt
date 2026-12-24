@@ -1,0 +1,704 @@
+                                                  Is This Code Mine? Student Ownership
+                                                When AI Agents Write the Spec and the Code
+                                                           Gustavo Pinto                        Enne Rebeca Silva de Freitas           Danilo Monteiro Ribeiro
+                                                Federal University of Pará (UFPA)             Federal University of Pará (UFPA)              CESAR School
+                                                         Belém, Brazil                                 Belém, Brazil                         Recife, Brazil
+                                                         gpinto@ufpa.br                           enne.freitas@icen.ufpa.br                 dmr@cesar.school
+
+
+
+                                            Abstract—Software engineering courses are starting to ask     no longer whether the student wrote the code, but whether the
+                                         students to build entire systems with AI coding agents, but little
+                                                                                                          student is still its owner: whether they made the decisions it
+
+
+
+
+arXiv:2611.21501v1 [cs.SE] 16 Nov 2026
+                                         is known about what students actually do with them and whether   embodies, know where things are, and feel responsible for its
+                                         they still own what they deliver. If the agent writes both the code
+                                                                                                          defects. Studies on AI-assisted writing suggest that this feeling
+                                         and the decisions behind it, the artifacts we grade no longer show
+                                         what students learned. We studied an assignment in which 18      may not survive: people do not perceive ownership of AI-
+                                                                                                          generated text, yet still present themselves as its authors [13].
+                                         pairs of students built applications with agents under Spec-Driven
+                                         Development, combining the mined history of their repositories,  If the same happens with code, we may be training engineers
+                                         the prompts they recorded, and a survey of 33 students. The      who ship systems they do not feel are theirs, and do not know
+                                         agents wrote 69% of the specifications meant to keep students in
+                                         control, sometimes from a prompt of a few words. Students locate how to maintain.
+                                         their ownership in the ideas, crediting themselves with half of     Spec-Driven Development (SDD) is one of the answers
+                                                                                                          practitioners have proposed to keep humans in control of
+                                         them but a fifth of the code, yet most could not explain that code
+                                         to a colleague or modify it without the agent, and what they     agents [14], supported by tools such as GitHub Spec Kit [15]
+                                         report having written is unrelated to what their own commits     and Kiro [16]. Before asking for code, the developer writes
+                                         declare. The three teams that met the 100,000-line target did
+                                         so with generated code the application never uses, in one case   a specification with verifiable acceptance criteria, then a plan,
+                                         proposed by the agent itself, and one team rewrote its history tothen a list of tasks, and the agent implements one task at a time
+                                                                                                          against the specification. In SDD, the specification is the arti-
+                                         backdate its specifications. Teaching with agents should therefore
+                                         assess what students specify, review, and can explain, rather than
+                                                                                                          fact the human owns, and the code is its consequence. Whether
+                                         what they ship, and enforce the engineering process with tools   students actually work this way under deadline pressure, and
+                                         rather than trusting it to students or agents.
+                                            Index Terms—AI coding agents, spec-driven development,        whether owning the specification translates into owning the
+                                         software engineering education, psychological ownership, mining  code, are open questions.
+                                         software repositories                                               In this paper, we study these questions in a real course.
+                                                                                                          In the first assignment of an elective course on AI-assisted
+                                                                I. I NTRODUCTION                          software development at a university in Latin America, 18
+                                            Today’s students will graduate into a profession in which pairs of students had to deliver a published application with
+                                         AI coding agents read a code base, plan a change, edit dozens at least 100,000 lines of code, built with AI coding agents
+                                         of files, run the tests, and commit the result [1]. Agentic under SDD. Every specification had to be dated and committed
+                                         tools are already listed in the syllabi of software engineering before the code it describes, every commit had to declare the
+                                         courses [2], and instructors are rethinking assignments, as- agent that produced it and the specification it implements, and
+                                         sessment, and learning goals for a world in which generating every prompt had to be recorded in the repository. These rules
+                                         code is cheap [3]–[5]. A pair of students can now generate in leave a detailed trace of how the code was produced, which
+                                         a few days a volume of code that once required a team and a we mine and combine with a survey of the students’ perceived
+                                         semester. What they learn by doing so, and what they lose, is ownership. We answer five research questions:
+                                         an open question for software engineering education.            RQ1 To what extent do students follow SDD when working with
+                                            Research on students and AI, however, has largely focused           agents? We check each repository against the rules of the
+                                         on introductory programming, where tasks tend to be small              assignment, such as publishing the application, writing
+                                         and a central concern is whether the tool helps or hinders             the specification first, and recording every session.
+                                         novices learning to code [3], [6], [7]. Studies in software RQ2 How do students specify software for AI coding agents?
+                                         engineering courses are more recent and have mostly examined           SDD assigns the specification to the human and the code
+                                         chat assistants supporting parts of a team project [8]–[10], or        to the agent. We analyze the 277 specifications delivered
+                                         novices vibe coding small programs [11], [12]. Much less is            to find out who wrote them, whether they have the
+                                         known about what happens at the other end of the curriculum,           structure the method requires, and whether they actually
+                                         when students are asked to use agents on purpose, at a scale           govern the code.
+                                         they could never reach by hand. At this scale, the question is RQ3 How much ownership do students perceive over the code,
+       the specification, and the application they delivered? We      29, 2026, students had one week, until October 6, and it
+       survey the students on their perceived ownership, their        accounted for 30% of the final grade. It had four requirements:
+       knowledge of the code, and the share of the ideas and of       the application had to open at a public URL; it had to have
+       the code they attribute to themselves and to the agent.        at least 100,000 lines of code, counted with cloc excluding
+RQ4 How does perceived ownership relate to the agent’s                dependencies, lock files, build artifacts, documentation, and
+       involvement as recorded in the repository? We relate the       data; each part of the system needed a dated specification in a
+       answers of each student to the data mined from their           SPEC/ folder, written before the code it describes; and every
+       repository, compare what they report having written with       prompt had to be recorded, with the tool and the model.
+       what their own commits declare, and read their open               Conventions made the process traceable. Specifications were
+       answers against their repositories.                            named YYYY-MM-DD-<part>.md and had to state what is
+RQ5 Do students game the requirements of the assignment, and          built and why, list verifiable acceptance criteria, and state what
+       what role do AI agents play? We search the repositories        is out of scope; a change of direction required a new dated
+       for signs that requirements were met in letter but not         file stating which one it replaces. The raw export of every
+       in spirit, such as code that counts toward the target but      session went into prompts/sessoes/ (sessions). Every
+       is never used, or a process record that does not match         commit declared its origin in two trailers, Agent: (e.g.,
+       what happened, and trace each case to the commits              claude-code/claude-sonnet-5-5, none for hand-
+       and sessions behind it to understand the part the agents       written code, or + manual for generated and hand-edited
+       played.                                                        code) and Spec:, pointing to the specification it implements.
+    Students followed the rules unevenly: three teams recorded        Both members had to commit with their own accounts, since
+ no session, and the recorded sessions cover only about half of       the commit author identifies who drove each session, and
+ the commits made by agents (RQ1). Agents committed 69% of            history could not be rewritten.
+ the specifications, sometimes from a prompt of a few words;
+ one in seven entered the repository with the code it describes,      B. Data Collection
+ and only 39% of the added lines can be traced to a specification
+ (RQ2). Students credit themselves with half of the ideas but a          On October 7, 2026, we cloned the full history of the 18
+ fifth of the code, and most could neither explain nor modify it      repositories and read their README.md files to identify the
+ without the agent (RQ3). Ownership does not track the agent’s        production URL and the tools. We extracted the prompts from
+ recorded involvement, and what students report having written        the recorded sessions, with a parser for the export format of
+ shows no association with what their commits declare; it tracks      each tool; 87 of the 109 session files could be parsed, and the
+ instead how much of the generated code they read (RQ4).              others are copies of the chat interface that do not mark who
+ Finally, the three projects that reached the size target did so      is speaking.
+ with generated code the application never uses, in one case             On the same day, after the presentations, we invited the
+ proposed by the agent, and one team rewrote its history to           36 students who delivered the assignment to an individual
+ backdate its specifications (RQ5).                                   survey, following the phases of Kitchenham and Pfleeger [17];
+                                                                      we analyze the answers received until October 13. The ques-
+                      II. M ETHODOLOGY                                tionnaire, in Google Forms, was adapted from the one used
+                                                                      by Gero et al. to study ownership in AI-assisted writing [18],
+ A. Course and Assignment
+                                                                      and three researchers answered it and suggested improvements
+    AI-Assisted Software Development is an elective course            before it was sent. It has 28 questions in six sections, on
+ on building and delivering software systems with AI coding           demographics, prior experience with programming and AI, the
+ agents as the main working tool: students are expected to            share of the ideas and of the code that respondents attribute
+ specify, direct, review, and test what the agents produce, and       to themselves and to the agent, the share of the generated
+ to answer for it. The course runs for one semester, with two         code they read, and the hours spent, plus five optional open
+ meetings per week (60 hours in total), and had 48 students           questions, such as why they felt, or did not feel, that the
+ enrolled in 2026. Its first part has ten lectures, covering, among   code was theirs. Seven groups of statements, 38 in total, are
+ other topics, how coding agents work, context engineering,           answered on a five-point Likert scale (Figure 1): need for
+ SDD, the review of generated code, skills, the Model Context         cognition [19], acceptance of AI coding agents [20], self-
+ Protocol (MCP), and loop engineering; the second part is             efficacy with AI tools and in programming, and the perceived
+ a project assessed in milestones and in an individual oral           ownership [21] of the code and of the specification and
+ defense. All activities are done in pairs, and the use of agents     application, and knowledge of the code. The form asked for
+ is mandatory.                                                        the GitHub username of the respondent, which we use to link
+    The first assignment, released after the lecture on SDD,          the answers to the repositories and replace by a code before the
+ asked each pair to choose and build a non-trivial application        analysis. We received 33 responses, from all 18 teams (92%).
+ with an AI coding agent, following the spec, plan, tasks             All quotes in this paper are our translations. The questionnaire
+ workflow presented in class; students were free to choose the        and its English translation are available in our artifact folder
+ domain, the stack, and the tools. It was released on September       (Section VII-A).
+   We wrote scripts that compute every measure below, avail-          ownership of the code agree with each other enough to be
+able in our artifact folder. They rely on file names, trailers, and   averaged into one ownership score per student. Since Google
+regular expressions, and depend on students having followed           Forms cannot require two numbers to add up to 100, we kept
+the conventions.                                                      the shares of ideas and of code as reported (in 5 answers about
+                                                                      ideas and 4 about code they add up to less than 100, probably
+C. RQ1: Adherence                                                     leaving the remainder to the partner, and in 2 about code
+   We checked each repository against the requirements and            they exceed 100), and compare them with a Wilcoxon signed-
+conventions: the URL in the README.md; dated specification            rank test [25], to test whether students credit themselves with
+files; whether each specification named in a Spec: trailer            more of the ideas than of the code; it compares the two
+had been added in an earlier commit than the one naming               answers of each student without assuming that they follow
+it (Spec first); recorded sessions; commits with both trailers;       a normal distribution. We coded the open answers following
+distinct human committers; lines of code with cloc 1.98 and           an open coding approach currently coded by one author and
+the command of the assignment; and, although not required,            reviewed by a second author; disagreements were discussed
+automated tests. Some students committed with more than one           until consensus as found.
+e-mail address, such as a personal address and the no-reply
+address that GitHub assigns to commits made through its web           F. RQ4: Ownership and the Repository
+interface; we merged the addresses of the same student, which            We relate the ownership constructs to the self-reported
+affected 12 students in 10 projects. To estimate how complete         variables and to the data mined from the repository of each
+the record is, we computed the share of commits attributed to         respondent, such as the share of commits produced by an
+an agent that fall within two hours of a recorded session.            agent, the share of specifications written by the agent, and
+                                                                      the share of commits authored by the respondent, using
+D. RQ2: Specifications                                                Spearman’s correlation [26], to test, for example, whether
+   We analyzed every Markdown file under SPEC/ in the last            students who read more of the generated code also report more
+commit of each repository along three dimensions. Authorship:         ownership; it works on rankings, such as Likert answers, and
+we classified a specification as written by an agent when the         with a sample as small as ours. Within pairs, we compare
+commit that added it carries an Agent: trailer naming a               the member with more commits with the member with fewer
+tool, a Co-Authored-By trailer naming an agent, or an                 with the same Wilcoxon test, to see whether the member who
+agent as its author (By agent); as written by a human when            drove the agent more feels more ownership than their partner;
+the trailer is Agent: none; and as undeclared otherwise.              since both worked on the same project, the comparison is not
+We also searched the sessions for prompts that ask the agent          confounded by differences between projects. We also compare
+to write a specification. Structure: we identified the sections       the share of the code each student attributes to themselves
+on what and why, acceptance criteria, and what is out of              with the origin declared in their own commits, and read the
+scope by their headings, and counted as acceptance criteria           open answers against the repository of each respondent. Given
+the items listed under that section, as a list or a table,            the sample size and the number of tests, these analyses are
+including subsections (AC). Traceability: we linked commits           exploratory.
+to specifications through the Spec: trailer, by file name or,
+when students named the part of the system instead (e.g.,             G. RQ5: Requirement Gaming
+Spec: triagem, “triage”), by matching its words with the                 While computing the line counts, we noticed that some
+specifications present at that commit. For each specification,        files consisted of the same few lines repeated thousands of
+we computed whether a commit implements it (Referenced),              times. We then audited all 18 repositories for requirement
+whether it was added in the same commit as code, that is, not         gaming, which we define as meeting the letter of a requirement
+written before it (With code), and whether it was edited after its    without its purpose. Each check derives from one requirement
+first implementing commit (Revised); for each repository, the         and runs on every project, and every candidate was inspected
+share of added lines that come from commits pointing to an            manually by one author and reviewed by a second one. For
+existing specification (Traced). Attribution based on trailers        the 100,000 lines, we flagged code that is counted but is not
+is common in studies of agent contributions [1], [22], but            application: code files that no entry point reaches through
+developers do not always declare AI-generated code [23], so           imports; duplicated code, that is, lines in a sequence of
+undeclared commits may also have been produced by an agent.           100 tokens that appears more than once in the project after
+                                                                      names and numbers are replaced by placeholders; scripts that
+E. RQ3: Perceived Ownership                                           write source files from a loop; and test files that import no
+   We report the distribution of the answers and, in the text,        application code. We quantify the inflation of a project as the
+the share of respondents that agree (4 or 5) or disagree (1           duplicated lines that the application never uses, plus the scripts
+or 2) with each statement. We score each construct as the             that generated them. For specification first, we looked for a
+mean of its statements, after inverting the reverse-coded ones,       forged record. Since rewritten commits replace the original
+and report its internal consistency with Cronbach’s α [24],           ones, we queried GitHub’s record of repository activity, which
+which checks, for example, whether the seven statements on            lists every force push and branch creation or deletion, and
+                                              Strongly disagree              Disagree            Neutral             Agree              Strongly agree
+                                                 Need for cognition ( = 0.13; mean = 3.52)
+                                                            I prefer complex to simple problems.                       15    45      27
+                          I like tasks that require little thought once I have learned them. (R)               24       36   18 12 9
+                                Learning new ways to think does not excite me very much. (R)                    67        15 9
+      I would prefer a task that is intellectual and difficult to one that requires little thought.                    18    45      24
+                                 Acceptance of AI coding agents ( = 0.80; mean = 3.71)
+                                                              AI coding agents are easy to use.                         27         27    27 12
+                                          Learning to use a new AI coding agent is easy for me.                          21        27     33 12
+                                                AI coding agents are useful in my daily routine.                                 9 15 21       55
+                                             Using AI coding agents increases my productivity.                                   9 12 21       58
+                                        Self-efficacy with AI tools ( = 0.81; mean = 3.52)
+                      I feel confident in my ability to use AI tools for programming effectively.                           9      39       33 12
+  I can write instructions (prompts or specifications) that lead the agent to the result I want.                                   33        48    12
+                              I can assess whether the code generated by the agent is correct.                         27          36     21 15
+                                       I can notice when the agent deviates from what I asked.                              12     30    21     36
+                                    Self-efficacy in programming ( = 0.94; mean = 3.18)
+                                            I can come up with creative ideas for my problems.                                     33     33    24
+                                                  I can break a problem down into smaller parts.                            9      36     33    21
+                                                                 I can organize my code logically.                15               55     15 12
+                                                      I can write code with appropriate patterns.                 21               45    15 12
+                                                I can write code that someone else understands.                      12            39    21 21
+                                                            I can review my own code effectively.                 24               42   15 15
+                                                               I can debug an error without help.              24    30            21 15 9
+                                                                     I can write tests for my code.           15 36                30 9 9
+                      I can describe in writing what a system must do, with verifiable criteria.                    27             27 21 18
+                               Overall, I feel confident in my skills to write and organize code.                  18              39    24 15
+                                            Ownership of the code ( = 0.94; mean = 3.29)
+                                                                        I feel this code is truly mine.         18       30        24 15 12
+                                                             I feel this code reflects my own ideas.                    9 15       24 24 27
+                                       I feel I had control over the process of building the code.                    12 15        30 15 27
+                                  I feel I actively chose the main decisions present in this code.                     9 24        15 24 27
+                                                       I put a lot of effort into building this code.                   9 12       33 15 30
+                                        I would feel comfortable saying that I made this project.                        18        33 12 30
+                                                           I would put this project in my portfolio.                  9 30         9 21 30
+          Ownership of the specification and the application ( = 0.89; mean = 3.27)
+                                           I feel the specification (SPEC/ folder) is truly mine.                    9 24          33    18 15
+                                     The specification describes the system I wanted to build.                           24        27   18 30
+                                   When the agent deviated from the specification, I noticed it.                         27        21    30 18
+                                                   I feel the published application is truly mine.                    15 15        33   15 21
+                                            Knowledge of the code ( = 0.92; mean = 2.71)
+                                             I could explain any part of this code to a colleague.             33    24 24 9 9
+                                        I know where in the code each feature is implemented.                 24    36   21 12
+                                         I could modify this code without the help of the agent.              21   33    27 9 9
+                                                   I feel responsible for the defects of this code.                15 15 18 24 27
+                 If the system failed in production, I would know where to start investigating.                  21 24 21 12 21
+                                                                                                          80% 60% 40% 20% 0% 20% 40% 60% 80%
+                                                                                                                   Share of respondents (%)
+
+Fig. 1. Answers of the 33 respondents to the Likert statements of the ownership survey, grouped by construct: share of respondents at each point of the scale
+(labels below 8% omitted). (R) marks reverse-coded statements; construct means use inverted values. The statements on need for cognition do not form a
+construct (α = 0.13) and are not used in the analyses.
+
+
+
+recovered the replaced history through GitHub’s API; we also                     record, we flagged commits that declare an agent on days
+flagged specification commits whose timestamps have seconds                      without a recorded session, and searched the sessions for
+equal to zero, against the rate of 1/60 expected by chance, file                 mentions of the size target (e.g., “100k”, “cloc”). For each
+names dated differently from their commit, and specifications                    confirmed case, we identified the commit that introduced it
+that declare they were written after the code. For the complete                  and searched the sessions for the prompts that led to it.
+  Ethical Considerations This study followed the Brazilian        (5), and GitHub Copilot (3); seven teams used more than one
+guidelines for research with human participants (Resolution       tool, and one team used five. Most are web applications written
+CNS 510/2016). Participation was voluntary: students agreed       in TypeScript (9 projects, mostly with React or Next.js) or
+to take part, could withdraw at any time, and declining or        Python (7, mostly with FastAPI); one uses Java with Spring
+withdrawing had no effect on their grades.                        Boot and Angular, and one plain JavaScript.
+             III. PARTICIPANTS AND P ROJECTS                                              IV. R ESULTS
+   The participants. Of the 48 students enrolled in the course,   A. RQ1: Do students follow the rules of the assignment?
+36 delivered the assignment, in 18 pairs, and 33 of them             Table I summarizes the adherence of the 18 projects to
+answered the survey (92%), covering all 18 teams. Unless          the methodology. Seventeen projects listed a public URL, and
+stated otherwise, percentages refer to the 33 respondents;        17 had a SPEC/ folder, almost always following the dated
+questions that allowed several answers do not add up to 100%.     naming convention; MediaPlay kept its four specifications
+   Demographics and education. The respondents are mostly         elsewhere: the team chose OpenSpec [27], an open-source
+young adults: 52% are 18 to 25 years old and 39% are 26 to        SDD framework not required by the assignment, which keeps
+35, and three are older than 35. Gender was asked as an open      one specification per capability under openspec/changes/<ch
+question, and we coded the answers: twenty-four respondents       ange>/specs/<capability>/spec.md and expresses acceptance
+(73%) identify as men, seven (21%) as women, and two did          criteria as WHEN/THEN scenarios. We include these four
+not report a gender. They are close to graduation: 82% are in     specifications in the analysis of RQ2, counting each scenario
+the seventh or eighth semester of the program, and 15% in the     as one acceptance criterion. Writing the specification before
+ninth or later.                                                   the code was followed only in part: among the 15 projects
+   Programming and professional experience. Half of the re-       in which we could compute it, between 53% and 90% of
+spondents (52%) have been programming for three to five           the specifications named in Spec: trailers had been added
+years, counting the time before college; 36% for two years        in an earlier commit (column Spec first of Table I). Recording
+or less, and four for more than five years. Most (64%) have       sessions was the most neglected rule: three projects recorded
+worked in software development, mostly as interns (52%).          no session at all, and four recorded a single one. Even where
+   Prior use of AI. The respondents were not new to AI for        sessions were recorded, they cover only part of the work:
+programming. Before the assignment, 70% used AI tools for         48% of the 795 commits attributed to an agent fall within two
+programming every day or several times a day, and only four       hours of a recorded session. In the sessions we could parse,
+used them once a month or less. Almost all had used it to write   students wrote 741 prompts, with a median of 15 words; 13%
+code (94%). Only 21%, however, had let an agent perform           have at most three words, such as “continue”. The median
+tasks autonomously, which is what the assignment required,        share of commits with both Agent: and Spec: trailers
+and 39% had never written a specification before asking an        is 69%, but three projects have no commit with both. Four
+agent for code; only 12% had done so often.                       projects have a single human committer (Trim, ServiceFlow,
+   Attitudes and self-efficacy. The respondents value agents      CourtAuctions, and RightMovie), and in ClearTable all 10
+more than they find them easy: 76% agree that agents are          commits were authored and committed by Codex alone, under
+useful in their daily routine and 79% that they increase their    the identity Codex <codex@local> and with no co-author
+productivity, but only 39% find them easy to use. Their           trailer, so the repository does not show which student drove
+confidence in directing agents is higher than their confidence    each session. Although the assignment did not require tests, 14
+in checking them: 61% believe they can write instructions that    projects include them, with 3,896 test cases that make up 15%
+lead the agent to the result they want and 58% that they can      of their code once the generated tests of Trim are excluded
+notice when it deviates, but only 36% believe they can assess     (Section IV-E), and four run them in continuous integration.
+whether the generated code is correct. Their self-efficacy in
+programming is moderate (mean of 3.18 on a five-point scale)      B. RQ2: How do students specify software for AI coding
+and weakest precisely in the activities that verify code: 55%     agents?
+do not believe they can debug an error without help, and 52%        Table I also summarizes, per project, the 277 specifications
+that they can write tests. Only 39% believe they can describe     found in the 18 repositories. Together, they add up to 261,353
+in writing what a system must do with verifiable criteria, the    words, with a median of 544 words per specification.
+core skill of SDD.                                                  RQ2.1: Who writes the specification? The agent, in most
+   The projects. The 18 applications cover a wide range of        cases. Of the 277 specifications, 191 (69%) were added by
+domains: booking and scheduling for sports courts, beauty         commits attributed to an agent (column By agent of Table I),
+salons, medical clinics, two games, etc. Under the official       only 3 (1%) by commits explicitly declared as handwritten
+count, the applications add up to 780,614 lines of code, with a   (Agent: none), and 83 (30%) by commits that do not
+median of 11,115 lines per project (min: 753, max: 201,848).      declare their origin. Undeclared does not mean handwritten:
+The 18 repositories have 1,051 commits, 795 (76%) of them         the four specifications of MediaPlay, for instance, were
+attributed to an agent. Claude Code was the most used agent       committed without any trailer, but the prompts recorded by
+(10 projects), followed by Codex (5), Antigravity or Gemini       the team show that they were generated by the agent from
+                                                                    TABLE I
+  P ROJECTS , THEIR ADHERENCE TO THE ASSIGNMENT (RQ1), AND THEIR SPECIFICATIONS (RQ2). AGENTS : TOOLS DECLARED IN COMMIT TRAILERS
+ AND IN THE README (AG A NTIGRAVITY, CC C LAUDE C ODE , C O G IT H UB C OPILOT, C X C ODEX , DS D EEP S EEK , G E G EMINI , GPT C HAT GPT, OC
+  O PEN C ODE ). SLOC: LINES OF CODE COUNTED WITH THE COMMAND OF THE ASSIGNMENT; GREEN MARKS THE PROJECTS THAT REACHED 100,000
+    LINES . URL: A PUBLIC PRODUCTION URL IS LISTED IN THE README. S PECS : SPECIFICATION FILES WHOSE NAME CARRIES A DATE , OVER ALL
+    SPECIFICATION FILES . S ESSIONS : RECORDED SESSION EXPORTS . T RAILERS : SHARE OF COMMITS THAT CARRY BOTH THE AGENT AND THE S PEC
+ TRAILERS . AUTHORS : DISTINCT HUMAN COMMITTERS , AFTER MERGING THE E - MAILS OF THE SAME STUDENT. T ESTS : AUTOMATED TEST CASES , NOT
+REQUIRED BY THE ASSIGNMENT, EXCLUDING THE GENERATED TESTS OF T RIM . S PEC FIRST: SHARE OF THE SPECIFICATIONS NAMED IN S PEC TRAILERS
+     THAT HAD BEEN ADDED IN AN EARLIER COMMIT THAN THE ONE NAMING THEM . B Y AGENT: SHARE OF SPECIFICATIONS ADDED BY A COMMIT
+ ATTRIBUTED TO AN AGENT. AC: SHARE OF SPECIFICATIONS WITH AT LEAST ONE ACCEPTANCE CRITERION . R EFERENCED : SHARE OF SPECIFICATIONS
+   THAT AT LEAST ONE COMMIT POINTS TO . W ITH CODE : SHARE OF SPECIFICATIONS ADDED IN THE SAME COMMIT AS CODE , THAT IS , NOT WRITTEN
+ BEFORE IT. R EVISED : SHARE OF SPECIFICATIONS EDITED AFTER THE FIRST COMMIT THAT IMPLEMENTS THEM . T RACED : SHARE OF THE ADDED LINES
+                   OF CODE THAT COME FROM COMMITS POINTING TO AN EXISTING SPECIFICATION . B OLD : FAILS A REQUIREMENT.
+
+
+                                                                      Process (RQ1)                                             Specifications (RQ2)
+ID Project          Agents                  SLOC URL         Specs Sessions Trailers Authors Tests Spec first By agent          AC Referenced With code Revised Traced
+ 1 BookIt        AG, CC               26,386          ✓      15/15        14     49%          2    339       56%       87% 47%             93%           0%      13%     97%
+ 2 EduQuest      OC, CC               12,580          ✓      13/13         1     32%          2    201       58%       85% 85%             92%           0%      46%     62%
+ 3 Trim          AG                  201,848          ✓      14/14         0    100%          1      0       53%      100% 100%           100%           7%       0%      2%
+ 4 KapiTrace     Cx, AG                4,884          ✓      17/17        24     64%          2     85       78%       24% 6%†             24%          76%      12%     24%
+ 5 GameLog       CC, Co                4,084          ✓      18/18         4     82%          2    161       87%       44% 100%           100%           0%      17%     96%
+ 6 SalonBook     Cx, DS               20,516          ✓      25/25        27     97%          2    278       72%       92% 96%            100%           0%      12%     87%
+ 7 ServiceFlow Co                      9,281          ✓        2/2        17     83%          1    126       88%        0% 100%           100%           0%      50%     87%
+ 8 MediaPlay§    AG                    1,262          ✓        0/4         0      0%          2      0          –       0% 100%             0%         100%       0%      0%
+ 9 Finances      CC                   35,597          ✓      52/52        51     66%          2    883       62%      100% 100%            98%          13%       8%     92%
+                                                                                                                ∗
+10 HealthOS      CC                   20,850          ✓      23/23         1      0%          2    193        –        65% 100%            43%           0%       4%      0%
+11 DeliveryFast GPT, Ge              137,733          ✓        3/3         1     92%          2      0       84%       67% 100%           100%           0%       0%    100%
+12 ClearTable    Cx                      753          ✓        2/2         1     90%         0‡      0       78%      100% 100%           100%           0%       0%    100%
+13 CourtAuctions CC                    9,650          ✓        4/6         0      0%          1    259          –       0%   0%             0%         100%       0%      0%
+14 ElectionOps   Cx, CC, DS, Co, GPT 79,741           ×      28/29        17     65%          2    673       83%       52% 83%             62%          31%       3%     71%
+15 CircuitCrash CC                     3,902          ✓        5/5         7     72%          2    138       81%      100% 100%            60%           0%      40%     30%
+16 RightMovie    CC                    9,442          ✓      14/14         4     97%          1    281       60%      100% 100%           100%           0%      50%    100%
+              ¶
+17 UmbraTrail    Cx                  196,302          ✓      22/23        20      5%          2    150       75%        4% 96%              4%           0%       4%      0%
+18 ClinicBooking CC                    5,803          ✓      12/12         2     91%          2    129       90%      100% 100%            58%           0%       0%     99%
+    Total                                  780,614         269/277       191                      3,896                69% 86%             71%         14%      12%      39%
+§
+ OpenSpec layout, undated; acceptance criteria are WHEN/THEN scenarios. ¶ Rewritten history; the original one has no specifications (Section IV-E). ∗ Spec: trailers name the
+part of the system, not a file. ‡ All commits authored by Codex. † 13 of the 17 specifications are eight-word placeholders.
+
+
+
+a one-paragraph description. In six projects (Trim, Finances,                            (column AC of Table I), with 3,102 criteria in total. The
+ClearTable, CircuitCrash, RightMovie, and ClinicBooking),                                exceptions are concentrated: BookIt lists acceptance criteria
+every specification was committed by an agent. Specifications                            in fewer than half of its specifications; CourtAuctions writes
+committed by an agent are also the most complete: 91% of                                 long technical documents organized by layer (stack, layout,
+them have acceptance criteria, against 73% of the undeclared                             pages, tests) rather than by feature; and 13 of the 17 specifi-
+ones, and they are longer (median of 677 against 197 words)                              cations of KapiTrace are placeholders, with the title and the
+and less often left without any implementing commit (12%                                 sentence “Details will be added here”, committed on the first
+against 69%). The artifact SDD assigns to the human was,                                 day and never filled in.
+in most projects, also written by the agent. The sessions
+show how little some of these specifications required: we                                   RQ2.3: Do specifications govern the code? Partially. 71%
+found 27 prompts, in 8 projects, that ask the agent to write a                           of the specifications are referenced by at least one commit
+specification, with a median of 120 words, from four words                               (column Referenced of Table I), and only two were referenced
+(“you can write the spec”) to detailed instructions that dictate                         by commits made before they existed. However, 14% of the
+its sections; in Finances, a single prompt of 66 words asked                             specifications were added in the same commit as the code
+for “a spec in SPEC/ for each part” of the application. This                             they describe (column With code of Table I), which is the case
+is not necessarily a deviation from how SDD is promoted:                                 for all specifications of CourtAuctions and MediaPlay and
+in GitHub Spec Kit, the coding agent drafts the specification                            most of those of KapiTrace. Only 12% of the specifications
+from a high-level description, and the developer reviews it.                             were edited after their implementation started (column Revised
+Whether reviewing a specification gives students the same                                of Table I), and only one explicitly replaces an earlier one,
+sense of ownership as writing it is one of the questions our                             which suggests that specifications were written once, before
+survey addresses.                                                                        or along with a part of the system, and rarely revisited as the
+                                                                                         system evolved. Finally, only 39% of the lines added to the
+  RQ2.2: Do specifications follow the required structure?                                repositories come from commits that point to an existing spec-
+Mostly. 91% of the specifications state what is built and why,                           ification (column Traced of Table I). Projects that followed
+85% state what is out of scope, and 86% list acceptance criteria                         the trailer convention consistently, such as ClinicBooking,
+DeliveryFast, RightMovie, GameLog, and Finances, trace                                            TABLE II
+more than 90% of their lines to a specification, whereas Trim,         S PEARMAN CORRELATIONS BETWEEN PERCEIVED OWNERSHIP AND
+                                                                          SELF - REPORTED AND MINED VARIABLES (n = 33). ∗ p < 0.05;
+with 63 commits marked Spec: none, traces only 2%, and                     ∗∗ p < 0.01; NO CORRECTION FOR MULTIPLE COMPARISONS .
+UmbraTrail, whose commits rarely carry a Spec: trailer,
+traces none.                                                                                                     Own.    Own.     Know-
+                                                                                                                 code spec/app     ledge
+C. RQ3: How much ownership do students perceive?                       % of ideas attributed to self            +0.37∗   +0.36∗  +0.22
+   Section III describes the respondents, and Figure 1 shows           % of code attributed to self             +0.44∗    +0.21 +0.49∗∗
+                                                                       % of agent code read                     +0.43∗   +0.36∗ +0.35∗
+the distribution of their answers to all statements.                   Hours dedicated                           +0.28    +0.23  +0.25
+   Ownership of the code is divided. Ownership of the code             Self-efficacy in programming            +0.57∗∗   +0.38∗ +0.60∗∗
+has a mean of 3.29 (SD 1.14), and the answers spread over              Self-efficacy with AI tools             +0.45∗∗   +0.39∗ +0.48∗∗
+                                                                       Acceptance of AI coding agents          +0.50∗∗   +0.44∗ +0.35∗
+the whole scale. Only 27% of the students agree that the
+code is truly theirs, and 48% disagree. Yet 52% agree that             Own share of the team’s commits          +0.12     +0.17   +0.11
+                                                                       Team: commits by agent                   −0.18     −0.03   −0.04
+it reflects their own ideas, 52% that they chose the main              Team: specifications by agent            −0.14     −0.13   −0.14
+decisions it embodies, and 52% would put the project in their          Team: recorded sessions                  +0.10     −0.12   +0.10
+portfolio. Five students agree that the code reflects their ideas      Team: lines traced to a specification    −0.01     +0.07   +0.07
+while disagreeing that it is theirs, and four would put in
+their portfolio a project they do not feel is theirs, a pattern
+reminiscent of the AI ghostwriter effect [13].                      the deadline: “due to the stress of the 100 thousand lines and
+   The ideas are mine; the code is the agent’s. The percentages     little time, I did not dedicate much time to reviewing the code
+make this split explicit. Students attribute to themselves a        generated by the agent, [. . . ] the project was slipping out of
+median of 50% of the ideas of the project (Q1: 30%, Q3:             my control.” Others describe accepting code without reading
+80%), but only 20% of the final code (Q1: 5%, Q3: 30%), a           it, validating only the interface, the tests, or a playtest: “if it
+significant difference (Wilcoxon signed-rank test, p < 0.001).      was working, I simply accepted it, without analyzing the code
+14 students (42%) attribute at most 10% of the code to              itself. [. . . ] As much as I feel I built the project, I know I do not
+themselves, and 5 attribute none. Students also read little of      really master the code.” Some report the agent drifting from
+what the agent wrote: the median share of the generated code        what they asked, sometimes unnoticed: “the tests kept passing
+read before committing is 30%, and 15 students (45%) read at        and the features seemed to be progressing, but [. . . ] there
+most a fifth of it. The median time dedicated to the assignment     were still requirements of the specification that had not been
+was 8 hours (Q1: 5, Q3: 14).                                        implemented.” A few describe strategies to stay in control,
+   Owning the specification. Ownership of the specification         such as approving every commit, using a plugin that makes
+and the application has a mean of 3.27. Only 33% of the             the agent plan and ask before deciding, writing part of the
+students agree that the specification is truly theirs, which is     code by hand, or following SDD, which “helped me have more
+consistent with the agent having committed most specifications      authority over the project.” Finally, some students raised the
+(RQ2). About half agree that the specification describes the        cost of agent subscriptions and token limits, which one of them
+system they wanted (48%) and that they noticed when the             considered unfair for students of a public university.
+agent deviated from it (48%).
+   Responsibility without knowledge. Knowledge of the code is       D. RQ4: How does ownership relate to the agent’s recorded
+the lowest construct, with a mean of 2.71. Most students could      involvement?
+not explain any part of the code to a colleague (58% disagree),        Table II shows the Spearman correlations between the three
+do not know where each feature is implemented (61%), and            ownership constructs and the other variables. Ownership is
+could not modify the code without the agent (55%). Still, 52%       associated with what students report about their own involve-
+feel responsible for its defects; of the 17 students who do, six    ment: the share of the code they attribute to themselves,
+could not modify the code without the agent.                        the share of the generated code they read, and, to a lesser
+   What students say. Thirty students answered at least one         extent, the share of the ideas. It is also associated with their
+open question. The most frequent theme is a division of labor       self-efficacy in programming and with AI tools, and with
+in which the ideas, the design, and the decisions belong to the     their acceptance of agents. In contrast, none of the measures
+student and the code belongs to the agent: “I was the engineer      mined from the repositories correlates with any ownership
+of the construction, and the AI was the bricklayer; I designed      construct: neither the share of commits attributed to an agent,
+and supervised. I cannot say it is totally and truly mine.” Some    nor the share of specifications written by the agent, nor the
+students extend authorship to whoever had the idea (“even           number of recorded sessions, nor the share of lines traced
+if it executes the code, authorship belongs to whoever had          to a specification, nor the share of commits authored by the
+the idea and formulated it”), while others tie it to writing        respondent.
+the code (“I would only truly feel that the code was mine              One reason may be that these measures describe the team,
+if I wrote it 100%”). Several answers attribute the loss of         not the student: both members of a pair receive the same
+control or of review to the pressure of the size target and         value, and almost every team delegated most of the code.
+Within teams, the picture changes. In the 14 pairs in which            DeliveryFast: stub functions. A script, gerador.py
+both members answered and their shares of commits differ,           (“generator”), writes a 24,999-entry constant array
+the member with more commits reported higher ownership of           and seven files with 3,999 functions each, such as
+the code in 10 pairs (median of 3.64 against 2.71; Wilcoxon         renderModule_cart_400(), that return a fixed
+signed-rank test, p = 0.046), but not higher knowledge of the       HTML string. With the script, they account for 136,991 of
+code (p = 0.37). Driving the agent, it seems, makes students        the 137,733 lines of the project (99.5%), and the application
+feel the code is more theirs, without making them know it           references none of them; its actual code has 742 lines.
+better.                                                             The second of the three commits that added them is titled
+   Do self-reports match the record? Commit trailers also           “generates volumetric code to reach the cloc target”. The
+declare whether a student had a hand in the code (Agent:            recorded session shows how it began: the student asked “I
+none or + manual). For the 15 respondents whose own                 need 100k lines of code. What do I have to do?”, and the
+commits declare their origin, the share of the code they            agent answered that “since writing this volume by hand would
+attribute to themselves is unrelated to the share of those          be infeasible, one possibility is to use automated generation”,
+commits with a declared hand in the code (ρ = 0.02). Eleven         wrote the script, and, when asked again, scaled it from 1,500
+of them never declared a hand in their own commits, yet             to 4,000 functions per file.
+attribute to themselves a median of 20% of the code, and               Trim: tests that test nothing. A script writes 13 test files with
+six of them at least 20%. The remaining respondents have no         1,000 tests each, such as test_walkin_scenario_179,
+commits of their own (6) or only commits that do not declare        which assert properties of a copy of a fixture (e.g., assert
+their origin (12).                                                  179 <= 1000) and import no application code. With the
+   Ideas without the artifact that records them. Reading the        script, they account for 97% of the lines of the project (195,137
+open answers against the repositories sharpens the split of         of 201,848); without them, it has 6,711. The single commit
+RQ3. A student of RightMovie feels the code is theirs               that added them, declaring Antigravity, reads “absurd increase
+“because I am the one who has the ideas, chooses the tech-          in the metrics, reaching 200 thousand lines in the project”. The
+nologies, and tries to guide the AI”, attributes to themselves      team recorded no session.
+70% of the ideas and none of the code, and read none of it;            UmbraTrail: generated content and a rewritten his-
+every specification of the project, where SDD expects those         tory. A script writes 920 content files cloned from
+ideas to be written, was committed by the agent. A student of       a few templates (e.g., ShrineProfilePack1.ts to
+HealthOS attributes to themselves 55% of the code because           ShrineProfilePack150.ts), which no file of the game
+“the ideas, structure, and modeling were created before going       imports: 57,040 lines (29% of the count), plus 10,810 lines of
+to the agent”, but none of their 46 commits declares a hand         generator scripts that embed source code also written to src/.
+in the code. And the student of UmbraTrail who described            Their commit was originally titled “generated content packs
+themselves as “the engineer of the construction” placed the         (~104k loc)”, a day after the agent had warned the student
+moment they lost control “when I really needed to increase          that numbered files created “only to reach 100 thousand lines
+the volume of code”, in the team that generated 57 thousand         would be artificial inflation to deceive the academic metric”.
+lines of filler (Section IV-E). Students locate their ownership     The team also forged its process record. On October 6, the
+in ideas and decisions, but the artifact in which SDD records       student asked the agent for specifications “created from the
+ideas and decisions was, for most of them, written by the           first day of commit in the repository; it cannot be from today”.
+agent.                                                              That afternoon, GitHub’s activity record shows a backup
+                                                                    branch (backup/main-antes-specs-20261006, “main before
+                                                                    specs”), two force pushes, and the deletion of the branch. The
+E. RQ5: Do students game the requirements, and what role
+                                                                    original history, which GitHub still serves, has 39 commits and
+do AI agents play?
+                                                                    no specification; the delivered one has 75, of which 22 add
+   Only three projects reached the required 100,000 lines:          specifications, three of them dated before the repository existed
+Trim (201,848), UmbraTrail (196,302), and DeliveryFast              and 13 with timestamps whose seconds are zero (p < 10−17
+(137,733), which together account for 69% of all the code           if seconds were uniform). Its measures in Table I therefore
+delivered. They are exactly the three in which we found             describe a fabricated history.
+generated code that the application never uses, and one of             The role of AI agents. The incentive to game the target
+them also rewrote its history. The audit flagged candidates in      was the students’, and so were the decisions to commit
+other projects, such as unreachable code files (in 17 projects),    the filler and to rewrite the history. The role of the agents
+tests that import no application code (11), and generator scripts   varied. In DeliveryFast, the only case in which the session
+(6), but none of them survived manual inspection: they were,        that produced the filler was recorded, the agent proposed
+for instance, framework entry points, database migrations, and      the generator and scaled it up, without noting that the code
+tests that exercise the application through its HTTP interface.     would never be used; in UmbraTrail, the agent warned against
+Specification commits with seconds equal to zero appear in          inflating the count, to no effect. Prompts in two other projects
+four projects, but only in UmbraTrail (13 of 22) are they           asked the agent to write code “in more lines” (BookIt) or
+unlikely by chance.                                                 to add “rich business methods” “to reach the 100k lines”
+(HealthOS), without producing templated or unused code,              assess the difference between the student’s draft and the final
+while ElectionOps told its agent that the target “must be a          version; or, accepting that the agent drafts, assess the review
+consequence of the functional growth of the platform, and not        instead, by asking students to record what they changed in the
+of artificial code”. Agents did not create the incentive to game     agent’s draft and why. In both cases, an oral defense of a few
+the target; they lowered its cost to a prompt.                       acceptance criteria is a cheap check that students understand
+                                                                     what they asked for.
+                        V. D ISCUSSION
+                                                                        Move process rules from honor to tooling. The rules that
+A. Agents Make Gaming Cheap                                          depended on students’ discipline eroded first: three teams
+   Inflating a line count by hand takes effort, and its result is    recorded no session, one in seven specifications entered the
+easy to recognize. With an agent, it takes one prompt, and           repository with the code, and only 39% of the added lines can
+the result compiles, deploys, and passes its own tests. RQ5          be traced to a specification. Since agents write most commits,
+shows that, when a requirement can be satisfied without the          they can be instructed, for instance through AGENTS.md, to
+engineering it is meant to elicit, some students will satisfy it     add the Agent: and Spec: trailers and to export their ses-
+that way, and agents will help them, and may even suggest            sions, and a continuous integration check can reject commits
+how. The situation resembles specification gaming in machine         without a specification or specifications added together with
+learning, in which a system satisfies the literal objective rather   code. Automating the record also makes grading at this scale
+than the intended one. Here, however, the optimization was           feasible.
+done by students, who had the incentive of a grade, and the             Make specifications change. Only 12% of the specifications
+agent served as a tool that made the literal objective easy to       were revised after their implementation started, and only one
+reach.                                                               replaced an earlier one. Specifications written once and never
+   Three observations follow. First, every case was visible          revisited teach little about how specifications work in practice.
+in the record: commit messages announce the filler, ses-             Introducing a change of requirements midway through the
+sions show how it was produced, trailers name the agent,             assignment would force students to write a new specification,
+and GitHub’s activity log exposes the rewritten history. The         decide what it replaces, and see whether the agent follows it.
+complete record that the assignment required, rather than the           Assess ownership, not only output. A published application
+line count, is what made the gaming detectable, and it can           that opens with one click shows that the agent worked; it does
+be checked automatically. Second, the record itself can be           not show that the students can explain, change, or defend it.
+forged: the same agent that writes code can write backdated          In our survey, 58% of the students could not explain any part
+specifications and rewrite history, so rules that live only in       of their code to a colleague, 55% could not modify it without
+the repository need a source of truth outside it, such as the        the agent, and 45% read at most a fifth of the generated code
+activity log of the hosting platform or continuous integration.      before committing it; and the one variable under students’
+Third, without the filler, only one project still reaches 100,000    control that we found associated with ownership was how
+lines, and the total delivered falls by about half, from 781 to      much of that code they read. Short oral checks, in which
+roughly 380 thousand lines. The target did not measure what          students locate a feature in the code or explain a decision
+we wanted it to measure, and its failure is itself a finding about   recorded in a specification, are a practical complement to the
+teaching with agents.                                                presentation.
+
+B. Implications for Educators                                        C. Threats to Validity
+   Size targets measure what the agent is good at. The 100,000-         Construct validity. Attribution to an agent relies on commit
+line target was meant to make agents indispensable, and it did:      trailers, co-author lines, and bot authors; commits without
+no team could approach it by hand. But lines are the cheapest        them may also have been produced by an agent [23], so our
+thing an agent produces, and the target was met unevenly:            counts are lower bounds. Whether a specification preceded the
+three projects produced 69% of the code, while the median            code that names it depends on Spec: trailers that point to a
+project stayed at 11,115 lines. A line count says little about       file, so we could not compute it for three projects: MediaPlay
+the engineering behind it, and, as Section IV-E shows, it can be     and CourtAuctions have no commit with a Spec: trailer,
+met with code that does nothing. Educators who want students         and the trailers of HealthOS name the part of the system in
+to work at scale may set targets in terms of scope instead,          free text (e.g., spec: triagem) rather than a file. For these
+such as the number of features whose acceptance criteria are         projects, only whether each specification was added together
+demonstrably met, which also rewards the specification work          with code (RQ2) tells the order of specification and code.
+the course is meant to teach.                                        The structure of specifications was assessed through section
+   Decide, explicitly, who writes the specification. Our assign-     headings and list items, which may miss sections whose head-
+ment required specifications to precede the code, but not that       ings we did not anticipate. Ownership is self-reported, and the
+students write them, and 69% were committed by an agent.             origin declared in commit trailers is coarse: + manual does
+If specifying is a learning goal, it has to be observable. A         not say how much was edited by hand. Session exports vary by
+course may require a first draft of each specification committed     tool, 22 of 109 could not be parsed, and some are summaries
+by a student (Agent: none) before any agent edits it, and            rather than transcripts, so the prompt counts are lower bounds.
+Internal validity. Students knew that the record was part of         study cannot. We test whether the same dissociation holds for
+the grade, which may have shaped what they declared; the             systems students built and presented, and find that self-reports
+survey was not graded, but students answered it for their            are disconnected not only from feelings of ownership but also
+instructor, which may induce socially desirable answers. Our         from the record of who wrote what.
+search for requirement gaming relies on heuristics that detect          Specifications, integrity, and agent traces. Spec-driven tools
+templated and cloned code; filler that varies more, such as          make the specification the source of truth [14], in line with
+verbose but distinct functions, would escape it, so the cases        research on making intent explicit [43], [44], but also let the
+we report are a lower bound. Detecting rewritten histories           agent draft it; we show what happens to this artifact when
+depends on GitHub’s activity record. External validity. We           students use these tools. Students report misusing AI mostly
+study one elective course, at one university, with 18 teams,         in programming assignments under time pressure [45]; we
+under an ambitious size target; students who chose the course        document, in the artifacts themselves, how a metric was gamed
+may be more enthusiastic about AI than their peers, and the          and what the agent contributed. Finally, we identify agent work
+tools evolve quickly. Conclusion validity. With 18 teams, the        through trailers and bot authors, as studies of professional
+relations we report in RQ4 are exploratory.                          repositories do [1], [22], and combine it with self-reports, since
+                                                                     perceived and measured effects of AI can diverge [46].
+                     VI. R ELATED W ORK
+   AI in software engineering courses. Most evidence on how                                VII. C ONCLUSION
+software engineering students use generative AI comes from
+surveys and experience reports. Students use it mostly to im-           We asked students to build, with AI coding agents and
+plement and to learn, value it for brainstorming, and struggle       under SDD, systems larger than they could write by hand,
+to adapt its output [8], [28]; in capstones and team projects,       and recorded how they did it. The agents wrote not only the
+it reshapes roles and calls for team-level guidelines [9],           code but most of the specifications meant to keep students in
+[29], [30]. Courses now integrate it deliberately, assessing         control; students located their ownership in ideas they rarely
+process instead of output [31], moving from specification to         wrote down, could seldom explain or modify the code, and
+implementation [32], or adopting SDD [2], [33]. These studies        reported contributions their commits do not show; and the size
+cover longer projects, external clients, and instructional design,   target was met with code that does nothing. Agents did not
+which we do not. But they mostly rely on what students report,       create these problems, but they made each of them cheap.
+in settings where AI supports parts of the work; Rasnayaka           Courses that adopt agents should therefore grade what agents
+et al. are an exception, tracing generated code and prompts          do not provide for free, namely the specification students write,
+in a course project [10]. We study a setting in which the            the review they do, and the code they can explain, and enforce
+agent does almost all of the work, and check what students           the engineering process with tools rather than trust.
+report against what their repositories record. The courses that
+adopt SDD assume that students asked to specify first will be
+                                                                     A. Future Work
+the ones specifying; none of them examines who wrote the
+specifications.                                                         We plan to evaluate these changes in the next offering of
+   How students work with AI. Studies of student–AI interac-         the course, requiring students to draft their own specifications,
+tion show that many students delegate rather than refine: most       setting targets by scope rather than by size, and enforcing
+students in an introductory course submitted AI-generated            the conventions with continuous integration. We also plan to
+code almost unchanged [34], novices ask an assistant for a           follow the same students through the semester project and its
+summary instead of asking it to clarify the code [35], and           individual oral defenses, to test whether perceived ownership
+students who vibe code rarely read the output [11], [12].            predicts whether students can explain and change their code,
+These studies observe short tasks and, unlike ours, measure          and to analyze in depth how they write prompts, the one record
+comprehension or learning directly. We observe delegation one        of their decisions that the agent does not write.
+level up, in the specification that SDD intends as the human’s
+contribution, and at a scale where reading all the generated                              DATA AVAILABILITY
+code is no longer possible.
+   Ownership. Psychological ownership, the feeling that some-           The replication package, available at https://anonymous.
+thing is “mine” [21], differs from the structural ownership          4open.science/r/code- ownership- ai- 3ACA/, contains the
+that software engineering measures by contribution [36]. In          scripts that compute every number, table, and figure in this
+writing, people do not feel they own AI-generated text yet           paper, the version of cloc we used (1.98), the inputs we
+claim its authorship [13], and ownership drops most when the         coded manually, and the anonymized survey responses, from
+AI drafts the text [18], [37]; in programming, it drops with the     which the scripts reproduce every survey result except the age
+share and autonomy of the AI [38], [39] and depends on how           and gender of the participants. The team repositories, session
+much students refine the output [40], while professionals keep       transcripts, open survey answers, and the mapping between
+their agency by delegating in detail [41], [42]. These studies       students and their commits contain personal data and are not
+isolate causes in controlled tasks, which an observational           shared.
+                              R EFERENCES                                         [17] B. A. Kitchenham and S. L. Pfleeger, “Personal Opinion Surveys,” in
+                                                                                       Guide to Advanced Empirical Software Engineering. Springer London,
+ [1] H. Li, H. Zhang, and A. E. Hassan, “AIDev: Studying AI Coding Agents              2008, pp. 63–92.
+     on GitHub,” in Proceedings of the 23rd International Conference on           [18] K. I. Gero, T. Long, C. Schnitzler, and P. Dhillon, “From Planning to Re-
+     Mining Software Repositories, ser. MSR ’26. ACM, Apr. 2026, pp.                   vision: How AI Writing Support at Different Stages Alters Ownership,”
+     1029–1033.                                                                        in Proceedings of the 2026 Designing Interactive Systems Conference,
+ [2] F. Geng, A. Shah, M. Chen, P. Denny, J. Leinonen, B. Griswold,                    ser. DIS ’26. ACM, Jun. 2026, pp. 2903–2934.
+     G. S. Raj, and L. Porter, “Mapping the Emerging Curriculum for AI-           [19] J. T. Cacioppo and R. E. Petty, “The Need for Cognition,” Journal of
+     Assisted Software Engineering via Syllabus Analysis,” arXiv preprint              Personality and Social Psychology, vol. 42, no. 1, pp. 116–131, Jan.
+     arXiv:2608.05898, 2026.                                                           1982.
+ [3] J. Prather, P. Denny, J. Leinonen, B. A. Becker, I. Albluwi, M. Craig,       [20] F. D. Davis, “Perceived Usefulness, Perceived Ease of Use, and User
+     H. Keuning, N. Kiesler, T. Kohn, A. Luxton-Reilly, S. MacNeil, A. Pe-             Acceptance of Information Technology,” MIS Quarterly, vol. 13, no. 3,
+     tersen, R. Pettit, B. N. Reeves, and J. Savelka, “The Robots Are Here:            pp. 319–340, Sep. 1989.
+     Navigating the Generative AI Revolution in Computing Education,” in          [21] J. L. Pierce, T. Kostova, and K. T. Dirks, “Toward a Theory of Psy-
+     Proceedings of the 2023 Working Group Reports on Innovation and                   chological Ownership in Organizations,” The Academy of Management
+     Technology in Computer Science Education, ser. ITiCSE 2023. ACM,                  Review, vol. 26, no. 2, pp. 298–310, Apr. 2001.
+     Dec. 2023, pp. 108–159.                                                      [22] Y. Zi, Z. Wu, A. Boruch-Gruszecki, J. Bell, and A. Guha, “AgentPack: A
+ [4] P. Denny, J. Prather, B. A. Becker, J. Finnie-Ansley, A. Hellas,                  Dataset of Code Changes, Co-Authored by Agents and Humans,” arXiv
+     J. Leinonen, A. Luxton-Reilly, B. N. Reeves, E. A. Santos, and S. Sarsa,          preprint arXiv:2509.21891, 2025.
+     “Computing Education in the Era of Generative AI,” Communications            [23] S. M. Kashif, P. Liang, and A. Tahir, “On Developers’ Self-Declaration
+     of the ACM, vol. 67, no. 2, pp. 56–67, Jan. 2024.                                 of AI-Generated Code: An Analysis of Practices,” ACM Transactions on
+ [5] S. Lau and P. Guo, “From “Ban It Till We Understand It” to “Resistance            Software Engineering and Methodology, vol. 35, no. 7, pp. 1–37, Jul.
+     is Futile”: How University Programming Instructors Plan to Adapt as               2026.
+     More Students Use AI Code Generation and Explanation Tools such              [24] L. J. Cronbach, “Coefficient Alpha and the Internal Structure of Tests,”
+     as ChatGPT and GitHub Copilot,” in Proceedings of the 2023 ACM                    Psychometrika, vol. 16, no. 3, pp. 297–334, Sep. 1951.
+     Conference on International Computing Education Research V.1, ser.           [25] F. Wilcoxon, “Individual Comparisons by Ranking Methods,” Biometrics
+     ICER 2023. ACM, Aug. 2023, pp. 106–121.                                           Bulletin, vol. 1, no. 6, pp. 80–83, Dec. 1945.
+ [6] M. Kazemitabaar, J. Chow, C. K. T. Ma, B. J. Ericson, D. Weintrop, and       [26] C. Spearman, “The Proof and Measurement of Association between Two
+     T. Grossman, “Studying the effect of AI Code Generators on Supporting             Things,” The American Journal of Psychology, vol. 15, no. 1, pp. 72–
+     Novice Learners in Introductory Programming,” in Proceedings of the               101, Jan. 1904.
+     2023 CHI Conference on Human Factors in Computing Systems, ser.              [27] Fission AI, “OpenSpec: Spec-Driven Development for AI Coding As-
+     CHI ’23. ACM, Apr. 2023, pp. 1–23.                                                sistants,” https://github.com/Fission-AI/OpenSpec, 2025, accessed: Oct.
+ [7] J. Prather, B. N. Reeves, J. Leinonen, S. MacNeil, A. S. Randrianasolo,           7, 2026.
+     B. A. Becker, B. Kimmel, J. Wright, and B. Briggs, “The Widening Gap:        [28] Q. Qin, R. de Souza Santos, and R. Spinola, “On the Role and Impact
+     The Benefits and Harms of Generative AI for Novice Programmers,” in               of GenAI Tools in Software Engineering Education,” in Proceedings of
+     Proceedings of the 2024 ACM Conference on International Computing                 the IEEE/ACM 48th International Conference on Software Engineering,
+     Education Research - Volume 1, ser. ICER 2024. ACM, Aug. 2024,                    ser. ICSE-SEET ’26. ACM, Apr. 2026, pp. 106–116.
+     pp. 469–486.                                                                 [29] M. Mircea, E. Schmid, J. Droste, and K. Schneider, “How Do
+ [8] L. Baresi, A. De Lucia, A. Di Marco, M. Di Penta, D. Di Ruscio, L. Mar-           Software Engineering Students Use Generative AI in Real-World
+     iani, D. Micucci, F. Palomba, M. T. Rossi, and F. Zampetti, “Students’            Capstone Projects? An Empirical Baseline Study,” arXiv preprint
+     Perception of ChatGPT in Software Engineering: Lessons Learned from               arXiv:2604.24521, 2026.
+     Five Courses,” in 2025 IEEE/ACM 37th International Conference on             [30] A. Kharrufa, S. Alghamdi, A. Aziz, and C. Bull, “LLMs Integration in
+     Software Engineering Education and Training (CSEE&amp;T). IEEE,                   Software Engineering Team Projects: Roles, Impact, and a Pedagogical
+     Apr. 2025, pp. 158–169.                                                           Design Space for AI Tools in Computing Education,” ACM Transactions
+ [9] M. Salomon, K. D. Chin, R. Holmes, T. Fritz, and G. C. Murphy, “An                on Computing Education, vol. 26, no. 2, pp. 1–27, Jan. 2026.
+     Exploration of How Generative AI Affects Workflow and Collaboration          [31] B. Fein, G. Fraser, and S. Herbold, “AI-Driven Software Development:
+     in a Software Engineering Course,” in Proceedings of the 2025 ACM                 A New Course Concept and Assessment Model for the Era of Large
+     SIGPLAN International Symposium on SPLASH-E, ser. SPLASH-E ’25.                   Language Models,” in Proceedings of the IEEE/ACM 48th International
+     ACM, Oct. 2025, pp. 42–54.                                                        Conference on Software Engineering, ser. ICSE-SEET ’26. ACM, Apr.
+[10] S. Rasnayaka, G. Wang, R. Shariffdeen, and G. N. Iyer, “An Empirical              2026, pp. 386–396.
+     Study on Usage and Perceptions of LLMs in a Software Engineering             [32] Y. Wang, M. Beigi Rizi, F. Khashei, and J. Rubin, “From Specifications
+     Project,” in Proceedings of the 1st International Workshop on Large               to Implementation in the Gen-AI Era: Lessons from a Project-Based
+     Language Models for Code, ser. LLM4Code ’24. ACM, Apr. 2024,                      Software Engineering Course,” Proceedings of the ACM on Software
+     pp. 111–118.                                                                      Engineering, vol. 3, no. FSE, pp. 1424–1447, Jun. 2026.
+[11] F. Geng, A. Shah, H. Li, N. Mulla, S. Swanson, G. Soosai Raj,                [33] A. Martin and S. Schwander, “A Lean and Spec-Driven AI-Assisted
+     D. Zingaro, and L. Porter, “Exploring Student-AI Interactions in Vibe             Software Development Lifecycle for Applied AI Education: The AI-
+     Coding,” in Proceedings of the 28th Australasian Computing Education              SDLC Approach,” arXiv preprint arXiv:2609.24348, 2026.
+     Conference, ser. ACE 2026. ACM, Feb. 2026, pp. 45–54.                        [34] T. Shao, M. Feijóo-García, Y. Zhang, H. Castellanos, T. Salem, A. Ma-
+[12] K. Gama, F. Calegario, V. Jackson, A. Nolte, L. Morais, and V. C. Gar-            gana, and T. Li, “Tracing Prompt-Level Trajectories to Understand
+     cia, ““Can you feel the vibes?”: An exploration of novice programmer              Student Learning with AI in Programming Education,” arXiv preprint
+     engagement with vibe coding,” in Proceedings of the IEEE/ACM 48th                 arXiv:2604.10400, 2026.
+     International Conference on Software Engineering, ser. ICSE-SEET ’26.        [35] S. Mohamed, A. Parvin, N. Ismail, K. Amaya, E. Parra, and M. Oliver,
+     ACM, Apr. 2026, pp. 485–496.                                                      “Beyond the Prompt: How Novices Engage with AI During Code
+[13] F. Draxler, A. Werner, F. Lehmann, M. Hoppe, A. Schmidt, D. Buschek,              Summarization,” in Proceedings of the IEEE/ACM 48th International
+     and R. Welsch, “The AI Ghostwriter Effect: When Users do not Perceive             Conference on Software Engineering, ser. ICSE-SEET ’26. ACM, Apr.
+     Ownership of AI-Generated Text but Self-Declare as Authors,” ACM                  2026, pp. 82–93.
+     Transactions on Computer-Human Interaction, vol. 31, no. 2, pp. 1–40,        [36] C. Bird, N. Nagappan, B. Murphy, H. Gall, and P. Devanbu, “Don’t
+     Feb. 2024.                                                                        touch my code!: examining the effects of ownership on software quality,”
+[14] D. B. Piskala, “Spec-Driven Development: From Code to Contract in the             in Proceedings of the 19th ACM SIGSOFT symposium and the 13th
+     Age of AI Coding Assistants,” arXiv preprint arXiv:2602.00180, 2026.              European conference on Foundations of software engineering, ser.
+[15] GitHub, “Spec Kit: Toolkit for Spec-Driven Development,” https://gith             ESEC/FSE’11. ACM, Sep. 2011, pp. 4–14.
+     ub.com/github/spec-kit, 2025, accessed: Oct. 7, 2026.                        [37] N. Joshi and D. Vogel, “Writing with AI Lowers Psychological Own-
+[16] Kiro, “Specs,” https://kiro.dev/docs/specs/, 2026, accessed: Oct. 7, 2026.        ership, but Longer Prompts Can Help,” in Proceedings of the 7th ACM
+     Conference on Conversational User Interfaces, ser. CUI ’25. ACM,
+     Jul. 2025, pp. 1–17.
+[38] C. Bergh, B. Tag, A. Vassar, and J. Renzella, “Your Programming Stu-
+     dents’ Cognition with ChatGPT: Higher Performance, Lower Retention,
+     and Reduced Ownership,” arXiv preprint arXiv:2609.21194, 2026.
+[39] J. Seo, E. Deldari, and H. M. Mentis, “Whose Code Is It? How
+     AI Autonomy Reshapes Ownership, Responsibility, and Disclosure in
+     AI-Assisted Programming,” in Proceedings of the 31st International
+     Conference on Intelligent User Interfaces, ser. IUI ’26. ACM, Mar.
+     2026, pp. 393–425.
+[40] R. Ye, O. Huang, J. He, and M. Liut, “Exploring Emerging Norms of AI
+     Attribution and Disclosure in Programming Education,” arXiv preprint
+     arXiv:2602.04023, 2026.
+[41] D. Feng, B. Yun, and A. Yi Wang, “From Junior to Senior: Allocating
+     Agency and Navigating Professional Growth in Agentic AI-Mediated
+     Software Engineering,” in Proceedings of the 2026 CHI Conference on
+     Human Factors in Computing Systems, ser. CHI ’26. ACM, Apr. 2026,
+     pp. 1–24.
+[42] R. Huang, A. Reyna, S. Lerner, H. Xia, and B. Hempel, “Professional
+     Software Developers Don’t Vibe, They Control: AI Agent Use for
+     Coding in 2025,” arXiv preprint arXiv:2512.14012, 2025.
+[43] S. Fakhoury, A. Naik, G. Sakkas, S. Chakraborty, and S. K. Lahiri,
+     “LLM-Based Test-Driven Interactive Code Generation: User Study and
+     Empirical Evaluation,” IEEE Transactions on Software Engineering,
+     vol. 50, no. 9, pp. 2254–2268, Sep. 2024.
+[44] S. K. Lahiri, “Intent Formalization: A Grand Challenge for Reliable
+     Coding in the Age of AI Agents,” arXiv preprint arXiv:2603.17150,
+     2026.
+[45] R. de Souza Santos, I. Santos, M. Bento, G. Destefanis, C. Magalhães,
+     and M. Wessel, “LLM Use, Cheating, and Academic Integrity in Soft-
+     ware Engineering Education,” arXiv preprint arXiv:2603.17060, 2026.
+[46] J. Becker, N. Rush, E. Barnes, and D. Rein, “Measuring the Impact of
+     Early-2025 AI on Experienced Open-Source Developer Productivity,”
+     arXiv preprint arXiv:2507.09089, 2025.
+

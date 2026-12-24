@@ -1,0 +1,11 @@
+id: S-025
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Wang", "given": "Haoyu"}, {"family": "Poskitt", "given": "Christopher M."}, {"family": "Sun", "given": "Jun"}], "issued": {"date-parts": [[2025, 3]]}, "title": "AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents"}
+url: "https://arxiv.org/abs/2503.18666"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: a8ef39247392eb49e275768c19aca11a111c997e432225dcbcf74dfbf31abae7, text: text.txt, text_sha256: e9762e7937dd6bd78de968eedb3c012ad8a984574a748dac20988f71acff8047}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

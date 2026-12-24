@@ -1,0 +1,11 @@
+id: S-021
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Cui", "given": "Jiaxin (Allyson)"}, {"family": "Alexander", "given": "Rohan"}], "issued": {"date-parts": [[2026, 2, 15]]}, "title": "Same Prompt, Different Outcomes: Evaluating the Reproducibility of Data Analysis by LLMs"}
+url: "https://arxiv.org/abs/2602.14349"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 5a229a6b46f1f067f5a39c95f6539dc45bc310e586e7d7ec46c4b19413fe4a41, text: text.txt, text_sha256: 3877b134d94c7806a60662c95e7f58b0ef15b1967020d5c873316332d91e6189}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

@@ -1,0 +1,10 @@
+id: S-026
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Yu", "given": "Lezhi"}, {"family": "Xu", "given": "Xiaogang"}, {"family": "Zhou", "given": "Yuhua"}, {"family": "He", "given": "Shuibing"}, {"family": "Pan", "given": "Aimin"}], "issued": {"date-parts": [[2026, 8, 27]]}, "title": "Beyond Execution: Auditing Experimental Fidelity in LLM-Driven Scientific Research"}
+url: "https://arxiv.org/abs/2608.26753"
+accessed: 2026-12-23
+license_note: "Licence is not CC BY (arXiv non-exclusive distribution licence, or no stated licence): no copy is stored, so the source is link-only."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

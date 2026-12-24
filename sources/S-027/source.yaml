@@ -1,0 +1,11 @@
+id: S-027
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Kassis", "given": "Timothy"}], "issued": {"date-parts": [[2026]]}, "title": "Scientific Agents: Evaluating Profession-Specific System Prompts on Scientific Tasks"}
+url: "https://arxiv.org/abs/2610.00084"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: e48e7fba5be1bc9c74f0eb88c897bc0256dd6f76762bd5899f1de273eab868a5, text: text.txt, text_sha256: a707ee791621fc40735add0fe9dfd0fde8ee92f84ea8f5e21e4c3bd99b02bd75}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

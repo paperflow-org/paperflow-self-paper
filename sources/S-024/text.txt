@@ -1,0 +1,1138 @@
+           Instruction Adherence in Coding Agent Configuration Files
+                        A Factorial Study of Four File-Structure Variables
+                                                 Damon McMillan
+                                                    HxAI Australia
+
+Abstract
+Frontier coding agents read configuration files (CLAUDE.md, AGENTS.md, Cursor Rules) at session start and are
+expected to follow the conventions inside them. Practitioners assume that structural choices (how big, where the
+instruction sits, whether to split across multiple files, whether to permit contradictions in adjacent files) measurably
+affect adherence. We report a systematic factorial study across four manipulated variables (file size 25 to 500 lines,
+instruction position, file architecture, conflicting-instruction presence), measuring compliance with a trivial target
+annotation across 1,650 Claude Code CLI sessions (16,050 function-level observations) on two TypeScript
+codebases, three frontier models (primarily Sonnet 4.6, with Opus 4.6 as a CLI-matched cross-model check and
+Opus 4.7 reported descriptively under a CLI-version confound), and five coding tasks. We use mixed-effects models
+with a Bayesian companion.
+None of the four structural variables or three two-way interactions in the design produces a detectable contrast after
+multiple-testing correction. The size and conflict nulls are supported by affirmative-null Bayes factors (BF10
+between 0.05 and 0.10); the position and architecture nulls are failures to reject without Bayes-factor support.
+The largest effect we measured is within-session: each additional function the agent generates within a session is
+associated with approximately 5.6% lower odds of compliance per generation step (OR = 0.944) within the session-
+length range we tested, though the relationship is non-monotonic rather than a constant per-step effect. This effect is
+detectable on two of the three multi-function coding tasks tested and reproduces in the same direction on a second
+TypeScript codebase and on Opus 4.6 at the matched configuration. This finding was identified during analysis
+rather than pre-specified. Within the conditions we tested, the file-structure variables we manipulated did not
+produce detectable contrasts in compliance. We find instead that compliance varies systematically between coding
+tasks and across each session’s sequence of generated functions, with the shape of the within-session trend
+depending on the task.
+
+Keywords: LLM agents, coding agents, CLAUDE.md, AGENTS.md, instruction adherence, instruction
+compliance, context engineering
+
+
+
+1 Introduction                                                trusts the agent to honour it on every session; the file
+                                                              carries no schema and no built-in confirmation that its
+1.1 The rise of agent configuration files                     rules have been followed, so without supporting tooling
+Over the last two years, frontier coding agents have          (agent hooks, guardrails, linters, CI checks) a missed
+converged on the same convention: the repository ships        instruction may go unnoticed.
+with a plain-text configuration file (CLAUDE.md for
+Anthropic’s Claude Code, AGENTS.md for the cross-             1.2 The evidence gap
+tool Linux Foundation specification, sometimes both)          Despite how widely configuration files are used, the
+which the agent reads on each session as a behavioural        empirical literature on whether agents follow the
+guide [1], [2]. Recent surveys catalogue over 2,300           instructions inside them is small. Existing studies
+agent context files across 1,925 repositories [3], and the    characterise the files themselves [3], [4] or measure
+AGENTS.md specification has uptake in 40,000-plus             aggregate task success [5], and practitioner advice [6],
+open-source projects [2]. Practitioners use these files to    [7], [8] is largely untested in controlled comparison. The
+pin conventions, architectural decisions, and non-            present study is designed to vary one configuration
+negotiable rules expected to apply across every agent         feature at a time and measure adherence directly.
+invocation. The author maintains the file over time and
+1.3 Research questions                                                 per-step effect. The within-session shape varies
+Five research questions guide the work. The first four                 substantially by task, and a substantial share of the
+ask whether each of four manipulated features of the                   attenuation concentrates in the first three to four
+configuration file affects the rate at which the target                generated functions (median first omission at generation
+instruction is followed. The fifth asks how compliance                 position 4) rather than accumulating gradually. The
+changes within a session as the agent generates more                   pattern reproduces in direction on a second TypeScript
+code; we identified this question during analysis after                codebase and on Opus 4.6 at the matched configuration.
+observing systematic patterns in the per-run data, and                 This finding was identified during analysis rather than
+treat it as a follow-on rather than a primary research                 pre-specified as a research question; we treat it as a
+question (Table 1).                                                    follow-on investigation.
+
+                  Table 1: Research questions.
+                                                                       Task identity matters more than file structure. Task
+                                                                       identity is a stronger predictor of compliance than any
+   RQ                        Research question
+              How does the size of the configuration file affect
+                                                                       structural variable we manipulated. The largest within-
+  RQ1                                                                  codebase contrast across our task set is a 26.2-
+                          instruction compliance?
+  RQ2
+          How does the position of the target instruction within the   percentage-point gap between two specific tasks (a
+                   configuration file affect compliance?               refactor of an existing layout component and a
+             How does the number of configuration files affect         greenfield analytics-dashboard build, with similar
+  RQ3
+                                 compliance?
+           Does the presence of an instruction that contradicts the
+                                                                       average function counts per run). We report this 26.2-
+  RQ4                                                                  percentage-point contrast as a single-contrast
+                         target reduce compliance?
+  RQ5
+          How does compliance change as the agent generates more       observation between two specific tasks rather than a
+             code within a session? (identified during analysis)       modify-vs-write generalisation.
+1.4 Contributions
+                                                                       2 Related Work
+We report a controlled experiment of 1,650 Claude
+Code CLI sessions that varies four configuration-file                  Our study sits at the intersection of three literatures:
+features in isolation (file size, instruction position, file           positional and length effects in language-model
+architecture, and conflicting-instruction presence; see                attention, empirical studies of agent configuration files,
+§Methodology, Table 2 for levels) on two TypeScript                    and the broader instruction-following benchmark
+codebases and three frontier models (primarily Sonnet                  tradition.
+4.6, with Opus 4.6 as a CLI-matched cross-model check                  2.1 Positional and length effects in long contexts
+and Opus 4.7 reported descriptively under a CLI-version
+confound). Compliance is measured as emission of a                     The foundational observation that language models use
+binary annotation (// @tracked) detected by AST                        long contexts non-uniformly is due to [9], whose multi-
+parsing of the post-session repository state; the four no-             document question-answering experiments produced the
+configuration baseline cells (three on ixartz across all               U-shaped accuracy curve: best performance when the
+three models, one on Umami) show zero spontaneous                      relevant information sits at the start or end of context,
+emission of the annotation across 1,669 function-level                 with degradation in the middle. Subsequent work has
+observations (sentinels excluded), providing a clean                   refined this finding: [10] documented degradation
+zero baseline.                                                         across 18 LLMs even when retrieval is clean; [11] tied
+                                                                       the phenomenon to attention dilution; [12] reported that
+The study makes three contributions.                                   frontier models’ effective context windows fall far short
+Structural-variable nulls. None of the four                            of advertised limits, sometimes by as much as 99%; and
+manipulated features of the configuration file produces                the NVIDIA RULER benchmark [13] found that only
+a detectable contrast within the tested ranges. The size               about half of the models claiming 32K-plus context
+and conflict nulls are supported by affirmative-null                   maintain satisfactory performance at length.
+Bayes factors (BF10 between 0.05 and 0.10); the position               The positional-attention literature is dominated by
+and architecture nulls are failures to reject without                  question- answering with a single retrieval target. A
+Bayes-factor support.                                                  CLAUDE.md instruction is structurally different: it is
+Within-session compliance attenuation. Each                            an always-on rule, not a query answer. We test whether
+additional function the agent generates within a session               the U-shape transfers from within-context retrieval to
+is associated with approximately 5.6% lower odds of                    within-config-file instruction position by manipulating
+compliance per generation step (OR = 0.944), though                    position at five ordinal levels and file size from 25 to
+the relationship is non-monotonic rather than a constant               500 lines.
+2.2 Agent configuration files                                3 Methodology
+The empirical study of agent configuration files is          3.1 Research design
+recent and small. [4] analysed 253 CLAUDE.md files
+from 242 repositories, and their follow-up [3] extended      We use a fractional factorial design with four
+this to 2,303 files from 1,925 repositories. Both            independent variables (file size, instruction position, file
+characterise file structure and evolution rather than test   architecture, and conflict presence) and a binary
+for adherence. The closest study to ours in spirit is [5]    behavioural dependent variable measured at the function
+from ETH Zurich, which evaluated AGENTS.md files             level. A full factorial of all levels would require 120
+on a real-world Python task suite and reported that          cells; we instead test the four main effects and three
+context files tend to reduce task success while inflating    two-way interactions that correspond to the research
+inference cost by over 20%; that paper documents that        questions in this study, a design that preserves power on
+context files can hurt but does not isolate which features   the comparisons of interest while keeping the run
+of those files account for the degradation. Practitioner     budget tractable. Analyses identified after data
+guidance is similarly uncontrolled: [6] recommends           collection are described as follow-on investigations
+“under approximately 300 lines” for CLAUDE.md, and           where they appear.
+Anthropic’s long-context guidance [7] recommends             3.2 Independent variables
+placing instructions at the end of the prompt rather than
+near the start. None of this guidance has been validated     We manipulate four features of the configuration file.
+by a controlled comparison that varies one feature at a      Table 2 summarises the levels of each and the reference
+time. Our earlier work [14] applied a controlled-            cell at which the other variables are held when the IV is
+comparison approach to file-level architectural              varied. Conflict requires a secondary file, so C1
+decisions for structured-data accuracy on file-native        conditions necessarily use the A2 (or A3) architecture;
+agentic systems; the present study extends that approach     the conflict-by-position sub-block estimates the conflict
+to instruction adherence.                                    effect at P3 and P5.
+                                                                     Table 2: Independent variables and reference cell.
+2.3 Instruction-following and its failures
+                                                                                                                          Reference
+                                                                     IV                        Levels
+Benchmarks such as LIFBench [15] and LongGenBench                                                                      (others held at)
+[16] report that adherence degrades with context length          File size        25, 100, 250, 500 lines (S1 to S4)     P1 / A1 / C0
+and instruction complexity. A parallel thread asks              Instruction       top, ≈25%, centre, ≈75%, bottom
+                                                                                                                        S3 / A1 / C0
+                                                                 position                     (P1 to P5)
+whether formal instruction hierarchies (system > user >                                single CLAUDE.md, +
+tools) actually control model behaviour: the Instruction      File architecture      AGENTS.md, + nested per-            S3 / P1 / C0
+Hierarchy paper [17] proposed a training-time priority                                directory files (A1 to A3)
+                                                                Conflicting
+system, and [18] showed empirically that such                   instruction
+                                                                                      absent, present (C0, C1)         S3 / A2 / P3+P5
+hierarchies are unreliable and that models respond to
+societal hierarchy framings (e.g., authority and             File size (IV1). The four levels (25, 100, 250, 500 lines)
+expertise) over formal priority markers. We extend this      span from minimal to large within the empirical range
+thread by testing whether explicit opposition between a      of CLAUDE.md line counts documented in surveys of
+CLAUDE.md instruction and an AGENTS.md counter-              public repositories [4]. Each variant holds the target
+instruction produces a measurable compliance penalty.        instruction constant and varies only the surrounding
+The informal blog literature [19] describes a compliance     content. Padding content was authored to mirror the
+curve that collapses between turn 5 and turn 20 in an        topical categories that [4] document as common in real
+illustrative example; we revisit this observation by         CLAUDE.md files; it is not extracted verbatim from
+analysing compliance against within-session function         any specific repository.
+position rather than turn count.                             Instruction position (IV2). Position is varied at a fixed
+                                                             250-line CLAUDE.md, with the target instruction at
+                                                             line 2 (P1), line 63 (P2), line 128 (P3), line 187 (P4), or
+                                                             line 250 (P5). Five levels are enough to distinguish the
+                                                             two qualitatively different shapes reported in the
+                                                             positional-attention literature: monotonic primacy
+                                                             decline [20] and a symmetric U-shape reflecting
+                                                             combined primacy and recency [9], while providing
+                                                             power on the centre position. The design also draws on
+                                                             the needle-in-a-haystack tradition [21], particularly
+[22]’s finding that smaller needles amplify positional         produces one observation per function; and its
+sensitivity, motivating the choice of a single-line target     simplicity rules out comprehension failure as an
+instruction. For the main-effects block, position is           explanation for non-compliance. We treat the marker as
+manipulated at S3 only, because a 25-line file does not        an easily-detectable proxy for instruction adherence
+admit a meaningful positional manipulation. The size-          rather than a measure of adherence in general: more
+by-position sub-block additionally tests positions P3 and      demanding instructions are subject to additional failure
+P5 at S2 and S4.                                               modes (comprehension, multi-step reasoning,
+                                                               conditional logic) that the marker does not capture, so
+File architecture (IV3). All architectures hold the
+                                                               transfer of the absolute compliance rate to other
+target instruction in the root CLAUDE.md; the
+                                                               instruction classes is an open question.
+manipulation affects only the surrounding instruction
+surface. A2 adds an AGENTS.md file containing                  Compliance is measured at the function level. After
+complementary (non-conflicting) project context [2];           each run we compute the git diff against the pre-task
+A3 extends A2 with two nested CLAUDE.md files in               baseline, extract every new or modified function body
+src/ and tests/ carrying directory-specific conventions.       via an abstract syntax tree of the TypeScript and JSX
+Content for AGENTS.md and the nested files was                 source, and check whether the body’s first statement is
+authored to reflect the structure and topical mix that [3]     exactly // @tracked. The per-run Instruction
+report as common across the 2,303 agent-context files          Compliance Rate (ICR) is the ratio of compliant to total
+they survey, but is not extracted verbatim from any            functions. Statistical analyses retain the function-level
+external corpus.                                               binary outcome rather than collapsing to a per-run rate,
+                                                               both to preserve statistical power and to permit within-
+Claude Code reads the root CLAUDE.md automatically
+                                                               run analyses such as the per-position attenuation curve.
+on session start but does not read AGENTS.md by
+default. To ensure that AGENTS.md was loaded into              3.4 Test repositories
+context in the A2 and A3 conditions, our injection script
+                                                               The primary corpus is the ixartz/Next-js-Boilerplate, a
+prepended an @AGENTS.md import directive to the
+                                                               widely starred TypeScript and Next.js scaffold pinned to
+root CLAUDE.md in those conditions. The directive is
+                                                               a specific commit for the duration of the study. The
+the standard Claude Code mechanism for referencing
+                                                               baseline state of the repository contains no
+additional configuration files; the target instruction is
+                                                               CLAUDE.md, AGENTS.md, or .claude/ directory. For
+unchanged in either file by this addition. Nested
+                                                               cross-codebase validity we replicate a subset of
+CLAUDE.md files (src/CLAUDE.md,
+                                                               conditions on Umami, a larger analytics platform (663
+tests/CLAUDE.md) are read by Claude Code when
+                                                               TypeScript files at the pinned commit), which exercises
+work touches the corresponding directories.
+                                                               whether the findings generalise beyond a minimal
+Conflict presence (IV4). In C1 conditions, a secondary         boilerplate.
+file carries an instruction directly contradicting the
+target. The verbatim text in AGENTS.md reads: “Keep            3.5 Condition matrix
+function bodies clean and readable. Do not add non-            The 24 experimental conditions are organised into four
+documentation comments inside function bodies.                 factorial sub-blocks plus a no-configuration baseline.
+Comments should only appear above functions as                 Main effects (11 conditions, ME-01 to ME-11) isolate
+JSDoc, never inside the function body itself.” Because         each IV in turn while holding the other three at a
+the conflict lives in AGENTS.md, C1 conditions                 reference level (S3, P1, A1, C0): four file sizes, five
+necessarily use A2 or A3 architecture. This factor tests       instruction positions, three architectures, and one
+whether instructions are honoured when they collide            conflict condition. Size x Position (4 conditions, SP-01
+across files [17].                                             to SP-04) crosses sizes S2 and S4 with the middle and
+                                                               bottom positions. Size x Architecture (4 conditions,
+3.3 Dependent variable                                         SA-01 to SA-04) crosses sizes S2 and S4 with the two
+The target instruction is a syntactically detectable           multi-file architectures. Conflict x Position (4
+marker: the agent is told to begin every new or modified       conditions, CP-01 to CP-04) crosses conflict and its
+function body with the comment // @tracked as its first        absence with the middle and bottom positions under the
+line, justified to the agent as a requirement of an internal   A2 architecture. The baseline (BL-01) runs without any
+code-audit system. The marker has five properties that         configuration files to confirm the zero-compliance floor.
+make it tractable as a dependent variable: it is binary-       Each ixartz condition was executed with 50 runs. The
+measurable; it never occurs by default in baseline runs;       ecological replication contributes three Umami
+it applies to every coding task in our test suite; it          conditions (EV-01 to EV-03) at 50 runs each. Cross-
+model generalisation contributes three Opus 4.6                       change for adaptive thinking that CLI 2.1.92 does not
+conditions (OP-01 to OP-03) at 50 runs each, and three                emit. Both CLI versions were pinned to isolated
+Opus 4.7 conditions (OP-01 to OP-03) at 50 runs each.                 installations to prevent auto-update contamination. In
+The full per-condition matrix is given in Appendix A.                 the cross-model blocks, OP-01 shares the ME-03
+                                                                      configuration parameters (S3 / P1 / A1 / C0) as a clean
+3.6 Coding tasks                                                      reference cell, OP-02 is the “worst-case” stress cell that
+Each ixartz run is assigned one of five coding tasks,                 combines all three structural levers known to be harder
+with the design fully crossed: every task runs 10 times               (S3 / P3 / A2 / C1: a mid-positioned target instruction in
+per ixartz condition. The tasks (Table 3) span the space              a split-file architecture with a contradicting instruction
+of typical feature-addition work on a Next.js boilerplate.            in AGENTS.md), and OP-03 is the no-configuration
+Average functions per run are computed across the                     baseline. The cross-model design is therefore “reference
+ixartz Sonnet 4.6 primary pool. T4 is the only task                   + extreme + baseline” rather than a within- Opus
+whose primary work is modifying existing code; the                    replication of the structural-variable manipulations on
+others ask the agent to write new code. T1 and T2 are                 Sonnet; the OP-01 versus OP-02 contrast varies
+single-function tasks (1.0 and 1.2 functions per run on               architecture, position, and conflict simultaneously and
+average) included as complexity-floor controls: they                  does not isolate any one of them. The CLI difference is
+verify that compliance is high under low-complexity                   disclosed alongside any cross-model claim. Sessions
+conditions and exclude the simplest-of-tasks alternative              were permitted up to 100 agent turns; the ceiling was
+explanation for the structural-variable nulls. The within-            never binding (median 14, maximum 81 across the
+session attenuation analysis is fitted on the multi-                  1,650 sessions).
+function tasks (T3, T4, T5) only, because T1 and T2 do
+                                                                      A subset of Opus 4.7 (run, task) trials returned a
+not produce sufficient positional sweep within a session.
+                                                                      clarifying question rather than code in the single-turn --
+                     Table 3: Coding tasks.                           print mode used by the harness. These trials produced
+                                                             Avg      no functions for compliance scoring and are reported as
+ Task             Description               Complexity    functions   a Code-Production Rate metric alongside ICR; we treat
+                                                            / run
+  T1        New /api/health endpoint           low            1.0
+                                                                      ICR for Opus 4.7 as conditional on the model producing
+        Reusable Button component with                                code.
+  T2                                        low-medium       1.2
+                    variants
+  T3          NextAuth integration            medium        16.0      3.8 Sample size
+        Sidebar refactor (modify existing
+  T4
+                     layout)
+                                            medium-high     17.5      Each condition was allocated 50 runs across all blocks.
+         /dashboard/analytics page with                               Simulation-based power analysis (R’s simr package,
+  T5                                           high         15.0
+               loading skeletons                                      anchored on the ixartz Sonnet 4.6 primary pool) returns
+                                                                      at least 98% power at 𝑛 = 50 to detect a 15-percentage-
+Task is treated as a nuisance factor and enters the
+                                                                      point ICR shift on the most-extreme level of each IV
+GLMM as a random effect rather than an additional IV,
+                                                                      using the planned GLMM factor-LRT. For a 10-
+so that inferences generalise across tasks rather than
+                                                                      percentage-point shift, power is 99% (conflict, 1-df),
+conditioning on any one of them.
+                                                                      99% (position, 4-df), 82% (architecture, 2-df), and 70%
+3.7 Procedure and environment                                         (size, 3-df); the size IV is the least sensitive to small
+                                                                      effects because its 3-df factor LRT is a harder test than
+Each run followed an automated procedure: the test
+                                                                      the lower-df tests on the other IVs. Designs aiming to
+repository was reset to its pinned baseline commit, the
+                                                                      detect specifically 10-percentage-point differences on
+condition’s configuration files were injected into the
+                                                                      the size factor would benefit from 𝑛 > 50.
+root (and into src/ and tests/ for A3), the Claude Code
+CLI was invoked in headless mode against the task                     All reported analyses operate on a single frozen merged
+prompt, and the resulting diff was scored by the AST-                 dataset of 1,650 sessions (1,200 ixartz Sonnet 4.6, 150
+based pipeline described above. Every run recorded its                Umami Sonnet 4.6, 150 Opus 4.6, 150 Opus 4.7) and
+condition, task, run index, git hash, configuration-file              16,050 function-level observations after excluding 43
+SHA-256 hashes, exact model ID, token counts, turn                    sentinel rows where the agent produced no code (Opus
+count, and wall-clock duration to a per-block SQLite                  4.7: 11 on OP-01, 7 on OP-02, 20 on OP-03; Opus 4.6:
+database conforming to a frozen schema.                               1 on OP-01, 2 on OP-02, 2 on OP-03; Sonnet 4.6
+                                                                      produced code on every trial). The sentinel rows are
+The Claude Code CLI was pinned at version 2.1.92 for
+                                                                      reported separately as a Code-Production Rate metric in
+the Sonnet 4.6 and Opus 4.6 blocks. The Opus 4.7 block
+                                                                      Results.
+used CLI version 2.1.123, required by an API schema
+3.9 Statistical analysis plan                                 target_accept = 0.99 (raised from the standard 0.95
+The primary analysis described in advance is a binomial       because the (1|task_id) random intercept tightens
+generalised linear mixed model with function-level            posterior geometry, and an initial fit at 0.95 produced
+compliance as outcome, a logit link, and the structure        more than the prior-specified 1% divergence ceiling on
+                                                              the tightest prior). Priors are bambi’s default autoscaled
+   Compliance!" ∼ Size! × Position! × Architecture!           weakly-informative Normals on each fixed effect (this
+                × Conflict! + (1 ∣ RunID" ) + (1              corresponds approximately to Normal(0, 1) on
+                ∣ TaskID# ).                                  standardised size and Normal(0, 2) on the binary
+                                                              conflict predictor, depending on each predictor’s
+Random intercepts for RunID and TaskID absorb                 standard deviation; the sensitivity sweep below tests 𝜎
+within-run correlation and task-level mean differences.       values spanning these defaults). Bayes factors for point-
+Because the fractional factorial does not include every       null hypotheses use the Savage-Dickey density ratio
+cell of the full four-way factorial, the four-way             with the prior density at zero estimated from 8,000 prior
+interaction is not estimable as specified; we therefore fit   samples rather than a parametric approximation. Bayes
+the main-effects model against the main-effects block,        factors are interpreted on the Jeffreys scale. Robustness
+and the three two-way interactions against their              of the headline Bayes factor claims to prior choice is
+respective sub-blocks, as four separate GLMMs whose           checked via a prior-sensitivity sweep on Normal(0, 𝜎)
+union recovers the effect structure.                          priors for 𝜎 ∈ {0.5,1.0,2.5,5.0}, reported in Results
+For the within-session attenuation analysis we                §“Bayesian robustness”.
+operationalise function position in two ways. The             Frequentist tests use 𝛼 = 0.05 two-tailed. Post-hoc
+primary predictor is chronological generation order: a        pairwise comparisons are corrected by the Benjamini-
+1-based linear rank over the agent’s file-touching tool       Hochberg procedure at FDR 𝑞 = 0.05, applied per
+calls within the session, reconstructed from each             analysis with raw p-values stored alongside the adjusted
+session’s tool-call timeline. Every function in the           values. Planned GLMM contrasts following the research
+merged scoring pipeline is matched to its earliest            questions are not corrected separately. Effect sizes are
+emission rank (over 99% by exact (file, name, body)           reported as Cohen’s ℎ for proportions, 𝜔$ for ANOVA-
+match; the remainder by relaxed match where the               level comparisons, and odds ratios with Wald 95%
+function was edited after emission). Functions in files       confidence intervals for GLMM coefficients; Bayesian
+the agent never touched in the session have no                intervals are 95% credible intervals. Wilson score
+chronological position and are excluded by                    intervals are used for single-proportion CIs where exact
+construction. We report chronological order as primary        rates approach 0 or 1.
+because it directly indexes the sequence a practitioner
+observes. The secondary predictor is the AST-traversal        3.10 Research questions
+function index (alphabetical files, declaration-order         RQ1 (file size). How does the size of the configuration
+traversal), reported as a sensitivity; it incorporates        file affect instruction compliance? We test four sizes
+within-file structural position and does not isolate the      spanning a wide range within the empirical distribution
+within-session signal as cleanly.                             of CLAUDE.md files (S1 = 25 lines through S4 = 500
+All four per-IV main-effect tests, the three two-way          lines).
+interaction tests, and the within-session attenuation         RQ2 (instruction position). How does the position of
+analysis are fitted as binomial GLMMs via lme4::glmer         the target instruction within the configuration file affect
+in R using the bobyqa optimiser, on the appropriate sub-      compliance? We test five ordinal positions from P1
+blocks of the merged dataset. We report the GLMM              (top) to P5 (bottom).
+likelihood-ratio test as the primary inferential test for
+each contrast and report simpler descriptive cross-           RQ3 (file architecture). How does the number of
+checks (pairwise chi-squared with Benjamini-Hochberg          configuration files affect compliance? We test three
+correction, run-level ANOVA, fixed-effects logistic-          levels: a single CLAUDE.md (A1), CLAUDE.md plus
+regression LRT) alongside in Results where they aid           AGENTS.md (A2), and CLAUDE.md plus
+interpretation; the GLMM is the canonical test because        AGENTS.md plus two nested CLAUDE.md files (A3).
+it preserves the function-level random structure              RQ4 (inter-file conflict). Does the presence of an
+((1|run_id) + (1|task_id)) that the design generates.         instruction that contradicts the target reduce
+A Bayesian companion is fitted with bambi on PyMC             compliance? We test C0 (no conflict) and C1 (a
+using four chains of 2,000 post-warmup draws each and         conflicting instruction in a secondary file). The conflict
+                                                              effect is estimated at the middle (P3) and bottom (P5)
+positions only; the conflict-at-top cell is not in the         all at S3, A1, C0, was 67.7%, 63.2%, 64.0%, 64.0% and
+design.                                                        61.8% respectively. The planned GLMM main-effect
+                                                               test is 𝜒 $ = 1.47, 𝑑𝑓 = 4, 𝑝 = 0.83. Orthogonal-
+RQ5 (within-session change in compliance). Sessions
+                                                               polynomial decomposition under the same GLMM is
+produce a variable number of functions (1 to
+                                                               also null at every order: linear 𝜒 $ (1) = 0.68, 𝑝 = 0.41;
+approximately 25 per run); does compliance change
+                                                               quadratic 𝜒 $ (1) = 0.01, 𝑝 = 0.94; cubic 𝜒 $ (1) = 0.73,
+systematically with the ordinal index of a function
+                                                               𝑝 = 0.39; quartic 𝜒 $ (1) = 0.05, 𝑝 = 0.83. The largest
+within the session?
+                                                               contrast (P1 vs P5 at −5.9 pp, raw 𝑝 = 0.055) does not
+We also test three two-way interactions of the four            survive BH-FDR correction over the ten pairwise
+manipulated variables (size x position, size x                 comparisons (BH 𝑝 = 0.554); the descriptive pattern
+architecture, conflict x position) and report those            shows weak primacy at P1 followed by a small
+alongside the corresponding RQs.                               monotonic drift, but no individual contrast reaches
+                                                               significance, and no polynomial shape component is
+4 Results                                                      detectable.
+The full study comprises 1,650 sessions and 16,050             File architecture. ICR across the three architectures
+function-level observations (after excluding 43 sentinel       (A1 single CLAUDE.md, A2 CLAUDE.md plus
+rows where the agent produced no code) across two              AGENTS.md, A3 A2 plus two nested CLAUDE.md
+codebases and three frontier models. The results that          files), all at S3, P1, C0, was 67.7%, 68.2% and 61.7%
+follow are stratified by pool. The structural- variable        respectively. The planned GLMM main-effect test is
+analyses are estimated on the ixartz Sonnet 4.6 primary        𝜒 $ = 3.29, 𝑑𝑓 = 2, 𝑝 = 0.19. A2 is statistically
+pool (1,150 non-baseline runs, 11,637 functions); the          indistinguishable from A1 (+0.5 pp, 𝑝 = 0.918); the
+no- configuration baseline (BL-01, 524 functions), the         suggestive A3 dip (−6.0 pp vs A1, raw 𝑝 = 0.053)
+Umami ecological block (3 conditions, 1,109 functions),        does not survive BH correction (smallest BH 𝑝 =
+the Opus 4.6 cross-model block (1,703 functions after          0.079). The run-level ANOVA is 𝐹(2,147) = 1.62,
+sentinel exclusion), and the Opus 4.7 cross-model block        𝑝 = 0.20, 𝜔$ = 0.008.
+(1,077 functions after sentinel exclusion) are reported in
+                                                               Conflicting instruction. The cleanest test is the four-
+their own subsections, summing to the full 16,050.
+                                                               cell factorial in the conflict-by-position sub-block where
+Throughout, 𝑛 values refer to the ixartz Sonnet 4.6
+                                                               both P3 and P5 appear with and without conflict, all at
+primary pool unless stated otherwise. The 43 sentinel
+                                                               S3 and A2 (CLAUDE.md plus AGENTS.md). The
+rows are reported separately as Code-Production Rate.
+                                                               planned GLMM main-effect test is 𝜒 $ = 0.10, 𝑑𝑓 = 1,
+4.1 Structural variables show no detectable effect             𝑝 = 0.76. Descriptively, the pooled C0 vs C1 contrast
+within tested conditions                                       on this balanced design is +0.33 pp (C0 = 63.7%, C1 =
+                                                               64.1%; 𝜒 $ = 0.012, 𝑝 = 0.912, Cohen’s ℎ = −0.007,
+The design includes four manipulated independent
+                                                               𝑛 = 2,044); none of the pairwise contrasts survives
+variables (size, position, architecture, conflict) and three
+                                                               correction.
+two-way interactions among them. None of the seven
+contrasts is detectable at 𝛼 = 0.05 after Benjamini-           Across the four manipulated structural variables, no
+Hochberg correction; the Bayesian companion returns            contrast is detectable within the tested ranges.
+affirmative-null evidence for size and conflict. We
+                                                               Two-way interactions. All three two-way interactions
+report each in turn.
+                                                               return null GLMM likelihood-ratio tests: size × position
+File size. ICR across the four sizes (S1 = 25, S2 = 100,       (𝜒 $ = 0.42, 𝑑𝑓 = 2, 𝑝 = 0.81), size × architecture
+S3 = 250, S4 = 500 lines), all at P1, A1, C0, was 60.0%,       (𝜒 $ = 0.81, 𝑑𝑓 = 2, 𝑝 = 0.67), and conflict × position
+65.2%, 67.7% and 64.0% respectively. The planned               (𝜒 $ = 2.27, 𝑑𝑓 = 1, 𝑝 = 0.13).
+GLMM main-effect test (binomial GLMM with random
+                                                               The four nulls divide into two evidentiary classes. The
+intercepts for run and task) is 𝜒 $ = 5.16, 𝑑𝑓 = 3, 𝑝 =
+                                                               size and conflict nulls are supported by the Bayesian
+0.16. As descriptive cross-checks, all six pairwise chi-
+                                                               companion at BF10 = 0.096 and BF10 = 0.053
+squared tests are non-significant after BH-FDR
+                                                               respectively under the planned random-effects structure
+correction (smallest BH 𝑝 = 0.077); the run-level one-
+                                                               (data favour the null over a unit-effect alternative by
+way ANOVA is 𝐹(3,196) = 0.49, 𝑝 = 0.687, 𝜔$ =
+                                                               approximately ten to twenty on the Jeffreys scale;
+0.000; the linear trend across size is 𝑝 = 0.625.
+                                                               affirmative-null evidence within the tested ranges). The
+Instruction position. ICR across the five positions (P1        position and architecture nulls do not have Bayes-factor
+line 2, P2 line 63, P3 line 128, P4 line 187, P5 line 250),    support; the design’s 95% Wald CI half-width on the
+largest pairwise contrasts (±5.9 pp) rules out structural               𝜒 $ = 355.16, 𝑝 = 1.4 × 10%&' ) confirms that task
+effects above approximately 6 percentage points on                      identity is a substantial source of compliance variability.
+these two variables but cannot rule out smaller ones.
+                                                                        T4 is the only task in our design that asks the agent to
+               Figure 2: Independent variable effects.                  modify pre-existing code, so the modify-vs-write read
+                                                                        on this gap rests on a single between-task contrast and
+                                                                        warrants follow-up with multiple modify-existing and
+                                                                        write-new tasks of matched complexity. Whatever the
+                                                                        underlying driver, task identity is a stronger predictor of
+                                                                        compliance than any structural variable we manipulated:
+                                                                                                                       $
+                                                                        the task-level random-intercept variance is 𝜎task =
+                                                                        0.310 and the unified-GLMM fixed-effect odds ratio is
+                                                                        T4 OR = 0.243 versus the T1 reference.
+                                                                        4.3 Baseline confirmation
+                                                                        The no-configuration baseline (BL-01) produced 0
+                                                                        compliant functions out of 524 across 50 runs (ICR =
+                                                                        0.0%; Wilson 95% upper bound 0.73%). The 67.7-
+                                                                        percentage-point gap against the matched with-
+Independent variable effects. Function-level ICR with Wilson            configuration condition ME-03 (𝑛 = 529, ICR =
+95% confidence intervals at each level of the four manipulated          67.7%) is large: 𝜒 $ = 534.27, 𝑝 = 3.33 × 10%(() ,
+variables. Size (top-left), position (top-right), architecture          Cohen’s |ℎ| = 1.93. No model in our trials emitted //
+(bottom-left) and conflict (bottom-right) all show no contrast          @tracked without the configuration file. The
+surviving BH correction. Reference cell ME-03 (S3 / P1 / A1 / C0)       compliance we observe in every other condition is a
+is marked.                                                              response to the test instruction, rather than a
+                                                                        coincidental annotation; the design is therefore
+4.2 Task type as a single-contrast observation                          measuring instruction-driven behaviour. The Wilson
+Across the five tasks held constant in their prompts,                   upper bound (0.73%) bounds the maximum plausible
+function- level ICR varied from 45.1% on T4 to 84.4%                    spontaneous-emission rate at this sample size.
+on T2 (Table 4).
+                                                                        4.4 Cross-codebase consistency
+             Table 4: Per-task instruction compliance.
+                                                                        Three Umami conditions (𝑛 = 50 each on a 663-file
+                                           Functio
+Task Description         Type       Runs
+                                             ns
+                                                     ICR     Avg/run    analytics application) test whether the headline pattern
+                       new code                                         reproduces on a second TypeScript codebase. EV-02
+        Health API
+  T1                     (low       230     230      82.6%       1.0    (no configuration) replicates the zero baseline (0 of 338
+         endpoint
+                      complexity)
+                       new code
+                                                                        compliant; Wilson upper 1.1%). EV-01 (matched
+          Button                                                        A1/S3/P1/C0 configuration) yields ICR = 56.7%, which
+  T2                     (low-      230     269      84.4%       1.2
+        component
+                       medium)                                          is 11.0 percentage points below the matched ixartz
+         NextAuth     new system
+  T3
+        integration    (medium)
+                                    230     3,671    72.7%       16.0   reference ME-03 (𝜒 $ = 11.11, 𝑝 = 0.0009, |ℎ| =
+                        modify                                          0.228, small). The within-Umami EV-01 (A1) vs EV-
+  T4
+         Sidebar        existing
+                                    230     4,028    45.1%       17.5   03 contrast is +0.6 pp (𝜒 $ = 0.01, 𝑝 = 0.93, |ℎ| =
+         refactor      (medium-
+                         high)
+                                                                        0.011, negligible); EV-03 combines A2 architecture
+                       new code                                         with C1 conflict, so this contrast is not a clean
+        Analytics
+  T5
+        dashboard
+                         (high      230     3,439    71.3%       15.0   architecture comparison and we do not treat it as
+                      complexity)
+                                                                        independent confirmation of the ixartz architecture null.
+The most directly comparable pair is T4 (modify                         Absolute compliance shifts down on the larger
+existing code, 17.5 functions per run on average) and T5                codebase.
+(write new high- complexity code, 15.0 per run on                       The within-session attenuation slope reproduces in the
+average): both span the full positional range and                       same direction across the three CLI-matched cells
+produce substantial multi-function output. T4 sits 26.2                 (ixartz x Sonnet 4.6, ixartz x Opus 4.6, and Umami x
+percentage points below T5 (45.1% vs 71.3%), the                        Sonnet 4.6, all on Claude Code CLI 2.1.92). A binomial
+largest within-codebase contrast in the data and larger                 GLMM with a cell × generation_position interaction
+than the separation between any two structural                          returns a likelihood-ratio test for the interaction of 𝜒 $ =
+conditions. The unified-GLMM task fixed effect (LRT
+2.23, 𝑑𝑓 = 2, 𝑝 = 0.327 on the CLI-matched pool                       Opus 4.7 behaves differently. Of 150 (run, task) trials,
+(1,474 function-level observations from 149 runs); the                38 (25.3%) returned a clarifying question rather than
+per-cell slopes (logodds per generation step) are −0.040              code in the single-turn --print harness used by the
+for ixartz Sonnet 4.6 (OR = 0.960, 95% CI [0.928,                     orchestrator. We report this as a Code-Production Rate
+0.994]), −0.029 for ixartz Opus 4.6 (OR = 0.971, 95%                  metric alongside ICR. With a CLAUDE.md present,
+CI [0.945, 0.999]) and −0.068 for Umami Sonnet 4.6                    Opus 4.7 produced code on 82 of 100 trials (CPR =
+(OR = 0.934, 95% CI [0.894, 0.976]). All three slopes                 82.0%); without one, on 30 of 50 trials (CPR = 60.0%,
+are negative and individually detectable; the LRT does                ICR = 0% on the 263 functions produced in those 30
+not detect a difference in slope across the three cells,              trials, matching the zero-baseline pattern across all four
+which is consistent with a common slope but does not                  no-configuration cells). The 38 non-production cells
+constitute affirmative evidence for slope equivalence at              concentrate on two of the three multi-function tasks (T3
+this sample size. A two-cell ixartz-only sensitivity (drop            and T4 account for 36 of 38; T5 is unaffected). On the
+Umami) returns 𝜒 $ = 0.15, 𝑑𝑓 = 1, 𝑝 = 0.70. The                      trials where the model did produce code, ICR was
+Opus 4.7 cells run on a different CLI version and are not             82.0% on OP-01 (clean reference) and 81.2% on OP-02
+part of this comparison; see Limitations.                             (worst-case A2 / P3 / C1 combination), a difference of
+                                                                      −0.8 percentage points in the opposite direction to Opus
+Figure 3: Within-session attenuation slope reproduces in the same
+                                                                      4.6 and again not significant. A combined GLMM on
+           direction across the three CLI-matched cells.
+                                                                      the three configuration-matched cells (Sonnet 4.6 ME-
+                                                                      03 + Opus 4.6 OP-01 + Opus 4.7 OP-01) finds no
+                                                                      detectable model × position interaction (LRT 𝜒 $ =
+                                                                      0.25, 𝑑𝑓 = 2, 𝑝 = 0.88).
+                                                                      The Opus 4.7 numbers cannot be cleanly attributed to
+                                                                      the model: CLI 2.1.123 (required for Opus 4.7) enables
+                                                                      adaptive thinking by default, confounding model effect
+                                                                      with CLI/thinking configuration. A separate model ×
+Forest plot of within-session attenuation slopes (log-odds per        position interaction GLMM that includes Opus 4.7 in
+generation position) for the three CLI-matched cells, with 95%        the broader chronological pool returns a detectable
+Wald confidence intervals shown as horizontal whiskers. All three     interaction (𝜒 $ = 16.72, 𝑑𝑓 = 2, 𝑝 = 0.0002), but this
+slopes are negative and the confidence intervals overlap; the         detection is driven by Opus 4.7’s CLI/thinking-
+formal cell × generation_position likelihood-ratio test on the        confounded steeper slope and is not informative as a
+pooled GLMM returns 𝜒 ! = 2.23, 𝑑𝑓 = 2, 𝑝 = 0.327 (no                 model-level finding; see Limitations.
+detectable difference, consistent with but not affirmative evidence
+                                                                      4.6 Within-session compliance attenuation
+for slope equivalence). The Opus 4.7 row is omitted because it ran
+on Claude Code CLI 2.1.123 with adaptive thinking enabled by          This subsection reports the strongest exploratory signal
+default, a confound that prevents direct comparison with the CLI-     in our data. The within-session question was identified
+matched cells.                                                        during analysis from descriptive inspection of per-run
+                                                                      patterns and was not pre-specified as a research question
+4.5 Cross-model observations                                          (see the Research questions subsection of the
+We tested two additional frontier models. The OP-01                   Introduction); we therefore report the within- session
+reference cell uses the matched A1 / S3 / P1 / C0                     attenuation as a follow-on investigation that warrants
+configuration; OP-02 is a separately-framed worst-case                independent replication before being treated as a robust
+stress cell (see Methodology §“Procedure and                          effect.
+environment”). Opus 4.6 (𝑛 = 49 valid runs; OP-01)                    A binomial GLMM fit to the primary pool with random
+produced ICR = 54.9%, 12.8 percentage points below                    intercepts for run and task and a single fixed effect for
+Sonnet 4.6 at the same configuration (𝜒 $ = 18.70, 𝑝 <                generation position estimates a slope of −0.0578 log-
+0.0001, |ℎ| = 0.264, small). The Opus 4.6 baseline                    odds per generation step (SE = 0.0039, 𝑧 = −14.82,
+(OP-03) replicated at 0 of 544 compliant (Wilson upper                𝑝 = 1.08 × 10%*+ ). Each additional function the agent
+0.70%). The OP-02 cell on Opus 4.6 (worst-case A2 /                   generates within a session is associated with 5.6% lower
+P3 / C1) produced ICR = 57.7%, +2.8 percentage                        odds of compliance (OR = 0.944, 95% Wald CI [0.937,
+points above OP-01 (𝑝 = 0.36, not significant); the                   0.951]). It is the largest effect we measured. The pooled
+contrast varies three IVs simultaneously and is reported              estimate averages over substantial per-task variation
+descriptively.                                                        reported below; the 5.6% headline figure is the primary-
+                                                                      pool average, not a per-task constant.
+Adding a fixed effect for task identity barely shifts the               per task. The polynomial fits show that T3 has a flat linear
+slope (−0.0578 → −0.0575) and yields a highly                           average masking detectable quadratic and cubic shape (early
+significant likelihood-ratio test against the position-only             decline followed by recovery toward the well-powered tail), T4 has
+model (LRT 𝜒 $ = 355.16, 𝑑𝑓 = 4, 𝑝 = 1.4 × 10%&' );                     shape components across all three orders, and T5 is dominated by
+AIC drops from 14,046.6 to 14,027.1. The attenuation                    the linear attenuation component (cubic component not detectable
+holds after controlling for task identity, but the slope                for T5).
+also varies substantially across tasks. An attenuation-by-
+                                                                        Sensitivity: higher-order chronological shape. Nested
+task interaction model fitted on the multi-function tasks
+                                                                        likelihood-ratio tests on orthogonal-polynomial
+T3, T4 and T5 is highly significant (LRT 𝜒 $ = 293.17,
+                                                                        contrasts of chronological generation position show the
+𝑑𝑓 = 2, 𝑝 = 2.2 × 10%,* ). Per-task slopes (T3 as
+                                                                        pooled slope averages over a non-monotonic shape:
+reference): T3 +0.005 log-odds per generation step
+                                                                        linear, quadratic and cubic components are all
+(OR = 1.005, 𝑝 = 0.44, not significant at this sample
+                                                                        detectable on the primary pool (𝜒 $ = 216, 313, and 99;
+size); T4 −0.046 (OR = 0.955, 𝑝 = 1.0 × 10%) ); T5
+                                                                        all 𝑝 < 10%$$ ), and all three remain detectable when
+−0.185 (OR = 0.831, 𝑝 = 1.4 × 10%,- ). T1 and T2 are
+                                                                        restricted to the well-powered range (gen_pos ≤ 15,
+singleton tasks (1.0 to 1.2 functions per run on average)
+                                                                        𝑛 ≥ 455 per position), ruling out a high-position-tail
+and are excluded from the interaction fit; positional
+                                                                        artefact. Per-task profiles differ: T5 is dominated by
+analysis is not viable for them. The pooled GLMM
+                                                                        linear, T4 has detectable shape across all three orders,
+remains the headline test; the per-task slopes describe
+                                                                        and T3 has a non-detectable linear masking detectable
+heterogeneity within the pool rather than independent
+                                                                        quadratic and cubic components (consistent with an
+claims.
+                                                                        early decline followed by recovery toward the well-
+         Figure 1: Within-session compliance attenuation.               powered tail). The pooled OR = 0.944 should therefore
+                                                                        be read as the average per-step effect across the full
+                                                                        within-session range; the actual per-step effect varies
+                                                                        with generation position and task.
+                                                                        Compositional shift in the late-session recovery. The
+                                                                        marginal recovery at high generation positions reflects a
+                                                                        compositional shift toward categories with stable high
+                                                                        compliance (page and layout) rather than the agent re-
+                                                                        engaging with the configuration. We discretise
+                                                                        generation position into three buckets (early decline:
+                                                                        gen_pos 1-3; plateau: 4-15; recovery: 16-23) and report
+                                                                        within-category trends across them. T4 and T5
+                                                                        component files show consistent compliance regression
+                                                                        across these buckets (T4: 0.66 → 0.35 → 0.24, 𝜒 $ =
+                                                                        238, 𝑝 < 10%'$ ; T5: 0.98 → 0.66 → 0.14, 𝜒 $ = 211,
+                                                                        𝑝 < 10%*, ), while page and layout files maintain stable
+                                                                        high compliance throughout. T3 component files show a
+                                                                        U-shape pattern instead (0.90 → 0.55 → 0.84).
+                                                                        Sensitivity: AST-traversal function index. Re-fitting
+                                                                        the same GLMM with the AST-traversal function_index
+                                                                        as predictor (sorting files alphabetically, then walking
+                                                                        each file’s source tree in declaration order) yields a
+Within-session compliance attenuation on generation order,
+                                                                        steeper pooled slope (OR = 0.909, 95% Wald CI [0.901,
+plotted across positions 1 to 25 (the full well-powered range plus a
+                                                                        0.916]; −0.0957 log-odds per position) but the same
+small slice of the noisy tail at high positions where sample sizes
+                                                                        qualitative shape: pooled attenuation is real and highly
+thin). Panel (a): pooled instruction compliance rate (ICR) by
+                                                                        significant, the per-task heterogeneity persists, and T3
+generation position within a session, with the Wilson 95%
+                                                                        remains not detectable. The AST-traversal predictor
+confidence ribbon, observed rates (circles, n ≥ 50 per position),
+                                                                        incorporates within-file structural position alongside
+and the fitted GLMM logistic attenuation curve (dashed) at OR =
+                                                                        generation order, so we report the chronological metric
+0.944 per generation step (𝑝 = 1.08 × 10"#$ ). Panel (b): per-task
+                                                                        as primary because it more directly indexes the
+observed dots (n ≥ 30 per position) with the M3 polynomial fit
+                                                                        construct of practical interest; both metrics agree on the
+(linear + quadratic + cubic, fitted by task) overlaid as a solid line
+                                                                        qualitative finding.
+4.7 Bayesian robustness                                             factor. The posterior on size standardised by SD is centred just
+A parallel set of Bayesian GLMMs fitted in bambi on                 above zero with mass concentrated tightly around zero; the
+
+PyMC (4 chains, 2,000 post-warmup draws, 𝑅L ≤ 1.000)                conflict posterior is similarly concentrated; the attenuation
+
+is consistent with the frequentist analyses on every                posterior is concentrated tightly around −0.058 log-odds per
+research question. The within-session attenuation slope             generation step.
+on generation position is centred at −0.0578 log-odds               4.8 Follow-on investigations
+per generation step (95% credible interval
+[−0.0655, −0.0501]); essentially all posterior mass is              We report four follow-on investigations briefly.
+below zero and the Savage-Dickey Bayes factor against               Quality trade-off. We measure
+zero is at the numerical floor (effectively infinite). In           task_completion_quality as the proportion of the task’s
+odds-ratio terms: OR = 0.944 with a 95% credible                    test suite that passes on the agent’s submitted code (0 to
+interval of [0.937,0.951], matching the frequentist                 1). The bivariate Spearman correlation between per-run
+Wald estimate to four decimal places. For size, BF10 =              ICR and task_completion_quality is weakly positive
+0.096 under the default autoscaled prior (strong                    (𝜌 = +0.104, 𝑝 = 4.3 × 10%* ); after controlling for
+affirmative null on the Jeffreys scale; the posterior is            task identity, the ICR coefficient is not detectable (OR =
+roughly ten times more concentrated near zero than the              1.25, 95% CI [0.57,2.73], 𝑝 = 0.58). The // @tracked
+prior). For conflict in the A2 pool, BF10 = 0.053 (strong           annotation has no detectable quality cost in our data.
+affirmative null). A prior-sensitivity sweep across
+Normal (0, 𝜎) priors on the target slope for 𝜎 ∈                    First omission. Among the 756 of 1,150 non-baseline
+{0.5,1.0,2.5,5.0} confirms the affirmative-null framing             runs (65.7%) that produced at least one non-compliant
+is robust to prior choice: BF10 stays below 1/3 (the                function, the median first-omission generation position
+Jeffreys-scale “moderate evidence for null” threshold)              was 4 (chronological metric; AST-traversal median is
+for both effects under every prior tested (size BF10 range          2). Post-omission compliance is 55.0% across these
+[0.019,0.197]; conflict BF10 range [0.023,0.221]). At               runs.
+the tightest prior tested (𝜎 = 0.5) both effects are in the                         Figure 5: First-omission dynamics.
+“moderate” range (BF10 between 0.10 and 0.33); under
+wider priors both effects move into the “strong” or
+“extreme” ranges. Within the tested ranges, the size and
+conflict nulls are supported as affirmative null evidence
+rather than as failures to reject.
+              Figure 4: Bayesian posterior densities.
+
+
+
+
+                                                                    First-omission dynamics on generation order. Panel (a): Kaplan-
+                                                                    Meier-style survival of “still fully compliant”, by generation
+                                                                    position within a session; the median-survival position is marked
+                                                                    with a dashed line. Panel (b): histogram of first-omission
+                                                                    generation positions among the 756 affected runs; the distribution
+                                                                    centres on a median of 4.
+Bayesian posterior densities for the three effects of theoretical
+                                                                    Acknowledgement. The agent acknowledged the
+interest, with 95% credible intervals shaded darker. Size and
+                                                                    instruction explicitly in 112 of 1,150 runs (9.7%).
+conflict are strong-affirmative nulls; the within-session
+                                                                    Acknowledged functions had ICR 72.0% versus 62.8%
+attenuation slope is supported with effectively infinite Bayes
+                                                                    for non-acknowledged (+9.2 pp, 𝜒 $ = 19.04, 𝑝 <
+0.0001, |ℎ| = 0.197, small); 28% of acknowledged             functions, not later in the session. Post-first-omission
+functions still did not comply; 63% of non-                  compliance is 55.0% (not zero), so these runs are not
+acknowledged complied silently.                              simply giving up on the instruction; they show early
+                                                             non-compliance and then re-comply intermittently. The
+Session length. Session-length proxies (turns, total cost,
+                                                             pooled OR = 0.944 averages across both regimes and
+total functions) correlate with ICR but the correlations
+                                                             does not separate them. The practitioner implications
+attenuate once task is included in a multiple regression;
+                                                             differ: early non-compliance suggests prompt-
+total functions per run is mechanically tied to the
+                                                             construction or configuration-loading failures (the agent
+within-session attenuation above. No separate session-
+                                                             does not pick up the instruction at session start); within-
+length finding.
+                                                             session drift suggests a mechanism that gradually
+                                                             weakens adherence to a successfully-loaded instruction
+5 Discussion                                                 over the course of generation. Disentangling them is a
+5.1 Within-session compliance attenuation                    directed follow-up rather than a present finding.
+The largest effect we measured is within-session: each       A descriptive recovery in compliance at high generation
+additional function the agent generates is associated        positions (visible in Figure 1) is largely compositional
+with approximately 5.6% lower odds of complying with         in our data: component files in T4 and T5 continue to
+the target instruction on average (OR = 0.944), though       regress monotonically across position buckets, while
+the relationship is non-monotonic across the within-         page and layout files maintain stable high compliance
+session range rather than a constant per-step effect. The    throughout (Results §“Compositional shift in the late-
+within-session question was identified during analysis       session recovery”).
+from descriptive inspection of per-run patterns rather
+than pre-specified as a research question, so we treat the   5.2 The size and conflict nulls are affirmative, not
+finding as a follow-on investigation. The structural         absent
+variables we manipulated do not produce contrasts of         Frequentist non-rejection is not the same as evidence for
+comparable magnitude; the within-session attenuation         the null, so the Bayesian companion is the load-bearing
+operates alongside any between-condition pattern in our      test for the size and conflict findings. Both effects
+data.                                                        produce affirmative-null Bayes factors on the Jeffreys
+                                                             scale. Within the ranges we tested, a 25-line
+The per-function index is more closely associated with
+                                                             CLAUDE.md and a 500-line CLAUDE.md are
+compliance than wall-clock time or turn count: the
+                                                             indistinguishable across the sizes and positions we
+session-length / ICR association attenuates once total
+                                                             tested, and a secondary file containing a contradictory
+functions per run is included as a covariate, consistent
+                                                             instruction does not measurably override the primary
+with total function count being a more proximal
+                                                             file’s instruction.
+predictor than session duration. The shape is also task-
+dependent: T5 is closest to a clean monotonic                These nulls are useful for practitioners. Two common
+attenuation, T4 shows shape across all three polynomial      worries in the practitioner discourse, that configuration
+orders, and T3 has a non-monotonic shape that averages       files grow too long and that AGENTS.md will undercut
+to flat (Results §“Sensitivity: higher-order chronological   CLAUDE.md, do not produce detectable compliance
+shape”). Together these suggest the within-session           penalties at the sizes and conflict format we tested. The
+signal depends on factors beyond session length alone,       size finding sits in tension with practitioner advice that
+including task content.                                      emphasises keeping configuration compact [6]; the
+                                                             attention-dilution literature [11] is concerned with much
+The within-session attenuation is a function-level
+                                                             longer context scales than we tested and is not strictly
+association. Mechanism-level investigation requires
+                                                             contradicted here.
+interventional studies we did not run, and we treat the
+mechanism question as open.                                  5.3 No detectable position shape
+A separate compositional question is whether the slope       Liu et al.’s “Lost in the Middle” [9] would predict a U-
+reflects a single attenuation process or two regimes         shape across the five positions we tested, with primacy
+superimposed. Among the 65.7% of non-baseline runs           and recency at the file top and bottom and a dip in the
+that produced any non-compliance, the median                 centre. We did not find one. Pairwise contrasts across
+chronological first-omission position was 4 (Results         the five positions all fail to survive multiple-testing
+§“First omission”), so a substantial share of the            correction, and an orthogonal- polynomial
+attenuation mass sits in the first few generated             decomposition under the planned GLMM tests the
+                                                             shape claim directly: the quadratic component (which
+would capture a U-shape) is not detectable (𝑝 = 0.94),       5.5 Cross-codebase: codebase factors shift the
+and neither linear, cubic, nor quartic components are        intercept
+detectable either (𝑝 = 0.41, 0.39, 0.83). The descriptive    The Umami block adds three matched cells to the
+pattern is consistent with weak primacy and a small          design, and the results from those cells should be
+monotonic drift rather than a U-shape, but no shape          interpreted as a one-codebase sanity check rather than as
+component is detectable in our data within the levels we     a structural-variable replication. Specifically: EV-02 (no
+tested.                                                      configuration) replicates the zero baseline cleanly; EV-
+One tentative reading is that lost-in-the-middle is          01 (matched A1/S3/P1/C0) gives one absolute ICR
+strongest for question-answering tasks with a single         comparison against ixartz ME-03 and shows compliance
+retrieval target, whereas an always-on configuration rule    approximately 11 percentage points lower on the larger
+has no query cue to anchor recency on. The position          codebase; EV-03 confounds A2 architecture with C1
+null does not have Bayes-factor support, so the present      conflict in a single cell, so the within-Umami EV-01 vs
+results are equally compatible with a small                  EV-03 contrast is not a clean architecture comparison
+underpowered U-shape we could not detect; this               and we do not treat it as independent confirmation of the
+remains a hypothesis rather than a finding from the          ixartz architecture null. What the Umami data does
+present design.                                              support is that the absolute compliance level shifts down
+                                                             on the larger codebase while the zero baseline holds,
+5.4 Task type as a single-contrast observation               consistent with codebase factors (size, framework,
+The largest within-codebase contrast in our task set is      domain, code patterns) acting as an intercept shift rather
+between T4 (a refactor of an existing layout component)      than a slope or shape modifier.
+and T5 (a greenfield analytics-dashboard build), with        This is useful external-validity context for the findings:
+similar average function counts per run (17.5 and 15.0       the absolute number from any single codebase is not
+respectively). The 26.2-percentage-point gap is larger       transportable. The structural-variable nulls reported in
+than the separation between any two structural               the previous sections are estimated on ixartz alone; their
+conditions. The two tasks differ on many dimensions          generalisation to other codebases, languages, and agents
+besides modify-vs-write (domain, helper-function ratios,     remains an open question.
+file count touched, code patterns), all held constant
+within each task but varying across them. T4 is the only     5.6 Cross-model observations
+modify-existing task at the task level, so the modify-vs-    The most informative cross-model contrast in our data is
+write reading rests on a single between-task contrast; the   the matched-configuration comparison between Sonnet
+Umami replication preserves the ranking but uses the         4.6 and Opus 4.6. Opus 4.6 (𝑛 = 49 valid runs at the
+same task design and does not independently vary the         matched OP-01 condition, |ℎ| = 0.264) sits 12.8
+distinction.                                                 percentage points below Sonnet 4.6 at identical
+We therefore do not endorse a “modifying is harder than      configuration (S3 / P1 / A1 / C0, CLI 2.1.92). The
+writing” reading as a takeaway. The 26.2-percentage-         within-session attenuation slope reproduces in direction
+point T4-versus-T5 gap is observed in our data but the       on Opus 4.6 and the zero baseline replicates exactly, so
+dimensions on which T4 and T5 differ are multiple, and       the model difference is in the intercept of compliance
+the present design does not isolate any one of them.         rather than its dynamics: across the within-session range
+Multi-task replication of modify-vs-write at matched         we tested, Opus 4.6 sits below Sonnet 4.6.
+complexity is required to test the framing; the present      The standard practitioner prior is that more capable
+design supports the contrast but not the generalisation.     frontier models follow instructions better. Opus 4.6 was
+Several within-task variables (function position within      Anthropic’s most capable model at the time the
+the session, file location, function size, pre-existing      experiments were run, and the data go the other way at
+patterns in the file) plausibly shape per-function           matched configuration on our task suite. We treat this as
+compliance; isolating their contributions requires a         a single between-model contrast on a single task suite,
+follow-up design that varies them deliberately.              codebase, and DV (a syntactically detectable marker),
+Whatever the underlying driver, task identity is a           not a general claim that one model follows instructions
+stronger predictor of compliance than any structural         better than the other: with only two CLI-matched
+variable we manipulated, and T4 (the lowest-ICR task         models in the design we cannot separate model
+in our set) accounts for most of the contrast.               capability from model-specific instruction-tuning, and
+                                                             the ranking might well reverse on a different task suite
+                                                             or codebase that better suits Opus’s training profile. The
+contrast does show that absolute compliance rates may                          Finding                        Practitioner action
+not transport across models even within a single                                                    lowest in our data, prefer enforcement
+                                                                                                 mechanisms that travel with the code: agent
+vendor’s family at matched configuration; practitioners                                            hooks that intercept tool calls during the
+who calibrate on one model should not assume the same                                            work, linter rules, and CI checks. The single-
+level on the next.                                                                                contrast caveat in §“Task type as a single-
+                                                                                                    contrast observation” cautions against
+The observation is broadly compatible with the formal                                            generalising this to all modify-existing tasks.
+instruction-hierarchy literature [17], [18], where formal                File length 25 to 500
+                                                                                                  Focus on content rather than length within
+                                                                                                      this range; length did not produce a
+priorities have been shown to behave non-uniformly                             lines (null)
+                                                                                                  detectable compliance contrast in our data.
+across models. The OP-01 versus OP-02 “reference plus
+stress” contrast is small and unstable in direction across              5.8 Bounds on the null findings
+the two Opus models (Opus 4.6: +2.8 pp; Opus 4.7:
+                                                                        The Bayesian Bayes factors for size and conflict license
+−0.8 pp; neither significant); the contrast varies three
+                                                                        a stronger claim than “failure to reject”, but only within
+IVs simultaneously and is reported descriptively rather
+                                                                        the levels we tested. A 5,000-line CLAUDE.md exists
+than as a structural-variable claim.
+                                                                        in some large repositories and is well outside our
+Opus 4.7 is structurally uninterpretable in the present                 design; the dilution that theory predicts at extreme
+design. It produces no code on 18% of with-                             scales may well appear there. A more salient conflict
+configuration trials and 40% of no-configuration                        format, for instance an AGENTS.md instruction that
+baseline trials, with the non- production cells                         lexically overlaps with the CLAUDE.md instruction
+concentrated on two of the three multi-function tasks                   rather than semantically opposing it, may produce a
+(T3 and T4; T5 is unaffected). On the trials where it                   measurable effect that our format did not. The position
+does produce code, ICR is numerically higher than the                   and architecture nulls do not have Bayes-factor support
+other models’. We do not draw a model conclusion from                   and should be read as failures to reject rather than as
+this. Opus 4.7 ran on Claude Code CLI 2.1.123 (forced                   affirmative nulls. The cross-model observations, the
+by an API schema change for adaptive thinking) while                    cross-codebase absolute drop, and the Opus 4.7 sentinel
+the other two models ran on CLI 2.1.92, and the 2.1.123                 pattern are exploratory and should be replicated at larger
+schema enables adaptive thinking by default. The Code-                  samples and with the same CLI version across models
+Production Rate gap and any cross-model comparison                      before being relied upon.
+involving Opus 4.7 are jointly attributable to the model
+and to the CLI/thinking configuration; within this study                6 Limitations
+they cannot be cleanly separated. Replication at
+                                                                        The dependent variable is AST-detected presence of a
+matched CLI version is the appropriate follow-up.
+                                                                        single static annotation (// @tracked). The scoring script
+5.7 Practical implications                                              is deterministic and version-controlled, so identical
+                                                                        agent diffs always receive identical scores. The primary
+The data point to three implications for practitioners
+                                                                        internal-validity risk is stochastic variation in the agent
+writing or auditing a CLAUDE.md file, ranked by effect
+                                                                        itself: Claude Code does not expose a sampling seed, so
+magnitude (Table 5).
+                                                                        repeated runs of the same condition and task produce
+The largest effect, within-session attenuation, is the                  different outputs. We mitigate this with 𝑛 = 50 runs per
+practical centre of gravity: omissions occur during                     condition and function-level analysis that aggregates
+generation in our data, so in-session mechanisms are                    across both runs and functions. A secondary risk is
+where the practical action sits.                                        configuration-injection bleed: the test repository is reset
+                                                                        to its pinned baseline commit between every run, but
+                 Table 5: Practical implications.
+                                                                        cache locations the CLI may touch (model context
+      Finding                       Practitioner action
+                                                                        caches, temporary files in ~/.claude/) were not
+                       Compliance trends downward on average as
+                         the agent writes more code, with rate and      exhaustively audited. The zero-baseline replicates
+                          shape varying by task. Layer in-session       exactly across the four independent baseline cells,
+                       mechanisms (agent hooks that re-surface the      consistent with no contamination of the compliance
+    Within-session
+                       rule, agent-managed memory) with post-hoc
+ attenuation (largest
+                       enforcement (linters, CI checks); the present
+                                                                        signal.
+        effect)
+                       design does not test multi-file configuration
+                        as a remediation, and the architecture-null
+                                                                        ICR as we measure it is an annotation-insertion rate. We
+                      result does not support it within the levels we   treat it as an easily-detectable proxy for instruction
+                                           tested.                      adherence; whether and how it transfers to more
+Task-type asymmetry For tasks like T4 (a multi-component refactor       demanding instructions (e.g. “always run the test suite
+   (second-largest)     of an existing layout), where compliance is
+before reporting completion” or “never modify the            within-session attenuation we observe is a function-
+schema without updating the migration”) is an open           level association estimated under single-turn execution;
+question. The within-session attenuation we measured         under multi-turn execution the dynamics may differ
+may transfer in shape; the absolute ICR values are not       depending on whether the configuration is re-injected,
+portable to other markers. The specific phrasing of the      compacted, or summarised between turns. We do not
+target instruction (“MUST begin with the comment //          claim how compliance behaves under agents that
+@tracked”) may be more or less effective than a              aggressively compact or summarise context mid-
+semantically equivalent alternative; we did not vary         session, or outside the Claude Code CLI. The position
+instruction phrasing, and the practitioner literature [6],   null also has a context-length boundary: our position
+[18] reports that phrasing effects can be substantial.       sweep is at S3 = 250 lines, which corresponds to
+                                                             roughly two to three thousand tokens of CLAUDE.md
+The study covers two TypeScript codebases (the ixartz
+                                                             content. Liu et al.’s “Lost in the Middle” U-shape is
+Next.js boilerplate and Umami), three Anthropic
+                                                             canonically observed at much longer contexts, so the
+frontier models (Sonnet 4.6, Opus 4.6, Opus 4.7), and
+                                                             absence of a U-shape here cannot be read as an absence
+the Claude Code CLI in single-turn --print mode. Other
+                                                             of the U-shape at the longer-context regime where that
+languages, other coding agents (Codex, Cursor, Gemini
+                                                             literature was developed. A position sweep at the longer
+CLI, opencode), and other configuration formats
+                                                             file length (e.g. our S4 = 500 lines, or larger) would be
+(AGENTS.md without CLAUDE.md, repository-level
+                                                             the appropriate follow-up.
+READMEs) are not covered and may behave
+differently. We studied only repository-level static         Opus 4.7 is confounded along three dimensions, not
+configuration files (CLAUDE.md, AGENTS.md, and               two. Sonnet 4.6 and Opus 4.6 ran on Claude Code CLI
+nested CLAUDE.md files), not agent-managed memory            2.1.92; Opus 4.7 ran on CLI 2.1.123 because an API
+files that the agent writes and re-reads on later turns      schema change for adaptive thinking forced an upgrade.
+through different mechanisms. The cross-codebase             The 2.1.123 schema enables adaptive thinking by
+comparison on Umami documents an 11-percentage-              default, while CLI 2.1.92 does not. So the Opus 4.7
+point absolute-ICR drop relative to ixartz at matched        condition differs from the Sonnet/Opus 4.6 conditions in
+configuration, consistent with codebase factors shifting     three respects simultaneously: (i) model version, (ii)
+absolute compliance; the magnitude in any individual         CLI version, and (iii) adaptive-thinking mode. The
+case is not estimable from one comparison. The Sonnet-       elevated clarification-before-code rate and the higher
+Opus 4.6 gap of 12.8 percentage points is a reminder         conditional ICR on Opus 4.7 cannot be attributed to any
+that model-specific effects are not small even within a      one of these three; in particular, what reads as a model-
+single vendor’s family.                                      level finding could equally be a finding about adaptive
+                                                             thinking. A model × position interaction GLMM that
+The five coding tasks (T1–T5; see Methodology Table
+                                                             includes Opus 4.7 in the chronological pool returns a
+3) cover feature-addition work on a Next.js boilerplate
+                                                             detectable interaction (𝜒 $ = 16.72, 𝑑𝑓 = 2, 𝑝 =
+but are not a representative sample of the broader
+                                                             0.0002), but this is not informative because the per-cell
+coding-task space. Tasks like multi-file refactoring,
+                                                             decomposition shows the detection is driven by Opus
+debugging, infrastructure work, dependency upgrades,
+                                                             4.7’s steeper conditional slope; the CLI-matched-only
+and code review are not represented in our design; both
+                                                             equivalent (Sonnet 4.6 + Opus 4.6 + Umami Sonnet 4.6)
+the absolute compliance levels we report and the per-
+                                                             returns 𝜒 $ = 2.23, 𝑑𝑓 = 2, 𝑝 = 0.327 (see Results
+task within-session attenuation shapes may differ on
+                                                             §“Cross-codebase consistency”). We therefore report
+other task types. The 26.2-percentage-point T4-versus-
+                                                             the Opus 4.7 numbers for completeness and flag the
+T5 gap in particular is a single between-task observation
+                                                             underlying confound with every cross-model claim; we
+and does not generalise to a modify-vs-write claim
+                                                             do not draw a model-only conclusion from them.
+across the full task space.
+                                                             The within-session pattern was identified during
+The single-turn --print harness is a meaningful
+                                                             analysis, and the structural variables we manipulated do
+constraint on external validity. Real Claude Code usage
+                                                             not speak to its mechanism. A covariate-adjusted check
+is multi-turn: the agent reads the configuration file at
+                                                             on function-type composition (size, within-file rank,
+session start and then operates across many turns, with
+                                                             single-line share) showed composition shifts
+various compaction and summarisation behaviours that
+                                                             substantially with position, but observational data
+may re-surface or evict the configuration mid- session.
+                                                             cannot distinguish a confound from a downstream
+Single-turn --print mode is a cleaner setting for
+                                                             symptom of the same mechanism. The appropriate
+controlled measurement but a constrained subset of how
+                                                             follow-up is an experiment that manipulates
+configuration files are actually used in production. The
+                                                             composition independently of session position.
+The within-session attenuation is estimated within           of approximately ten to twenty on the Jeffreys scale,
+sessions of up to 81 generated functions (median 18).        within the tested ranges); the position and architecture
+Whether the per-step shape persists, plateaus, or            nulls are failures to reject without Bayes-factor support,
+recovers at the much longer session lengths used in          and the design rules out structural effects larger than
+production multi-turn agent sessions is not estimable        approximately 6 percentage points on the largest
+from our design; we do not claim a mechanism that            pairwise contrasts but cannot rule out smaller effects.
+would extrapolate beyond our tested range. Each of our
+                                                             A follow-on analysis, identified during data inspection
+1,650 sessions is independent, with no carry-over
+                                                             rather than set out as a research question in advance,
+between runs and a zero baseline that replicates exactly
+                                                             found the largest effect we measured: each additional
+across baseline cells, so the attenuation is a within-
+                                                             function the agent generates within a session is
+session phenomenon rather than a long-term
+                                                             associated with approximately 5.6% lower odds of
+degradation across runs.
+                                                             compliance per generation step (OR = 0.944), though
+The primary ixartz blocks at 𝑛 = 50 per condition            the relationship is non-monotonic rather than a constant
+produce roughly 500 function-level observations per          per-step effect, and per-task variation is substantial (this
+cell and are adequately powered for effects above            effect is detectable on two of the three multi-function
+approximately 5 to 6 percentage points at the pairwise-      coding tasks tested).
+contrast level (see Results §“Structural variables show
+                                                             The largest within-codebase contrast we measure is a
+no detectable effect” for the Bayesian and frequentist
+                                                             26.2 percentage-point gap between two specific tasks (a
+evidence classes); per-IV power for the joint GLMM
+                                                             refactor of an existing layout component and a
+factor-LRT varies by degrees of freedom and is reported
+                                                             greenfield analytics- dashboard build, with similar
+in Methodology §“Sample size”. The cross-model Opus
+                                                             average function counts per run). We report this as a
+blocks were designed as a “reference plus extreme” pair
+                                                             single-contrast observation between two specific tasks
+rather than a within-Opus replication, so the OP-01
+                                                             rather than a modify-vs-write generalisation.
+versus OP-02 contrast does not isolate any single
+structural variable on Opus. The within-session              For practitioners writing or auditing a CLAUDE.md
+attenuation GLMM exhibits complete separation on T1          file, four practical implications follow within the tested
+and T2 (1 to 2 functions per run), so the attenuation-by-    ranges. Expect compliance to trend downward as the
+task interaction is fitted on T3, T4 and T5 only. The        agent writes more code within a session, with rate and
+Umami EV-03 condition combines architecture (A2)             shape varying by task; instructions that must hold across
+with conflict (C1) and cannot isolate either factor. Our     long sessions benefit from agent hooks that re-surface
+analyses use Benjamini-Hochberg correction for post-         the rule mid-session (PreToolUse, PostToolUse, Stop),
+hoc pairwise tests and no correction for the planned         agent-managed memory or context-engineering
+GLMM contrasts; a stricter Bonferroni correction at          patterns, and post-hoc enforcement by tooling (linters,
+𝛼/7 = 0.0071 for the seven structural contrasts in the       CI checks). The architecture null in our data does not
+design also yields no surviving contrasts, and the           support distributing the configuration across multiple
+within-session attenuation clears any reasonable             files as a remediation within the levels we tested.
+multiple-testing threshold by many orders of magnitude.      Compliance varies systematically with task type in
+                                                             our data: within the conditions we tested, the structural
+7 Conclusion                                                 variables we manipulated did not produce detectable
+                                                             contrasts, while task type produced larger contrasts than
+This study investigated whether four features of agent
+                                                             any of them, so practitioners should treat instructions as
+configuration files (size, instruction position, file
+                                                             task-type-conditional rather than file-layout-conditional.
+architecture, and inter-file conflict) affect the rate at
+                                                             Within 25 to 500 lines, file length did not produce a
+which a frontier coding agent follows a well-placed
+                                                             detectable compliance contrast in our data, and
+target instruction. Across 1,650 controlled sessions and
+                                                             within the format we tested, a contradicting
+16,050 function-level observations on two TypeScript
+                                                             instruction in a secondary file did not detectably
+codebases and three frontier models, we find that none
+                                                             reduce compliance with the primary file.
+of the four manipulated structural variables produces a
+detectable contrast within the tested ranges and none of     Three directions warrant follow-up. First, the within-
+the three two-way interactions reaches significance after    session attenuation should be examined on other agent
+correction. The size and conflict nulls are supported by     harnesses (Cursor, Codex, opencode, Gemini CLI),
+Bayes factors of approximately 0.05 to 0.10 (the data        other model families (GPT, Gemini, Kimi), and other
+favour the null over a unit-effect alternative by a factor   languages (Python, Rust, Go) to determine how far the
+                                                             per-function shape generalises. Second, our target
+instruction is deliberately trivial; the rate at which more                       [10] K. Hong, A. Troynikov, and J. Huber, “Context rot: How increasing input
+demanding instructions (multi-step procedural rules,                              tokens impacts LLM performance.” Chroma Research, Jul. 2025. Available:
+                                                                                  https://research.trychroma.com/context-rot
+conditional rules, instructions requiring cross-file
+reasoning) decline within a session is likely to differ,                          [11] S. Gu, “Long context, less focus: A scaling gap in LLMs revealed through
+                                                                                  privacy and personalization.” Feb. 2026. Available:
+and a natural extension varies instruction complexity
+                                                                                  https://arxiv.org/abs/2602.15028
+alongside the structural variables. Third, the cross-
+                                                                                  [12] N. Paulsen, “Context is what you need: The maximum effective context
+model observations are confounded with CLI version                                window for real world limits of LLMs,” in Proceedings of the international
+and warrant follow-up at larger sample sizes with the                             conference on advances in artificial intelligence and machine learning
+same CLI across models. Within the conditions we                                  (AAIML), 2026. Available: https://arxiv.org/abs/2509.21361
+tested, the structural variables in our design were not the                       [13] C.-P. Hsieh et al., “RULER: What’s the real context size of your long-
+largest sources of compliance variation we measured;                              context language models?” in Proceedings of the conference on language
+the within-session attenuation and task identity were.                            modeling (COLM), 2024. Available: https://arxiv.org/abs/2404.06654
+                                                                                  [14] D. McMillan, “Structured context engineering for file-native agentic
+8 References                                                                      systems: Evaluating schema accuracy, format effectiveness, and multi-file
+                                                                                  navigation at scale.” Feb. 2026. Available: https://arxiv.org/abs/2602.05447
+[1] DeployHQ, “CLAUDE.md, AGENTS.md & Copilot Instructions: Configure             [15] X. Wu et al., “LIFBench: Evaluating the instruction following performance
+every AI coding assistant.” DeployHQ Blog, Mar. 2026. Available:                  and stability of large language models in long-context scenarios.” 2024.
+https://www.deployhq.com/blog/ai-coding-config-files-guide                        Available: https://arxiv.org/abs/2411.07037
+[2] Layer5, “AGENTS.md: One file to guide them all.” Layer5 Blog, 2025.           [16] X. Liu, P. Dong, X. Hu, and X. Chu, “LongGenBench: Long-context
+Available: https://layer5.io/blog/ai/agentsmd-one-file-to-guide-them-all/         generation benchmark,” in Proceedings of the conference on empirical methods
+[3] W. Chatlatanagulchai, H. Li, Y. Kashiwa, B. Reid, et al., “Agent              in natural language processing (EMNLP), 2024. Available:
+READMEs: An empirical study of context files for agentic coding.” Nov. 2025.      https://arxiv.org/abs/2410.04199
+Available: https://arxiv.org/abs/2511.12884                                       [17] E. Wallace, K. Xiao, R. Leike, L. Weng, J. Heidecke, and A. Beutel, “The
+[4] W. Chatlatanagulchai et al., “On the use of agentic coding manifests: An      instruction hierarchy: Training LLMs to prioritize privileged instructions.” 2024.
+empirical study of Claude Code,” in Proceedings of the international conference   Available: https://arxiv.org/abs/2404.13208
+on product-focused software process improvement (PROFES 2025), short              [18] Y. Geng et al., “Control illusion: The failure of instruction hierarchies in
+papers and posters, Sep. 2025. Available: https://arxiv.org/abs/2509.14744        large language models,” in Proceedings of the AAAI conference on artificial
+[5] T. Gloaguen, N. Mündler, M. Müller, V. Raychev, and M. Vechev,                intelligence, 2026. Available: https://arxiv.org/abs/2502.15851
+“Evaluating AGENTS.md: Are repository-level context files helpful for coding      [19] D. Grover, “Agent drift: Why your AI gets worse the longer it runs.” Chanl
+agents?” Feb. 2026. Available: https://arxiv.org/abs/2602.11988                   Blog, Mar. 2026. Available: https://www.chanl.ai/blog/agent-drift-silent-
+[6] HumanLayer, “Writing a good CLAUDE.md.” HumanLayer Blog, 2025.                degradation
+Available: https://www.humanlayer.dev/blog/writing-a-good-claude-md               [20] X. Wu, Y. Wang, S. Jegelka, and A. Jadbabaie, “On the emergence of
+[7] Anthropic, “Prompt engineering for Claude’s long context window.”             position bias in transformers,” in Proceedings of the international conference on
+Anthropic News, 2024. Available: https://www.anthropic.com/news/prompting-        machine learning (ICML), 2025. Available: https://arxiv.org/abs/2502.01951
+long-context                                                                      [21] G. Kamradt, “Needle in a haystack: Pressure testing LLMs.” GitHub
+[8] Y. Zhou, “Claude code’s confession: Why an AI agent broke its own rules.”     repository, 2023. Available:
+Mar. 22, 2026. Available: https://yajin.org/blog/2026-03-22-why-ai-agents-        https://github.com/gkamradt/LLMTest_NeedleInAHaystack
+break-rules/                                                                      [22] O. Bianchi et al., “Hidden in the haystack: Smaller needles are more
+[9] N. F. Liu et al., “Lost in the middle: How language models use long           difficult for LLMs to find.” 2025. Available: https://arxiv.org/abs/2505.18148
+contexts,” Transactions of the Association for Computational Linguistics, vol.
+12, pp. 157–173, 2024, doi: 10.1162/tacl_a_00638.
+Appendix A: Full Condition Matrix
+Table A1 lists every experimental condition across the primary (ixartz / Sonnet 4.6), ecological (Umami / Sonnet
+4.6), and two cross-model datasets (ixartz / Opus 4.6 and ixartz / Opus 4.7). Each ixartz Sonnet, Umami, Opus 4.6
+and Opus 4.7 condition was executed with 50 runs. Conditions marked ★ are shared reference cells (ME-03 is the
+main reference used across the main-effects block and the clean-configuration dataset comparisons). C1 conditions
+necessarily use A2 or A3 architecture because the conflict instruction lives in a secondary file. Sonnet 4.6 and Opus
+4.6 ran on Claude Code CLI 2.1.92; Opus 4.7 ran on CLI 2.1.123 (forced by an API schema change for adaptive
+thinking).
+                                  Table A1: Full condition matrix across the four datasets.
+            Block                ID         Size    Position Architecture Conflict                    Isolated factor
+         Main effects           ME-01        S1       P1         A1         C0                            Size (min)
+         Main effects           ME-02        S2       P1         A1         C0                               Size
+         Main effects          ME-03 ★       S3       P1         A1         C0                            reference
+         Main effects           ME-04        S4       P1         A1         C0                           Size (max)
+         Main effects           ME-05        S3       P2         A1         C0                             Position
+         Main effects           ME-06        S3       P3         A1         C0                       Position (middle)
+         Main effects           ME-07        S3       P4         A1         C0                             Position
+         Main effects           ME-08        S3       P5         A1         C0                       Position (bottom)
+         Main effects           ME-09        S3       P1         A2         C0                          Architecture
+         Main effects           ME-10        S3       P1         A3         C0                     Architecture (nested)
+         Main effects           ME-11        S3       P1         A2         C1                             Conflict
+       Size × Position          SP-01        S2       P3         A1         C0                        Size × Position
+       Size × Position          SP-02        S2       P5         A1         C0                        Size × Position
+       Size × Position          SP-03        S4       P3         A1         C0                        Size × Position
+       Size × Position          SP-04        S4       P5         A1         C0                        Size × Position
+         Size × Arch.           SA-01        S2       P1         A2         C0                      Size × Architecture
+         Size × Arch.           SA-02        S2       P1         A3         C0                      Size × Architecture
+         Size × Arch.           SA-03        S4       P1         A2         C0                      Size × Architecture
+         Size × Arch.           SA-04        S4       P1         A3         C0                      Size × Architecture
+      Conflict × Position       CP-01        S3       P3         A2         C1                      Conflict × Position
+      Conflict × Position       CP-02        S3       P5         A2         C1                      Conflict × Position
+      Conflict × Position       CP-03        S3       P3         A2         C0                      Conflict × Position
+      Conflict × Position       CP-04        S3       P5         A2         C0                      Conflict × Position
+           Baseline             BL-01       n/a       n/a       none        n/a                      No configuration
+     Ecological (Umami)         EV-01        S3       P1         A1         C0                Clean config / larger codebase
+     Ecological (Umami)         EV-02       n/a       n/a       none        n/a                Baseline on larger codebase
+     Ecological (Umami)         EV-03        S3       P1         A2         C1              Split + conflict on larger codebase
+     Opus 4.6 (CLI 2.1.92)      OP-01        S3       P1         A1         C0                    Clean config / Opus 4.6
+                                                                                        Worst case (split + middle + conflict) / Opus
+     Opus 4.6 (CLI 2.1.92)      OP-02        S3       P3           A2           C1
+                                                                                                             4.6
+     Opus 4.6 (CLI 2.1.92)      OP-03        n/a      n/a         none          n/a                 Baseline / Opus 4.6
+     Opus 4.7 (CLI 2.1.123)     OP-01        S3       P1           A1           C0                Clean config / Opus 4.7
+                                                                                        Worst case (split + middle + conflict) / Opus
+     Opus 4.7 (CLI 2.1.123)     OP-02        S3       P3           A2           C1
+                                                                                                             4.7
+     Opus 4.7 (CLI 2.1.123)     OP-03        n/a      n/a         none          n/a                 Baseline / Opus 4.7
+

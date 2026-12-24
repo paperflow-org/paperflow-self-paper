@@ -1,0 +1,11 @@
+id: S-028
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Kambhampati", "given": "Subbarao"}, {"family": "Valmeekam", "given": "Karthik"}, {"family": "Guan", "given": "Lin"}, {"family": "Verma", "given": "Mudit"}, {"family": "Stechly", "given": "Kaya"}, {"family": "Bhambri", "given": "Siddhant"}, {"family": "Saldyt", "given": "Lucas"}, {"family": "Murthy", "given": "Anil"}], "issued": {"date-parts": [[2024]]}, "title": "LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks"}
+url: "https://arxiv.org/abs/2402.01817"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 8f79507f1fb1f1d6b4e086be2c2401df6775f091ae158efdc291116cfe6b720c, text: text.txt, text_sha256: 2f849729a478dec856215deb19c654d68c8e5ac3527dc895d59feeefc861eb27}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

@@ -1,0 +1,11 @@
+id: S-031
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Martin", "given": "Andreas"}, {"family": "Schwander", "given": "Sandro"}], "issued": {"date-parts": [[2026, 9, 21]]}, "title": "A Lean and Spec-Driven AI-Assisted Software Development Lifecycle for Applied AI Education: The AI-SDLC Approach"}
+url: "https://arxiv.org/abs/2609.24348"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 6ae38dbfede1470459bccbea58fd99238c27e115c0f91a2470c873b6165c5f75, text: text.txt, text_sha256: baef43015c621fb4f43dee966dafa4126682fa54d2c9c6a08867a38a4fb846dd}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

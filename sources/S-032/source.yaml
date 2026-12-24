@@ -1,0 +1,11 @@
+id: S-032
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Brueckner", "given": "Aubrey M."}, {"family": "Patel", "given": "Darshil"}, {"family": "He", "given": "Yuhuan"}, {"family": "Kassis", "given": "Timothy"}], "issued": {"date-parts": [[2026, 9, 4]]}, "title": "K-Dense BYOK: An Open-Source AI Research Assistant That Runs Locally and Keeps a Hash-Chained Lab Notebook"}
+url: "https://arxiv.org/abs/2610.00074"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 5f45cb24d4437a91c398d13bf5552c3939e928dc9f9ba8352b860614528e6dab, text: text.txt, text_sha256: 73dc5ec013e644bed5f7dd8948d5f637a6a2804905e64a13faf94650e111a52e}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

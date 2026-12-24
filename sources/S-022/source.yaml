@@ -1,0 +1,11 @@
+id: S-022
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Vaccaro", "given": "Michelle"}], "issued": {"date-parts": [[2026, 5, 3]]}, "title": "Preregistration for Experiments with AI Agents"}
+url: "https://arxiv.org/abs/2606.11217"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 24fef10f4a74f8522cd918e10b7edf46a6b2553bbc9afb475205fa4349cb4dd1, text: text.txt, text_sha256: a72e2949c4b085b26999c694239c4526fb16ae7521a36d5bcf198de6bc4ba085}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []

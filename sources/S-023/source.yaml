@@ -1,0 +1,11 @@
+id: S-023
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Bhave", "given": "Chaitanya"}, {"family": "Simon", "given": "Pierre-Clément A."}, {"family": "Icenhour", "given": "Casey"}, {"family": "Yang", "given": "Lin"}, {"family": "Permann", "given": "Cody J."}, {"family": "Schwen", "given": "Daniel"}, {"family": "Ritter", "given": "Christopher S."}], "issued": {"date-parts": [[2026]]}, "title": "Bridging the Gap on AI-Assisted Scientific Software Development Through Transparency and Traceability"}
+url: "https://arxiv.org/abs/2605.17675"
+accessed: 2026-12-23
+copy: {file: original.pdf, sha256: 8bca3d414b1a9e070b7d8827ade48b21acfe88702d3d54aeb116fdf54cd43263, text: text.txt, text_sha256: 2286218eca8a7cbf11bcb0b47b7060fdb775739aa2e5a0b05cc3a8273b45bad5}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+tags: []
