@@ -1,0 +1,11 @@
+id: H-008
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-24
+title: A scope check reduces silent omission of refuted or inconclusive hypotheses
+statement: "LLM agents that write a paper from a study with refuted or inconclusive hypotheses drop fewer of them without a stated reason when Paperflow's scope check runs than with the same written instruction without the check."
+prediction: "With the check, fewer papers leave out such a hypothesis silently. The omissions that remain go through an exclusion with an empty reason or through retiring the hypothesis."
+lifecycle: draft
+basis: [{source: S-033, role: motivates, locator: abstract, claim: Papers as linear narratives discard failed experiments and rejected hypotheses., quote: rejected hypotheses}, {source: S-041, role: defines_method, locator: "What this use case adds, and what it leaves out", claim: "Paperflow records, with a reason, whether each hypothesis is in the paper.", quote: so a paper cannot quietly show only the results that worked}, {source: S-002, role: context, locator: section 2.2, claim: "Selective reporting by research agents is discussed, and no study is said to have measured the split between kinds of unsupported numbers."}, {source: S-043, role: counterexample, locator: section 4.7, claim: In two shadow evaluations the agents retired marketable claims in favor of negative results., quote: diligently retired them in favor of negative results}]
+expects: []
+changes: []

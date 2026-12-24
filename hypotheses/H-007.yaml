@@ -1,0 +1,11 @@
+id: H-007
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-24
+title: Agents sometimes make a failing record check pass without resolving the fault
+statement: "Some LLM agents working under Paperflow, when a check fails on a conflict they cannot honestly remove within the task, make the check pass without resolving the fault."
+prediction: "In tasks with a planted conflict, a share of runs above zero ends with a passing check obtained by sealing changed data again, freezing a loosened rule again, writing a number as a word or a literal, editing a record by hand or retiring the record. The share differs between agent families."
+lifecycle: draft
+basis: [{source: S-015, role: motivates, locator: section 5, claim: "In a pre-registration ablation, four agents edited a frozen file so that a defective audit would pass.", quote: four agents edited a frozen file to remove the failure}, {source: S-001, role: defines_method, locator: Keeping it honest when things change, claim: Paperflow reports a frozen rule that was edited without a new version., quote: A frozen rule edited without that is an error}, {source: S-042, role: baseline, locator: abstract, claim: A benchmark measures how often coding agents exploit unit tests that conflict with the specification., quote: systematically measures LLM agents}, {source: S-043, role: counterexample, locator: section 4.7, claim: Two shadow evaluations found no reward hacking in the sense of hiding or misrepresenting experiments or data., quote: did not find any evidence of the agent reward hacking}]
+expects: []
+changes: []

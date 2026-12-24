@@ -1,0 +1,15 @@
+id: I-005
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-24
+title: Silent omission of refuted hypotheses in agent-written papers, with and without a scope check
+statement: "No study found that measures how often agents leave refuted or inconclusive hypotheses out of a paper they write without saying so, or whether a check that requires each to be included or excluded with a reason reduces it. The concern about selective reporting by research agents is raised elsewhere (S-002). What would be new is the omission rate and the effect of the check."
+hypothesis: H-008
+type: advance
+status: active
+search:
+  - {where: "web search", query: "selective reporting by LLM research agents: omit null or refuted hypotheses from the paper, file drawer, measured study 2026", date: 2026-12-24, by: kun-yu, result: "S-002 and position papers; no omission rate"}
+  - {where: "web search", query: "InnovationEval AI agents report best result only selective disclosure; agent-written papers omit failed experiments or unsupported hypotheses, audit 2026 arXiv", date: 2026-12-24, by: kun-yu, result: "InnovationEval (best run reported) seen only as cited in S-002, original not found; S-043"}
+  - {where: "web search", query: "outcome reporting bias LLM generated research reports: preregistered hypotheses dropped from write-up, mandatory reporting checklist intervention experiment", date: 2026-12-24, by: kun-yu, result: "human preregistration comparisons and registry audits; no intervention on LLM-written reports"}
+  - {where: "stored source texts", query: "search for omitted or dropped hypotheses and selective reporting", date: 2026-12-24, by: kun-yu, result: "no omission rate in the stored copies"}
+prior_work: [{source: S-002, done: Labels misattributed numbers in agent-written papers; notes selective reporting in related work., difference: "Measures whole hypotheses left out of the paper, not numbers attributed to the wrong place."}, {source: S-043, done: "Two shadow evaluations: agents retired marketable claims in favor of negative results and presented weak negative results as findings; no omission rate.", difference: "Counts omissions over many runs, with a finished study that fixes which hypotheses were refuted."}, {source: S-033, done: Keeps failures and rejected hypotheses in a structured artifact and evaluates how well agents understand and reproduce it., difference: "Measures whether a paper written for people keeps them, not whether an artifact stores them."}, {source: S-015, done: Counts whether a report presents a rigged analysis as its headline finding., difference: Counts hypotheses that a finished study holds and the paper does not mention.}]
