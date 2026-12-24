@@ -11,6 +11,12 @@ paperflow validate
 paperflow paper validate papers/paperflow
 ```
 
+- `STUDY.yaml`, `TEAM.yaml`, `PLAN.yaml`: the study, its team, and who holds each hypothesis.
+- `hypotheses/` (H-001 to H-006), `innovations/` (I-001 to I-003), `notes/`, `products/` (declared lineage only).
+- `data/`: empty, since no data has been collected.
+- `sources/` (S-001 to S-032): one folder per source with a `source.yaml`. A copy is stored only where its licence allows it; otherwise the source is link-only.
+- `papers/paperflow/`: the paper. `presentation/`: presentation text and report. `rules/`: empty.
+
 ## License
 
 Copyright 2026 NEU DataSpark. This work is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). Third-party files under `sources/` keep their own licenses, listed in each `source.yaml`.
