@@ -1,0 +1,10 @@
+id: S-035
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Nam", "given": "Yoojin"}, {"family": "Jeong", "given": "Jinhoon"}, {"family": "Kim", "given": "Namkug"}], "issued": {"date-parts": [[2026, 6, 8]]}, "title": "Deterministic Integrity Gates for LLM-Assisted Clinical Manuscript Preparation: An Auditable Biomedical Informatics Architecture"}
+url: "https://arxiv.org/abs/2606.09500"
+accessed: 2026-12-24
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

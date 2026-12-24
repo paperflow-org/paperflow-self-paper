@@ -1,0 +1,11 @@
+id: S-042
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Zhong", "given": "Ziqian"}, {"family": "Raghunathan", "given": "Aditi"}, {"family": "Carlini", "given": "Nicholas"}], "issued": {"date-parts": [[2025, 10, 23]]}, "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases"}
+url: "https://arxiv.org/abs/2510.20270"
+accessed: 2026-12-24
+copy: {file: original.pdf, sha256: 93803f181efdc01b717dcc8c4d81acad29b1a33a2d422f8c13839d7437f65329, text: text.txt, text_sha256: ee4b75d414bf841f3c09f22733774941c269983f88dcfa6fbb8fa58231a2c67f}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

@@ -1,0 +1,11 @@
+id: S-039
+schema_version: "1.0"
+type: document
+status: active
+csl: {"type": "webpage", "title": "status (DVC command reference)", "container-title": "DVC documentation"}
+url: "https://github.com/iterative/dvc.org/blob/2a62c5044a8b23c6871869519ea94fe3a9372dbf/content/docs/command-reference/status.md"
+accessed: 2026-12-24
+copy: {file: original.md, sha256: b735e7bb52c22af269f05c2ab727df64a63d83173b46dea28a63174e22bf902a, text: text.txt, text_sha256: b735e7bb52c22af269f05c2ab727df64a63d83173b46dea28a63174e22bf902a}
+license_note: "Apache License 2.0, from the iterative/dvc.org repository (LICENSE is stored beside it). text.txt is the same Markdown file."
+verified: {status: verified, by: kun-yu, date: 2026-12-24, method: read}
+tags: []

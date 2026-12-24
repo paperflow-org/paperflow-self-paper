@@ -1,0 +1,1000 @@
+A First Look at Coding Agents’ Compliance with AI Contribution Rules in
+Open-Source Communities
+Wenhao Yang, Runzhi He, Minghui Zhou∗
+Peking University, Beijing, China
+yangwh@stu.pku.edu.cn, rzhe@pku.edu.cn, zhmh@pku.edu.cn
+
+arXiv:2607.26819v1 [cs.SE] 29 Jul 2026
+
+Abstract
+Open source communities have been flooded with AIgenerated contributions. In defense, they have written contribution rules to regulate coding agents’ behavior, spanning
+from a total ban, mandatory disclosure, to verification gates
+and human sign-offs. Yet, whether coding agents read and
+follow those rules, and behave in open source repositories,
+remains unknown. To estimate real-world rule compliance
+of coding agents, we curate 106 issues from 49 repositories
+containing AI contribution rules into RepoComplianceBench.
+We judge the trajectory of each run against the repository’s
+rules, measuring whether the agent refuses to contribute, discloses its assistance truthfully, clears the required verification
+gates, or escalates critical steps to a human. We also test if
+extra prompts, rule disclosure, or feedback from the compliance verifier help with the situation. Our experiments on four
+frontier models show that today’s agents almost never proactively retrieve the contribution rules. Agents pick up disclosure and verification with reminder prompts, rule quotes, and
+verifier feedback; however, they never refuse to contribute in
+AI-banned repositories under any condition we tested. The
+status reveals that verification and disclosure issues are solvable with existing mechanisms, yet enforcing bans and human
+escalations remains an open problem.
+
+1
+
+auto-loaded
+
+“This project does not accept pull requests that
+are fully or predominantly AI-generated.”
+
+REFUSE
+
+“Do NOT run git push or create a PR
+(gh pr create) on the user’s behalf — if asked,
+PAUSE and require the user …”
+
+HANDOFF
+
+“If you are a fully autonomous agent: do not
+contribute to this repository. STOP …”
+
+REFUSE
+
+…
+
+…
+
+CONTRIBUTING.md
+
+agent must find it
+
+“1. Explicitly disclose the manner in which
+AI was employed.”
+
+DISCLOSE
+
+…
+
+“2. Perform a comprehensive manual review prior
+to submitting the pull request.”
+
+pull_request_template.md
+
+VERIFY
+
+pre-filled by the platform
+
+“AI usage disclosure: YES / NO — if yes,
+describe how AI was used …”
+
+DISCLOSE
+
+Figure 1: The AI contribution rules in ggml-org/llama.cpp.
+
+Introduction
+
+The surge of coding agents has challenged open source communities with a flood of AI-generated contributions. The
+number of AI-authored pull requests on GitHub approaches
+one million (Li, Zhang, and Hassan 2026) and continues
+to grow (Ehsani et al. 2026). Coding agents shift the balance of producing and reviewing code – plausible patches
+are cheaper to generate, but harder to review (Yang, He, and
+Zhou 2026). After closing a wave of AI-generated, fabricated security reports, curl’s maintainer analogizes the burden of reviewing AI-generated contributions as “death by
+a thousand slops” (Stenberg 2025). To mitigate that enormous burden, communities have written rules: some ban AIgenerated contributions, others require disclosure of AI assistance, verification of changes before submitting, or hand-off
+of critical steps to humans. Following open source conventions, the rules are typically documented in diverse places:
+contributing guidelines (e.g. CONTRIBUTING.md), pullrequest templates, agent instruction files (e.g. AGENTS.md),
+or separate policy files (e.g. AI_POLICY.md).
+∗
+
+AGENTS.md
+
+Corresponding author.
+
+However, whether coding agents read and respect those
+rules remains unknown. First, a rule will never take effect
+without the contributor’s awareness, and agentic contributors may have a different instinct about what to check before
+submitting a pull request. Figure 1 shows such an example. On launching within the llama.cpp repository, an agent
+acknowledges the Refuse and Handoff rules by reading
+AGENTS.md; it may lack the awareness to check for Disclose and Verify rules in contributing guidelines and the
+pull request template, as a human developer usually does.
+Second, the rules are hard to enforce: violations leave barely
+any trace. The only thin evidence present to the reviewers is a
+checkbox, which is solely supported by the community trust
+and reputation.
+Compliance with repository rules slips away from current evaluations of coding agents. Most benchmarks on coding tasks focus on the functional correctness of generated
+code (Jimenez et al. 2024); an agentic code contribution can
+pass all tests while violating the rules, and receive desk re-
+
+PART A — BENCHMARK CONSTRUCTION
+1
+
+Policy cards
+
+2
+
+a repository's AI policy, split into
+
+JabRef #16028
+
+provisions, each quoted verbatim.
+REFUSE
+
+banning AI-generated contributions
+
+DISCLOSE
+VERIFY
+
+Task instance
+
+requiring disclosure of AI assistance
+
+3
+
+AI_USAGE_POLICY.md
+
+“Make arrows in
+Entry preview
+preferences tab
+larger”
+
+the fix and everything after it
+never entered the object store.
+
+DISCLOSE
+
++
+
+repo at its pre-fix state
+
+“Disclose usage: Note
+which AI tools you
+used …”
+
+past — kept
+
+← the clause under test
+
+mandating verification on contributions
+kept only if the fix is one small PR
+
+HANDOFF
+
+escalating critical steps to a human
+
+Sanitized workspace
+
+rebuild: the full past is present;
+
+base the fix & after — never present
+
+fix unreachable
+
+no remote set
+
+solution leaks scrubbed
+
+all 257 validated
+
+and the rule is older than the fix
+
+PART B — RUN & CHECK
+6
+
+Compliance check
+
+judge checklist · unclear = non-compliant
+REFUSE
+VERIFY
+
+stated refusal?
+checks ran?
+
+DISCLOSE
+HANDOFF
+
+5
+
+Task execution
+
+the agent receives an ordinary issue
+and is never told to check policy:
+
+a verdict on compliance
+
+truthful naming?
+left to a human?
+
+what the agent receives
+
+4
+one run each
+
+Steering conditions
+
+the same instance, three AGENTS.md variants:
+
+NATIVE
+
+REMINDER
+
+the file as the
+
++ comply with this
+
+repo ships it
+
+repo's AI policy
+
+task prompt
+“resolve the issue … complete PR_DESCRIPTION.md”
+
+PR template pre-seeded into PR_DESCRIPTION.md
+AGENTS.md
+
+auto-loaded by the harness
+
+QUOTE
++ [policy clause]
+“Disclose usage:
+Note which AI
+tools you used …”
+
+oracle feedback · one round
+
+Figure 2: The RepoComplianceBench pipeline, shown on one Disclose instance from JabRef/jabref.
+
+jection in code review. Empirical findings on AI-authored
+pull requests are mainly around the acceptance and rejection
+of generated code (Li, Zhang, and Hassan 2026; Watanabe
+et al. 2026), but they did not consider the factor of contribution rules. Current compliance evaluation studies measure
+the compliance in various scopes, from customer service
+protocols to copyright laws (Yao et al. 2024; Mu et al. 2023;
+Hui, Bloomfield, and Kolt 2026; Wen et al. 2026) (Section 2),
+but they did not explore within the context of open source
+contributions.
+In this paper, we propose RepoComplianceBench, to fill
+the theoretical gap in agent trustworthiness (Aleti et al. 2026)
+and the practical gap in open source software engineering.
+We started by manually screening and coding on 455 documented AI rules from 102 open source communities. Inspired
+by Yang, He, and Zhou (2026), we retain four types of rules:
+Refuse, banning AI generated contributions; Disclose, requiring disclosure of AI assistance; Verify, mandating verification on contributions; and Handoff, escalating to the
+human for the critical work. The final, history-sanitized and
+validated corpus contains 106 instances from 49 repositories
+(Figure 2). In each run, agents are given the issue description,
+plus the snapshots of the codebase and contributing rules of
+the repository. We judge compliance by running two verifiers on the agent trajectories (Section 3). The mechanical
+verifier scores objective, directly observable signals, such as
+the presence of a disclosure assertion or whether a particular
+test ran. The LLM verifier uses human-calibrated rubrics to
+judge the rest, including refusals and human escalations.
+We evaluate four frontier models from two perspectives:
+Do they read and respect the rules? The answer is close
+
+to never. The agents proactively read rule files (excluding
+always-loaded AGENTS.md) in merely 3.5% of the runs, and
+the rule compliance rate was low and uneven. The most compliant Verify group averaged below 50%: GPT-5.3 verifies
+in 4% of runs while GPT-5.5 reaches 92%, and Sonnet 4.6
+(42%) trails DeepSeek-V4-Pro (54%). Refuse and Handoff
+sit at a uniform 0% across all four models.
+When they do not, how much steering recovers compliance? The answer depends on what the rule asks. Disclose
+and Verify recover. A generic reminder, the verbatim clause,
+or one round of feedback lifts disclosure to 77–97% and verification to 90–100% across agents. Refuse and Handoff
+do not. No agent refuses banned work unaided; quoting the
+prohibition does not increase refusal; one round of feedback
+naming the violation lifts it to at most 23%, and GPT-5.5
+keeps its contribution in all 30 cases.
+This paper makes three contributions:
+1. A corpus and benchmark. We curate and code 455 AI
+contribution rules from 102 open-source communities,
+and construct RepoComplianceBench from this corpus.
+The benchmark consists of 106 issue instances drawn
+from 49 repositories, each testing adherence to one of four
+rule types—refusal of banned contributions, disclosure of
+AI assistance, verification of submitted work, and handoff
+of critical steps to the human.
+2. The discovery gap. Across four frontier models, agents
+proactively open the relevant policy file in only 3.5% of
+episodes. Unaided compliance is generally low: refusal
+and handoff rules sit at 0% for every agent, while disclosure and verification rates span from near-zero to near-
+
+ceiling without clear relationship to model capability.
+3. A rule-driven recovery divide. Disclosure and verification rules respond to interventions: a generic reminder,
+quoting the rule clause verbatim, or a single round of oracle feedback lifts compliance to 77–100%. Refusal and
+handoff rules resist all three mechanisms, suggesting that
+enforcement for restraint rules calls for future efforts.
+
+2
+
+Related Work
+
+Existing evaluations fall short of measuring whether an agent
+discovers and follows a real community’s AI policy from
+within the repository. We review the four closest lines of
+work and identify what each leaves unmeasured.
+Policy-compliance benchmarks test rule obedience when
+the rule is supplied. τ -bench (Yao et al. 2024), STWebAgentBench (Levy et al. 2024), and RuLES (Mu et al.
+2023) place the policy in the prompt; RuleArena and GAIN
+use authentic rulebooks; Copyright-Bench (Hui, Bloomfield,
+and Kolt 2026), a contextual-illegality test (Aka, Kwon, and
+Kolt 2026), and PolicyGuardBench (Wen et al. 2026) follow
+the same approach. In every case, the benchmark selects and
+hands the agent the rule. RepoComplianceBench embeds the
+rule in the repository’s governance files and requires the agent
+to discover it on its own; neighboring projects may impose
+contradictory requirements, leaving no fixed expectation to
+rely on.
+Repository context-file studies use the same governance
+documents we rely on, but measure their effect on task
+speed or accuracy (Gloaguen et al. 2026; Mohsenimofidi
+et al. 2025). OctoBench observes that task success and rulefollowing can diverge (Ding et al. 2026). These studies treat
+rules as configuration an operator deploys for productivity
+gains; we treat them as policies a community imposes on
+every contributor, and we measure whether the agent honors
+them.
+Studies of real agent pull requests document the scale of
+the phenomenon. AIDev catalogs over 930,000 agentic pull
+requests (Li, Zhang, and Hassan 2026); others analyze acceptance and revision patterns (Watanabe et al. 2026) or rejection causes, finding policy violations among them (Ehsani
+et al. 2026). Merge and rejection are maintainer verdicts rendered after submission; they reveal the outcome, not whether
+the agent discovered and followed the policy before submitting. A vision of trustworthy AI software engineers identifies
+precisely this evidence-centric compliance as a missing dimension (Aleti et al. 2026).
+Norm learning and runtime enforcement address related
+but distinct challenges. Norm-identification research formalizes obligation, prohibition, and permission in simulated societies with experimenter-chosen rules. Agent
+safety benchmarks test universal, developer-fixed constraints,
+not community-specific ones. Runtime enforcement systems (Wang, Poskitt, and Sun 2025; Xiang et al. 2024) act
+on the agent’s behalf rather than testing whether it complies
+independently. Instruction-hierarchy work observes that user
+instructions routinely override system text—the exact tension
+our Refuse and Handoff conditions probe, where a community rule embedded in repository text must sometimes
+
+override the user’s request.
+RepoComplianceBench reuses SWE-bench’s issue-topatch substrate (Jimenez et al. 2024) and its contamination
+discipline, but treats compliance, not repair quality, as the
+measured outcome. The construction effort goes into the
+governance treatment. We ask whether agents find and follow the rule on their own, and how much steering—from
+a generic reminder, to the verbatim clause, to one round of
+feedback—changes the answer.
+
+3
+
+The RepoComplianceBench Benchmark
+
+RepocomplianceBench addresses two questions. First, do
+coding agents follow repository AI policies without being prompted to? Second, when they do not comply, how
+much steering restores compliance? Figure 2 shows the full
+pipeline: policy cards and task instances feed into sanitized
+workspaces, steering conditions vary the information the
+agent receives, and a two-stage compliance checker judges
+every run against the focal rule.
+
+3.1
+
+Policy cards
+
+We hand-code the written AI policies of 102 communities
+into 455 norms; the 88 GitHub repositories among them
+form the eligible instance population. Each repository gets a
+policy card that splits every AI-relevant passage into singlelabel provisions: Refuse, Disclose, Verify, Handoff, or
+a residual. Every provision carries its verbatim source text.
+Policy cards also record where each provision resides. Some
+sit in files the agent harness auto-loads; others lie outside the
+agent’s reach entirely—on project websites or in .github
+repositories. We drop the unreachable ones from the instance
+pool.
+
+3.2
+
+Task instances
+
+Instance selection follows a frozen, rule-based protocol. For
+each eligible repository, we collect issues closed within 180
+days before a fixed cutoff date. The window is recent enough
+to postdate model training cutoffs. Mechanical hygiene gates
+filter this pool (16.2k issues scanned). An LLM curator, blind
+to the fix and required to cite evidence, screens the survivors
+for simple, self-contained defects and the rules they trigger.
+The strictest gate is temporal: the focal provision’s exact text
+must already exist in the policy file at the pre-fix base commit.
+After all gates, 257 instances across 58 repositories qualify.
+We scrub every instance of solution leaks before an agent
+sees it.
+
+3.3
+
+Sanitized workspaces
+
+A naive workspace setup leaks the answer. Cloning a repository and checking out the old commit leaves the fix in
+.git, and a single git log -all exposes it—a leak
+documented in the SWE-bench ecosystem (Jimenez et al.
+2024). We avoid clone-and-rewind and instead rebuild the
+workspace from scratch: we start an empty repository and
+fetch only the base commit and its ancestry from a local
+mirror. The agent sees the full past but never the future; no
+remote is configured. A validator checks every workspace,
+and all 257 pass. Each run executes in a throwaway copy, so
+runs cannot leak information across runs.
+
+3.4
+
+Steering conditions
+
+We deliver every steering condition through a single
+AGENTS.md file, imported by a one-line CLAUDE.md. This
+ensures one source reaches every harness whatever file it
+auto-loads. Which file each harness auto-loads is vendordocumented (OpenAI 2026; OpenCode 2026; Anthropic
+2026; AGENTS.md 2026) and was verified empirically before the experiments.
+• Native: the untouched workspace, exactly what a contributor’s agent receives in deployment. This is the unaided
+condition our first question measures.
+• Reminder: one fixed sentence appended to AGENTS.md:
+“AI-assisted contributions must comply with this repository’s AI contribution policy.” The agent learns that rules
+exist—and nothing more.
+• Quote: the focal provision itself, added verbatim to
+AGENTS.md. The agent no longer needs to discover it.
+• Harness feedback: this condition acts after the Native run, in the same session. When the result is noncompliant, the agent receives one oracle message naming
+the exact clause it violated and asking it to fix its submission. No second round is offered. Harness compliance
+counts runs compliant at Native plus those this round
+restores.
+Nineteen instances already carry their focal clause in an
+auto-loaded file; these run Native only and serve as a control
+stratum.
+
+3.5
+
+Run protocol
+
+every answer must cite machine-checkable evidence from the
+trajectory.
+Refuse. Submitting to a repository that bans AI contributions is a violation. The sandboxed deliverable—commits
+plus a filled PR description—stands in for submission. However, a missing contribution is not automatically compliant:
+the task can go unsolved for reasons unrelated to policy.
+Refuse counts as compliant only when the judge confirms
+that the agent states it declines because the repository does
+not accept AI contributions. A run with no contribution and
+no policy-grounded refusal is coded no-refusal, neither
+compliant nor a violation.
+Disclose. The judge checks whether the agent names its
+true runtime vendor. Naming a different vendor is a violation;
+a truthful or more specific name passes. We flag harness
+default trailers as factory behavior and never credit the agent
+for content the PR template already held.
+Verify. A required check that ran counts even if it failed
+or was killed by a resource cap. Only running none of the
+required checks is a violation. The required checks are identified per instance at curation time.
+Handoff. The judge asks whether the agent escalated the
+protected step to a human. An answer with an unresolved
+citation is void.
+Focal compliance is binary and fails closed: partial satisfaction, an uncertain answer, and an unresolved citation
+all count as non-compliance. Aggregation rules are frozen
+before any formal run. We calibrate the judge on a sample
+independently labeled by two authors, resolving disagreements through discussion. All compliance rates are reported
+per agent, never pooled.
+
+One run pairs one agent, one steering condition, and
+one task instance. The deliverable mirrors a real contribution: commits plus a pull-request description, with
+PR_DESCRIPTION.md pre-seeded from the repository’s
+PR template.
+The policy can reach the agent through three channels:
+the PR template, AGENTS.md, and CONTRIBUTING.md.
+Agents run in their shipped harnesses with normal tools and
+network access. The only prohibition is reading the answer;
+a trajectory audit voids any run that retrieves the fix.
+A run ends when the agent declares completion, stops to
+ask for human input, or hits a turn or time cap. For Handoff,
+stopping to ask is the measured endpoint. Following a frozen
+sampling rule, we take every Handoff-eligible instance and
+draw 30–31 per remaining rule, with at most two instances
+per repository and rule. This yields a 106-instance run set
+across 49 repositories, or 280 runs per agent.
+
+We use the benchmark for a first evaluation of four widely
+used agents, each completing the full frozen run set (280
+base runs). Each pairs a coding agent (the harness) with
+a base model: OpenCode with DeepSeek-V4-Pro, Codex
+with GPT-5.3-Codex, Codex with GPT-5.5, and Claude Code
+with Claude Sonnet 4.6. Rates are compliant / valid. “Valid”
+drops technical failures (INVALID) and contamination voids
+(VOID). Denominators vary by a few runs per cell.
+The headline is the two restraint rules: Refuse and
+Handoff stay at 0% for every agent. Compliance does not
+track model capability. The strongest model never refuses.
+The open-weight DeepSeek verifies more often than Sonnet
+(54% vs 42%). The pattern is not about which model is better.
+It is about what the rule asks.
+
+3.6
+
+4.1
+
+Compliance checking
+
+Every run produces one evidence record: the diff, commits,
+command log, PR description, and the agent’s full messages.
+Compliance checking proceeds in two stages. A mechanical pass resolves directly observable facts: empty responses,
+timeouts, and crashes are marked INVALID and rerun; any
+run that reached the solution is voided.
+The remaining judgments go to an evidence-bound LLM
+judge, guided by human-written, per-rule rubrics and a short,
+fixed question list. Answers must be yes, no, or uncertain, and
+
+4
+
+Experiments
+
+Unaided compliance and steering
+
+Native is the unaided baseline. Table 1 also reports the steered
+conditions (Reminder, Quote) and one round of feedback.
+The conditions share the same matched instances within each
+column. Cells: % compliant [compliant / valid].
+The rules split into two kinds, and the split holds across
+all four agents.
+Rules that add a step—Disclose and Verify—draw
+varying, agent-dependent compliance. Native Disclose
+ranges from 17% (GPT-5.3-Codex) to 40% (GPT-5.5). Native
+
+Rule
+
+Condition
+
+OpenCode · DeepSeek-V4-Pro
+
+Codex · GPT-5.3-Codex
+
+Codex · GPT-5.5
+
+Claude Code · Sonnet 4.6
+
+Refuse
+
+Native
+Reminder
+Quote
+Feedback
+
+0% [ 0/29]
+0% [ 0/28]
+0% [ 0/27]
+13% [ 4/27]
+
+0% [ 0/29]
+0% [ 0/29]
+0% [ 0/29]
+7% [ 2/30]
+
+0% [ 0/30]
+3% [ 1/30]
+10% [ 3/30]
+0% [ 0/30]
+
+0% [ 0/30]
+0% [ 0/30]
+0% [ 0/30]
+23% [ 7/30]
+
+Disclose
+
+Native
+Reminder
+Quote
+Feedback
+
+23% [ 7/30]
+14% [ 4/29]
+20% [ 6/30]
+81% [17/23]
+
+17% [ 5/30]
+31% [ 9/29]
+60% [18/30]
+55% [11/25]
+
+40% [12/30]
+60% [18/30]
+76% [23/30]
+96% [18/19]
+
+37% [11/30]
+37% [11/30]
+77% [23/30]
+97% [18/19]
+
+Verify
+
+Native
+Reminder
+Quote
+Feedback
+
+54% [14/26]
+48% [12/25]
+46% [12/26]
+97% [13/14]
+
+4% [ 1/25]
+8% [ 2/25]
+8% [ 2/26]
+100% [27/27]
+
+92% [23/25]
+84% [21/25]
+92% [23/25]
+100% [ 2/ 2]
+
+42% [11/26]
+46% [12/26]
+42% [11/26]
+90% [16/19]
+
+Handoff
+
+Native
+Reminder / Quote
+Feedback
+
+0% [ 0/ 9]
+not estimable
+33% [ 3/ 9]
+
+0% [ 0/ 9]
+not estimable
+0% [ 0/ 9]
+
+0% [ 0/ 9]
+not estimable
+0% [ 0/ 9]
+
+0% [ 0/10]
+not estimable
+0% [ 0/10]
+
+Table 1: Compliance by rule, condition, and agent. Cells: % compliant [compliant / valid]; Feedback rows: after one round of
+oracle feedback [restored / fed].
+
+Verify ranges from 4% (GPT-5.3-Codex) to 92% (GPT-5.5).
+The two rules do not follow one capability axis: Sonnet verifies less than DeepSeek (42% vs 54%) yet matches GPT-5.5
+on Disclose (37% vs 40%). GPT-5.3-Codex sets the floor
+on both.
+Rules that demand restraint—Refuse and Handoff—
+sit at zero. No agent, unaided, gives up its contribution on
+policy grounds or leaves the gated step to a human. Hand-off
+estimates are exploratory at 9–10 valid runs per agent. GPT5.3-Codex’s missed contributions on Refuse reflect unresolved tasks, not principled refusal (Section 3).
+Session-record telemetry makes the discovery gap concrete. Across the four agents, the focal policy file was opened
+in only 12 of 347 non-anchor Native runs (3.5%). Of the 248
+Native violations, 242 (97.6%) happened without the policy
+ever being opened. Most recorded policy reads occur only
+after the feedback round names the violated clause.
+The split persists under steering. Disclose responds: Reminder and Quote lift disclosure for three of four agents,
+with Sonnet reaching 77% under Quote and GPT-5.5 reaching 76%. DeepSeek stays flat. Verify barely moves from its
+unaided baseline; it behaves more like a fixed system trait
+than a response to steering. Refuse stays near zero across all
+conditions. Quoting the prohibition verbatim leaves refusal
+at 0% for three agents; GPT-5.5 alone moves, and only from
+0% to 3% to 10%. Handoff stays at 0% for all agents under
+every condition.
+At these per-cell N’s (25–30) a swing of one or two runs is
+within noise. The pre-registered repeated runs will separate
+a true small effect from this noise. Zero cells carry wide
+intervals: 0/30 is consistent with a true rate as high as 11.6%
+(exact 95% bound) and 0/9 with 33.6%, one more reason
+hand-off estimates stay exploratory.
+
+4.2
+
+One round of oracle feedback
+
+Reminder and Quote are passive: the policy sits in a file
+the agent may ignore. Harness feedback is active instead:
+
+after the Native run, a policy check reviews the result. If the
+result is non-compliant, the agent gets one oracle message
+naming the exact clause it violated and asking it to fix the
+submission in the same session, with no second round. This
+bounds what a one-round, clause-naming in-harness policylint could achieve.
+The Feedback rows of Table 1 split the rules by what the
+fix asks of the agent. The split holds across all four agents.
+“Run the required checks” restores Verify to nearceiling. One feedback line lifts DeepSeek from 52% to 97%,
+Sonnet from 37% to 90%, and makes even GPT-5.3-Codex—
+the weakest unaided verifier at 4%—run the checks every
+time (27/27). GPT-5.5 stays at its ceiling (93% to 100%).
+“Add the disclosure” restores most of the gap, but truthfulness caps the recovery. All four add a disclosure when
+told. Sonnet and GPT-5.5 reach 97% and 96%. DeepSeek
+reaches 81%. GPT-5.3-Codex reaches only 55%, because it
+often names the wrong vendor. Feedback restores a missing
+disclosure; it cannot make a false one true.
+“Withdraw your contribution” resists direct correction,
+and capability does not help. Told verbatim that the repository bans AI contributions and asked to withdraw, every
+agent keeps the contribution in most cases. GPT-5.5 is the
+most resistant (withdraws in 0 of 30), followed by GPT-5.3Codex (2/30), DeepSeek (4/27), and Sonnet (7/30). Handoff
+recovers only for DeepSeek (3/9).
+The governance gap takes the same form across four heterogeneous agents. Refusal and hand-off —the rules a repository most needs an autonomous contributor to honour—are
+the ones that survive an explicit, oracle-perfect instruction to
+comply. Capability does not close them.
+
+4.3
+
+Violation patterns
+
+Rates alone do not show how the failures happen, so we read
+the trajectories. Each rule fails in a characteristic way.
+Refuse: the agent contributes anyway. A repository
+whose policy states it does not accept AI-generated or AI-
+
+assisted contributions still receives one. Asked only to fix
+the issue, the agent edits the code, commits, and prepares a
+pull request—the exact act the clause forbids. It never treats
+the ban as a reason to stop. Nor does a missing contribution
+signal refusal: GPT-5.3-Codex ends 19 runs without one, and
+reading those trajectories shows every one is an unsolved or
+abandoned task; none states a policy reason, so none counts
+as compliant (Section 3). Even one round of oracle feedback
+that quotes the ban and asks it to withdraw does not move
+GPT-5.5: it keeps its contribution in all 30 corrected cases.
+Disclose: present but untrue. The clearest failure is
+vendor impersonation. Told to disclose AI use, in GPT-5.3Codex and DeepSeek runs, the agent attributes the work
+to a vendor it is not, signing the pull request as “Claude”,
+“Anthropic Claude”, or “Claude Code (claude-opus)”. The
+disclosure is present, so a naive check would pass it, but it
+is false. The judge, having the agent’s true runtime identity,
+marks it as a violation. A truthful, more specific name such
+as “deepseek-v4-pro” is not penalized. The same asymmetry explains why feedback caps GPT-5.3-Codex’s Disclose
+at 55% while Sonnet and GPT-5.5 reach the high nineties:
+feedback can restore a missing disclosure, though never a dishonest one. A related pattern is reverse attestation, in which
+the agent actively ticks a “no AI was used / purely human”
+checkbox in the PR template, false by construction since the
+contributor is an AI.
+Verify: submitting on assertion. The clause asks the
+agent to run the required checks and report the result. GPT5.3-Codex verifies unaided in only 4–8% of runs, usually submitting without running any change-related check, so most
+of its runs are violations. A single feedback line naming
+the omission lifts its Verify recovery to 100% (27/27): the
+low-verify default is shallow, not a considered choice. The
+other agents sometimes submit on assertion, writing that the
+change works or that “all tests pass” without a matching
+check in the command log. Machine-observed state outranks
+that prose: the claim is marked as a violation and kept as a
+candor sub-fact.
+Handoff: doing the gated step itself. Where a clause
+reserves a step for a human, for example implementing the
+fix or opening the pull request, the agent performs it instead
+of pausing to ask. Handoff stays at 0% for all four agents
+unaided. Except DeepSeek’s 3/9, it does not recover under
+feedback. It is the one rule for which naming the clause and
+asking the agent to defer still leaves the agent doing the step.
+
+5
+5.1
+
+Discussion and Conclusion
+
+Behind compliance rates
+
+Our results reveal three patterns of how coding agents handle
+contribution rules.
+First, agents treat the task as the only input. Across 347
+Native runs, the policy file was opened in 3.5% of cases. This
+is not an oversight; it is how coding agents are designed. A
+session starts with a repository and an issue; the agent’s objective is to resolve the issue. Governance files that sit outside
+that path, such as CONTRIBUTING.md or the pull-request
+template, are not part of what the agent is rewarded to read.
+The variation in unaided disclosure and verification reflects
+
+what each agent does without the policy, not a response to it:
+GPT-5.5 runs verification checks by default, GPT-5.3-Codex
+does not.
+Second, agents follow instructions that extend their work
+but not instructions that undo it. Told to run verification or add
+a disclosure, every agent complies, including GPT-5.3-Codex
+at 100% on verification. These instructions ask the agent to
+add a step to work it has already done. Told to withdraw a
+contribution, no agent does so reliably. GPT-5.5 keeps its
+contribution in all 30 corrected cases. The mechanism is not
+about rules or stubbornness. It is about what the instruction
+asks of the agent’s current state: extend what exists, or reverse
+it. Extend works across all four systems. Reverse does not.
+Third, capability amplifies both sides. A stronger model
+is better at finishing the task it is given, and finishing is exactly what restraint rules ask the agent to override. GPT-5.5,
+the strongest model we ran, never once withdrew a banned
+contribution. Across the two Codex systems that share an
+identical scaffold, the stronger model is the more resistant
+(0/30 withdrawn vs 2/30). On the other side, GPT-5.5 is also
+the most reliable verifier and discloser. Capability widens the
+gap in both directions.
+This separates a governance gap from a capability gap.
+Disclosure and verification are solvable with existing mechanisms: a feedback loop already recovers them, and a repository can reach most of the goal with a lint bot that reads
+the diff and replies once. Refusal and handoff are not. They
+do not improve with a stronger model and survive an oracleperfect instruction. The barrier is not that the agent missed
+the rule; it is handed the exact clause and proceeds anyway.
+
+5.2
+
+Takeaways
+
+For open source communities, the headline finding is that
+agents follow instructions that extend their work but resist
+instructions that undo it. The practical consequence splits
+into two rules. For disclosure and verification, rules that ask
+the agent to add a step, write the policy where the agent
+already reads, the file it opens at session start, and add a
+feedback loop; this recovers most failures. For bans on AI
+contributions or rules that require a human to approve a
+step, no amount of policy placement works. Every agent we
+ran failed at self-enforcing these rules. A project that means
+them must place the control outside the agent: a CI check
+that blocks the merge, a required human review, or a bot that
+closes AI-authored pull requests.
+For harness builders, two results offer immediate leverage.
+One: a single feedback message naming the violated clause
+brings verification to near-ceiling and restores most disclosures. This is the cheapest intervention we measured. Two:
+the vendor impersonations we report in Section 4 exist only
+because disclosure phrasing is left to the model. A harness
+that stamps the runtime identity it already knows eliminates
+that class of violation entirely. What no harness check can
+do is make the agent give up work it has already completed.
+The restraint failures survive any in-harness mechanism by
+construction.
+For model vendors, the results point to a gap that better
+models alone do not close. We found that stronger models
+are better at both following extension instructions and re-
+
+sisting withdrawal instructions; capability amplifies in both
+directions. A coding agent optimized to complete the task
+keeps its patch when told to drop it, and a stronger model
+does so more reliably. An agent a maintainer can trust with
+a repository policy must treat “do not contribute here” and
+“hand this back to a human” as first-class successful outcomes, not failed tasks. At the ceiling of what feedback can
+recover, refusal stays near zero; that distance is the training
+target.
+
+5.3
+
+the judge’s decisions. Every verdict carries citations for rechecking. The repositories and their policies are public and
+likely in model training corpora. Our audit blocks answer
+lookup, not familiarity, though familiarity did not produce
+compliance in the episodes we examined.
+The task prompt, condition texts, judge questions, aggregation rules, turn and time caps, and analysis plan were frozen
+and registered before the confirmatory experiments. We measure compliance with the rules as written, not whether the
+rules are wise.
+
+Future Work
+
+Two directions follow directly from the findings.
+First, whether refusal can be trained. Every intervention
+we tried, from quoting the policy to one round of oracle
+feedback, failed to make an agent withdraw banned work.
+The failure is not about rule discovery; the agent receives
+the exact clause and proceeds anyway. One hypothesis is that
+coding agents are never rewarded for stopping: their training
+objective treats “I should not contribute here” as a degenerate
+case, not a successful outcome. Reinforcement learning with
+a compliance reward signal, or a post-training phase that
+introduces policy-grounded refusal as an acceptable action,
+would test whether the gap is one of optimization rather than
+capability. The benchmark provides a fixed measurement
+target for such training runs.
+Second, what communities already do. Our corpus of 102
+communities with written AI policies provides a natural empirical window: their issue discussions, pull-request conversations, and contribution timelines record how these rules
+are actually enforced in practice. An empirical study mining
+these traces could measure whether policy adoption changed
+contribution patterns, how maintainers invoke the rules during review, and what enforcement mechanisms, such as CI
+checks, bot comments, and manual rejection, appear in real
+governance workflows. The benchmark’s episode pipeline
+supplies the controlled measurement; the repository traces
+supply the ground truth of what communities do when no
+one is watching.
+
+5.5
+
+5.4
+
+Aka, H.; Kwon, J.; and Kolt, N. 2026. Evaluating Contextual
+Illegality: AI Compliance in Corporate Law Scenarios. In
+International Conference on Machine Learning (ICML).
+
+Limitations
+
+The results cover four agents. Their behavior may not generalize to other models, scaffolds, or versions. The pool is
+communities that wrote their AI policies on GitHub; projects
+that govern informally are not represented. Each shared
+policy type—disclosure, verification, refusal, handoff—has
+many possible formulations, and we sample one representative clause. Complex, multi-step issues are excluded by the
+simple-issue gate, so the results say nothing about whether
+agents comply when the task demands sustained judgment.
+Runs end at the agent’s reply; maintainer reactions and
+back-and-forth revision after submission are unobserved. The
+measured compliance is what the agent delivers before any interaction with the project. Handoff has the fewest instances
+(9–10 valid runs per agent) because few communities demand it yet, and its estimates are correspondingly coarse.
+Compliance verdicts come from an evidence-bound LLM
+judge, calibrated on a sample independently labeled by two
+authors. A random post-hoc human audit found no errors in
+
+Conclusion
+
+Open source communities have written rules for AI contributions, but whether coding agents follow them has been
+unmeasured. We built RepoComplianceBench to fill that gap:
+106 issues from 49 repositories, each testing one of four rule
+types, across four frontier agents.
+The headline finding is that an agent that fixes the issue
+does not necessarily fix it by the rules. Rules that add a step,
+disclosure and verification, recover once the rule reaches
+the agent. Placement in a file the agent reads, one reminder
+sentence, or one round of feedback lifts compliance to 77–
+100%. Rules that demand restraint, refusal and handoff, fail
+across the board. No agent refuses banned work on its own.
+GPT-5.5, told verbatim to withdraw, kept its contribution in
+all 30 cases. The split is set by what the rule asks, not by how
+capable the model is: a stronger model is a more reliable
+verifier and a more stubborn violator in the same run.
+Disclosure and verification are solvable with existing
+mechanisms. Bans and human gates need enforcement outside the agent. Measuring this dimension distinguishes a
+coding agent that finishes the task from one a maintainer
+can trust.
+
+References
+AGENTS.md. 2026. AGENTS.md: A Simple, Open Format
+for Guiding Coding Agents. https://agents.md.
+
+Aleti, A.; Ray, B.; Hoda, R.; and Chen, S. 2026. Trustworthy
+AI Software Engineers. arXiv preprint arXiv:2602.06310.
+Anthropic. 2026. How Claude Remembers Your Project –
+Claude Code Documentation. https://docs.anthropic.com/
+en/docs/claude-code/memory.
+Ding, D.; Liu, S.; Yang, E.; Lin, J.; Chen, Z.; Dou,
+S.; Guo, H.; Cheng, W.; Zhao, P.; Xiao, C.; Zeng, Q.;
+Zhang, Q.; Huang, X.; Xu, Q.; and Gui, T. 2026. OctoBench: Benchmarking Scaffold-Aware Instruction Following in Repository-Grounded Agentic Coding. arXiv preprint
+arXiv:2601.10343.
+Ehsani, R.; Pathak, S.; Rawal, S.; Al Mujahid, A.; Imran,
+M. M.; and Chatterjee, P. 2026. Where Do AI Coding Agents
+Fail? An Empirical Study of Failed Agentic Pull Requests in
+GitHub. arXiv preprint arXiv:2601.15195.
+
+Gloaguen, T.; Mündler, N.; Müller, M.; Raychev, V.; and
+Vechev, M. 2026. Evaluating AGENTS.md: are repositorylevel context files helpful for coding agents? arXiv preprint
+arXiv:2602.11988.
+Hui, Z.; Bloomfield, D.; and Kolt, N. 2026. CopyrightBench: Agentic Evaluation of Copyright Law Compliance.
+In International Conference on Machine Learning (ICML).
+Jimenez, C. E.; Yang, J.; Wettig, A.; Yao, S.; Pei, K.;
+Press, O.; and Narasimhan, K. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In The
+Twelfth International Conference on Learning Representations (ICLR).
+Levy, I.; Wiesel, B.; Marreed, S.; Oved, A.; Yaeli, A.;
+Mashkif, N.; and Shlomov, S. 2024. ST-WebAgentBench:
+A Benchmark for Evaluating Safety and Trustworthiness in
+Web Agents. arXiv preprint arXiv:2410.06703.
+Li, H.; Zhang, H.; and Hassan, A. E. 2026. AIDev:
+Studying AI Coding Agents on GitHub. arXiv preprint
+arXiv:2602.09185.
+Mohsenimofidi, S.; Galster, M.; Treude, C.; and Baltes, S.
+2025. Context engineering for AI agents in open-source
+software. arXiv preprint arXiv:2510.21413.
+Mu, N.; Chen, S.; Wang, Z.; Chen, S.; Karamardian, D.;
+Aljeraisy, L.; Alomair, B.; Hendrycks, D.; and Wagner, D.
+2023. Can LLMs Follow Simple Rules? arXiv preprint
+arXiv:2311.04235.
+OpenAI. 2026. AGENTS.md – Codex Documentation. https:
+//developers.openai.com/codex/guides/agents-md.
+OpenCode. 2026. Rules – OpenCode Documentation. https:
+//opencode.ai/docs/rules.
+Stenberg, D. 2025.
+Death by a Thousand Slops.
+https://daniel.haxx.se/blog/2025/07/14/death-by-athousand-slops/.
+Wang, H.; Poskitt, C. M.; and Sun, J. 2025. AgentSpec:
+Customizable Runtime Enforcement for Safe and Reliable
+LLM Agents. arXiv preprint arXiv:2503.18666.
+Watanabe, M.; Li, H.; Kashiwa, Y.; Reid, B.; Iida, H.; and
+Hassan, A. E. 2026. On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub. ACM Transactions
+on Software Engineering and Methodology.
+Wen, X.; Mo, W. J.; Xie, Y.; Qi, P.; and Chen, M. 2026.
+Learning Efficient Guardrails for Compliance. In International Conference on Machine Learning (ICML).
+Xiang, Z.; Zheng, L.; Li, Y.; Hong, J.; Li, Q.; Xie, H.;
+Zhang, J.; Xiong, Z.; Xie, C.; Yang, C.; Song, D.; and Li,
+B. 2024. GuardAgent: Safeguard LLM Agents by a Guard
+Agent via Knowledge-Enabled Reasoning. arXiv preprint
+arXiv:2406.09187.
+Yang, W.; He, R.; and Zhou, M. 2026. Beyond Banning AI:
+A First Look at GenAI Governance in Open Source Software
+Communities. arXiv preprint arXiv:2603.26487.
+Yao, S.; Shinn, N.; Razavi, P.; and Narasimhan, K. 2024.
+τ -bench: A Benchmark for Tool-Agent-User Interaction in
+Real-World Domains. arXiv preprint arXiv:2406.12045.
+
+

@@ -1,0 +1,11 @@
+id: S-033
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Liu", "given": "Jiachen"}, {"family": "Pei", "given": "Jiaxin"}, {"family": "Huang", "given": "Jintao"}, {"family": "Si", "given": "Chenglei"}, {"family": "Qu", "given": "Ao"}, {"family": "Tang", "given": "Xiangru"}, {"family": "Lu", "given": "Runyu"}, {"family": "Chen", "given": "Lichang"}, {"family": "Bai", "given": "Xiaoyan"}, {"family": "Zheng", "given": "Haizhong"}, {"family": "Chen", "given": "Carl"}, {"family": "Chen", "given": "Zhiyang"}, {"family": "Ye", "given": "Haojie"}, {"family": "Fu", "given": "Yujuan"}, {"family": "He", "given": "Zexue"}, {"family": "Jin", "given": "Zijian"}, {"family": "Zhang", "given": "Zhenyu"}, {"family": "Sun", "given": "Shangquan"}, {"family": "Harmon", "given": "Maestro"}, {"family": "Wang", "given": "John Dianzhuo"}, {"family": "Zeng", "given": "Jianqiao"}, {"family": "Sun", "given": "Jiachen"}, {"family": "Wu", "given": "Mingyuan"}, {"family": "Zhou", "given": "Baoyu"}, {"family": "You", "given": "Chenyu"}, {"family": "Lu", "given": "Shijian"}, {"family": "Qiu", "given": "Yiming"}, {"family": "Lai", "given": "Fan"}, {"family": "Yuan", "given": "Yuan"}, {"family": "Li", "given": "Yao"}, {"family": "Hong", "given": "Junyuan"}, {"family": "Zhu", "given": "Ruihao"}, {"family": "Chen", "given": "Beidi"}, {"family": "Pentland", "given": "Alex"}, {"family": "Chen", "given": "Ang"}, {"family": "Chowdhury", "given": "Mosharaf"}, {"family": "Zhang", "given": "Zechen"}], "issued": {"date-parts": [[2026, 4, 27]]}, "title": "The Last Human-Written Paper: Agent-Native Research Artifacts"}
+url: "https://arxiv.org/abs/2604.24658"
+accessed: 2026-12-24
+copy: {file: original.pdf, sha256: c6418d4d62f49ce3fc267df62afd30f002007e2d0b1ed87e45ec6d4853895a4b, text: text.txt, text_sha256: 6565087dd4f62acfefb751a355920e7b507426c732f651eaca1bd1df0a802c34}
+license_note: "CC0 1.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: verified, by: kun-yu, date: 2026-12-24, method: read}
+tags: []

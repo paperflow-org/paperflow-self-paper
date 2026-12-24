@@ -7,5 +7,5 @@ url: "https://arxiv.org/abs/2612.15554"
 accessed: 2026-12-23
 copy: {file: original.pdf, sha256: b9c772616a0e15f708d1cba0fd31f5a0825ed5bbef86d4cd34b522d935072217, text: text.txt, text_sha256: 32a51d23a9c6b6a4f873beecfd6c990c1c81e5d66c1f7e808942b34fa8ca5b08}
 license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
-verified: {status: unverified, by: kun-yu, date: 2026-12-23, method: quote-check}
+verified: {status: verified, by: kun-yu, date: 2026-12-24, method: read}
 tags: []

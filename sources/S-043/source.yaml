@@ -1,0 +1,10 @@
+id: S-043
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Kirgis", "given": "Peter"}, {"family": "Kapoor", "given": "Sayash"}, {"family": "Schwartz", "given": "Andrew"}, {"family": "Rabanser", "given": "Stephan"}, {"family": "Africa", "given": "David"}, {"family": "Voudouris", "given": "Konstantinos"}, {"family": "Nguyen", "given": "Viet"}, {"family": "Pilditch", "given": "Toby"}, {"family": "Dubois", "given": "Magda"}, {"family": "Coppock", "given": "Harry"}, {"family": "Ududec", "given": "Cozmin"}, {"family": "Nadgir", "given": "Nitya"}, {"family": "Orona", "given": "Matilda"}, {"family": "Bayer", "given": "Tilman"}, {"family": "Chan-Sew", "given": "Derrick"}, {"family": "Ling", "given": "Yue"}, {"family": "Shetty", "given": "Abhishek"}, {"family": "Toner", "given": "Helen"}, {"family": "Hadfield", "given": "Gillian"}, {"family": "Lazar", "given": "Seth"}, {"family": "Newman", "given": "Steve"}, {"family": "Tekofsky", "given": "Shoshannah"}, {"family": "Bommasani", "given": "Rishi"}, {"family": "Narayanan", "given": "Arvind"}], "issued": {"date-parts": [[2026, 7, 29]]}, "title": "Can AI agents conduct open-ended AI research? Early evidence from two case studies"}
+url: "https://arxiv.org/abs/2607.27191"
+accessed: 2026-12-24
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

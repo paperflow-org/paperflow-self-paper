@@ -3,9 +3,9 @@ schema_version: "1.0"
 type: document
 status: active
 csl: {"type": "webpage", "author": [{"literal": "NEU DataSpark"}], "issued": {"date-parts": [[2026]]}, "title": "UC-2: Drive a study (Paperflow use case)"}
-url: "https://github.com/paperflow-org/paperflow/blob/63abb674fe41b7ec3f6a99d1319df5c75ccf186c/docs/use-cases/uc-2-driver.md"
-accessed: 2026-12-23
-copy: {file: original.md, sha256: 11a460ee1e44f06f73331092d91ec3c2c8d49bb921fdf374874a4c63aac0029a, text: text.txt, text_sha256: 11a460ee1e44f06f73331092d91ec3c2c8d49bb921fdf374874a4c63aac0029a}
+url: "https://github.com/paperflow-org/paperflow/blob/f054afb9e6f1d370a649de5fc3ca7f86623d9999/docs/use-cases/uc-2-driver.md"
+accessed: 2026-12-24
+copy: {file: original.md, sha256: 4eb11e76e348c09ae6dab6f76e725c23502d20934ac756f552cc893fc39380df, text: text.txt, text_sha256: 4eb11e76e348c09ae6dab6f76e725c23502d20934ac756f552cc893fc39380df}
 license_note: "Apache License 2.0, copyright NEU DataSpark. text.txt is the same Markdown file."
-verified: {status: verified, by: kun-yu, date: 2026-12-23, method: read}
+verified: {status: verified, by: kun-yu, date: 2026-12-24, method: read}
 tags: []

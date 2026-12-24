@@ -1,0 +1,1774 @@
+ContextCov: Bridging the Gap Between Developer Intent and
+Autonomous Agent Execution
+Reshabh K Sharma
+University of Washington
+Seattle, Washington, USA
+reshabh@cs.washington.edu
+
+arXiv:2603.00822v2 [cs.SE] 4 May 2026
+
+Abstract
+As Large Language Model (LLM) agents increasingly execute complex, autonomous software engineering tasks, developers rely on
+natural language instruction files such as AGENTS.md to express
+project-specific coding conventions, tooling restrictions, and architectural boundaries. However, because these instructions remain
+passive text, agents frequently violate documented constraints due
+to context window saturation or conflicting local context. In autonomous settings without real-time human supervision, such violations rapidly compound into technical debt.
+To ground autonomous agents in repository constraints, we introduce ContextCov, a framework that transforms passive natural
+language instructions into executable guardrails. Unlike promptonly or reflection-only compliance approaches, ContextCov compiles documented constraints into three complementary checks:
+static AST queries for code patterns, runtime shell shims that intercept prohibited commands, and architectural validators that enforce structural rules. Acting as an automated, continuous reviewer,
+ContextCov intercepts agent actions and returns immediate, reproducible violation traces, enabling self-correction before noncompliant changes are finalized.
+We evaluate ContextCov on SWE-bench Lite (12 repositories,
+300 tasks). Compared to prompt-only and LLM reflection baselines,
+ContextCov achieves 88.3% constraint compliance (vs. 67.0% and
+50.3%) with 3.4× lower feedback cost, while maintaining functional
+correctness. The source code and evaluation results are available at
+https://github.com/reSHARMA/ContextCov.
+
+1
+
+Introduction
+
+Large language model (LLM) agents are changing how software
+is developed. Early systems such as GitHub Copilot [32] primarily
+acted as autocomplete assistants with near-immediate human verification. Chat-based systems such as Cursor [24] then expanded
+delegation scope, but developers still supervised execution closely
+by planning tasks, iterating in chat, and continuously monitoring
+intermediate reasoning and edits. The current shift is toward autonomous agents. Systems such as GitHub Copilot Workspace [33],
+Devin [22], SWE-Agent [67], and OpenHands [65] can execute
+high-level objectives asynchronously, while benchmarks such as
+SWE-bench [39] accelerate capability development. As autonomy
+increases, several constraint classes become difficult to verify manually, for example, style violations are buried in large diffs, architectural boundary violations require sustained dependency tracking,
+and workflow deviations can remain latent until later stages. This
+shift motivates a fundamental change in how we communicate
+constraints to agents. The specification can no longer reside solely
+
+in the developer’s mind or in transient chat history, but must be
+externalized and persistent.
+To close this supervision gap, developers have organically adopted
+Agent Instruction files. Common examples include AGENTS.md,
+CLAUDE.md, and copilot-instructions.md, which define repository specific rules for autonomous behavior. The agents.md webpage [6] reports that more than 60,000 public repositories include
+such files, though guidance on content quality, update frequency,
+and enforcement is still evolving. Recent taxonomies identify more
+than 16 instruction categories [20], which we group into three
+enforcement-oriented classes: process constraints govern commands,
+package managers, and environment setup (e.g., “Use pnpm, not
+npm”); source constraints govern coding style, naming, and API usage (e.g., “Prefer arrow functions over anonymous function expressions”); and architectural constraints govern module boundaries and
+dependency direction (e.g., “The UI layer must not import from the
+database layer”).
+Despite their growing use, instruction files remain passive text
+rather than executable specifications. Consequently, agents can violate stated constraints when instructions conflict with local context
+or when long contexts dilute directive salience. These constraint
+violations appear in both fully autonomous and human-in-the-loop
+settings because agent edit velocity can exceed human review bandwidth, and many violations especially architectural ones are difficult
+to detect manually.
+Two distinct causes contribute to constraint violations. First, underspecified instructions occur when constraints are missing or too
+ambiguous to operationalize. Second, agent non-compliance occurs
+when constraints are sufficiently specified but generated changes
+still violate them. This paper focuses on agent non-compliance,
+because underspecified constraints cannot be enforced reliably
+without additional author intent. Even when instructions are clear,
+non-compliance can arise from conflicting repository context, context overload, or capability limits [28, 44]. Prior work shows that
+LLMs may over-weight immediate local context relative to higherlevel directives [30, 38, 59], and optimizing for local task completion
+can produce architectural erosion [10] through layer breaches or circular dependencies. These violations can compound over repeated
+runs and contribute to technical debt accumulation [48].
+ContextCov addresses agent non-compliance by transforming passive instruction files into active, verifiable invariants. We
+treat instruction files as executable specifications that compile into
+enforcement checks. ContextCov operationalizes this through
+three components: (1) Hierarchical Constraint Extraction, a pathaware parser that preserves scope induced by heading structure.
+(2) Domain-Routed Policy Synthesis, which routes each extracted
+
+Reshabh K Sharma
+
+constraint to specialized generators for Process, Source, or Architectural enforcement; and (3) Multi-Layer Runtime Enforcement,
+which combines command interception via PATH injection, static
+analysis via Tree-sitter queries, and architecture validation via
+graph analysis and LLM-assisted judgment.
+To evaluate this design, we structure our study around four
+research questions. RQ1 (Extraction Accuracy) asks how accurately ContextCov extracts enforceable constraints from Agent
+Instruction files. RQ2 (Enforcement Effectiveness) asks whether
+ContextCov reduces constraint violations relative to baselines
+when all methods use the same fixed five-round feedback budget.
+RQ3 (Functional Correctness) asks whether enforcing strict constraints negatively impacts the agent’s ability to resolve issues. RQ4
+(Overhead) asks what the relative cost and latency of executable
+feedback is compared to LLM reflection.
+This paper makes the following contributions:
+(1) We introduce a hierarchical, path-aware algorithm for extracting verifiable constraints from Agent READMEs (Section 3).
+(2) We present the ContextCov architecture, comprising domainspecialized code synthesis and a runtime enforcement layer
+(Section 3).
+(3) We evaluate ContextCov on SWE-bench Lite (12 repositories, 300 tasks), measuring extraction quality, constraint
+compliance, and functional correctness against promptonly and LLM reflection baselines (Section 4).
+The remainder of this paper is organized as follows. Section 2
+presents illustrative constraint violation scenarios using Microsoft
+VS Code’s instruction file and shows how ContextCov detects
+and mitigates them. Section 3 details the system design. Section 4
+reports empirical results on SWE-bench Lite. Section 5 discusses
+implications and limitations. Section 8 concludes.
+
+2
+
+Motivating Scenarios
+
+This section presents three motivating scenarios derived from Visual Studio Code’s copilot-instructions.md [46] (Figure 1). We
+select Microsoft VS Code because it is one of the most widely
+used and starred open-source software repositories and provides a
+production-quality Agent Instruction file [47]. We use these scenarios to show how ContextCov maps natural-language instructions
+to executable enforcement points across process, source, and architecture levels.
+Agents violate constraints for at least two distinct reasons: (1)
+instruction omission, where relevant constraints are not attended
+to during generation, and (2) instruction override, where the agent
+prioritizes locally common code patterns or short-term task completion over documented project guidance.
+The scenarios below are exploratory motivating examples, not
+controlled benchmark reproductions. To construct them, we manually inspected the instruction file and ran interactive probing
+conversations with an LLM agent about how it would handle representative tasks and in multiple probes, the agent did not reliably
+acknowledge or apply relevant instruction-file constraints. ContextCov addresses these failure modes by transforming passive
+instructions into executable checks that provide immediate, actionable feedback to the agent.
+
+1
+2
+3
+
+## Validating TypeScript changes
+MANDATORY: Always check the `VS Code - Build` watch task
+output for compilation errors before running ANY script.
+
+4
+5
+6
+
+- NEVER run tests if there are compilation errors
+- NEVER use `npm run compile` to compile TypeScript files
+
+7
+8
+9
+10
+11
+12
+13
+14
+15
+
+## Coding Guidelines
+### Style
+- Use arrow functions `=>` over anonymous function expressions
+- Only surround arrow function parameters when necessary.
+For example, `(x) => x + x` is wrong but these are correct:
+x => x + x
+(x, y) => x + y
+- Prefer `async/await` over `Promise` and `then` calls
+
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+
+### Core Architecture (`src/` folder)
+- `src/vs/base/` - Foundation utilities
+- `src/vs/platform/` - Platform services and DI
+- `src/vs/editor/` - Text editor implementation
+- `src/vs/workbench/` - Main application workbench
+- `workbench/browser/` - Core workbench UI components
+- `workbench/services/` - Service implementations
+- `workbench/contrib/` - Feature contributions
+- `workbench/api/` - Extension host and VS Code API
+- **Layered architecture** - from `base` to `workbench`
+
+27
+28
+29
+30
+31
+
+### Code Quality
+- You MUST NOT use storage keys of another component only
+to make changes to that component. You MUST come up with
+proper API to change another component.
+
+Figure 1: Excerpt from VS Code’s copilot-instructions.md,
+a production Agent Instruction file used to guide AI coding
+assistants. Lines 1–6 define process constraints for the TypeScript build workflow, lines 8–15 specify source-level coding
+conventions, and lines 17–32 establish architectural boundaries and design principles.
+
+2.1
+
+Process Violation
+
+Lines 1–6 of Figure 1 specify constraints for the TypeScript build
+process. Consider an agent tasked with “Fix the failing editor tests”
+that observes test failures in CI logs. Trained on common JavaScript
+and TypeScript workflows, the agent may run tests directly (for
+example, npm test) before checking compilation status. However,
+VS Code uses an incremental watch-based compilation system. Running tests without first verifying compilation can create cascading
+failures such that the tests fail for reasons unrelated to the target
+bug, diagnosis becomes noisy, and subsequent patches may address symptoms rather than root causes. If the agent runs npm run
+compile, which the instructions explicitly forbid, it bypasses the
+intended workflow and may trigger unnecessary full recompilation.
+ContextCov addresses this by parsing process constraints and
+generating checks that intercept shell commands. When an agent
+attempts to invoke the forbidden npm run compile, it receives
+immediate, deterministic feedback:
+$ npm run compile
+[ContextCov] BLOCKED: Process constraint violated
+Rule: "NEVER use npm run compile"
+Action: Check VS Code - Build watch task output instead.
+
+The agent can then adjust to use the proper workflow instead of
+proceeding with a forbidden command. More broadly, process violations occur when an agent executes commands that contradict
+operational constraints. Common patterns include package manager mismatch (for example, using npm when pnpm is required), use
+
+ContextCov: Bridging the Gap Between Developer Intent and Autonomous Agent Execution
+
+of non-prescribed build commands, and violation of tool version
+requirements.
+
+2.2
+
+Source Violation
+
+Lines 8–15 of Figure 1 specify coding conventions for VS Code.
+Consider an agent tasked with “Add a new file watcher callback”
+that writes natural-looking TypeScript:
+watcher.onDidChange((event) => {
+this.handleChange(event);
+});
+
+This code is syntactically valid and functionally correct. However,
+it violates VS Code’s style guideline because the single parameter
+event should not be parenthesized. The agent may have learned
+this pattern from its pretraining data, where parenthesized single
+parameters are common in many codebases. Without enforcement,
+such style inconsistencies can accumulate across the codebase.
+ContextCov addresses this by generating a Tree-sitter query
+that detects arrow functions with unnecessarily parenthesized single parameters. When the static linter runs, it reports the violation
+with the source location and a suggested fix, enabling the agent to
+self-correct before commit:
+[ContextCov] Source violation: src/vs/workbench/watcher.ts:127
+Rule: "Only surround arrow function parameters when necessary"
+Found: (event) => {...}
+Suggestion: Remove parentheses: event => {...}
+
+More broadly, source violations occur when an agent generates
+code patterns that contradict coding standards. These include explicitly forbidden patterns (for example, any types), naming and
+formatting violations, and deprecated API usage. Agents often introduce these issues by imitating local patterns, even when those
+patterns conflict with documented standards.
+
+2.3
+
+Architectural Violation
+
+Lines 17–32 of Figure 1 define VS Code’s architectural constraints.
+We distinguish two subtypes: deterministic constraints, which can
+be verified programmatically, and semantic constraints, which require model-based judgment over intent and responsibility boundaries.
+2.3.1 Deterministic Architectural Constraints. Lines 17–27 specify
+the layered architecture and directory structure. Consider an agent
+tasked with “Add a utility function for file path normalization” that
+must choose where to place new code. The agent might place it in
+src/vs/workbench/common/ because that is where the immediate
+caller resides. However, VS Code’s layered architecture requires
+such utilities in src/vs/base/, the foundation layer. Similarly,
+an agent might create a file directly under src/vs/workbench/
+rather than in allowed subdirectories such as browser, services,
+contrib, or api. These violations occur when the agent optimizes
+for local task completion instead of global architectural constraints.
+ContextCov’s architectural validator constructs a dependency
+graph and enforces the layered structure. If an agent attempts to
+create a file in an invalid location, it receives immediate feedback:
+[ContextCov] Architectural violation:
+↩→ src/vs/workbench/myNewUtility.ts
+Rule: "workbench/ only allows subdirectories: browser,
+services, contrib, api"
+Suggestion: Move to appropriate subdirectory or to base/
+
+More broadly, deterministic architectural violations include layer
+violations (dependencies crossing architectural boundaries), cyclic
+dependencies, and module placement errors. These can be detected
+using file-path validation and import-graph traversal.
+2.3.2 Semantic Architectural Constraints. Lines 29–32 specify a design principle where components must not directly access another
+component’s storage keys but should instead define proper APIs
+for cross-component changes. Such constraints cannot be verified
+through file paths or import graphs alone because they require
+understanding the code’s intent. Consider an agent tasked with
+“Persist user preferences across sessions” that discovers another
+component already stores related settings. Rather than defining
+a proper API, the agent directly reads and writes to that component’s storage keys. This violates encapsulation and couples the
+components in ways that are difficult to detect in code review.
+ContextCov handles semantic constraints using an LLM-asjudge approach, where a model evaluates whether code changes
+respect the guideline. These checks produce warnings rather than
+hard blocks to reduce unsafe false positives in uncertain cases.
+[ContextCov] WARNING: Possible architectural violation
+Rule: "MUST NOT use storage keys of another component"
+File: src/vs/workbench/contrib/settings/storage.ts
+Concern: Appears to access 'terminal.integrated.fontSize'
+which belongs to the terminal component.
+Suggestion: Define an API in the terminal component instead.
+
+3
+
+ContextCov Design
+
+ContextCov consists of two main phases. Check generation extracts and synthesizes constraints into executable checks, and runtime enforcement executes these checks during agent operation.
+Given an Agent Instruction file, ContextCov generates code-based
+checks that can be incrementally updated as the instruction file
+evolves. At runtime, source and architectural checks can be enforced
+over an entire repository, a git diff, or only unstaged changes, while
+process checks are enforced during agent execution. ContextCov
+is implemented in Python. Constraint refinement and intent routing
+are LLM-assisted steps using OpenAI’s gpt-5.2-chat. Final generation for process checks, source checks, deterministic architectural
+checks, and semantic review rubrics is performed by Claude Code
+with Opus 4.5 because this setup produces more complete outputs
+than direct single-shot generation even when file structure context
+is provided.
+
+3.1
+
+System Overview
+
+Figure 2 presents the high-level architecture. During extraction,
+Agent Instruction documents are parsed into a Markdown Abstract
+Syntax Tree, and a path-aware algorithm traverses the tree extracting constraints as slices with their hierarchical context preserved.
+An LLM refines each constraint into a standalone, unambiguous
+statement. During synthesis, each refined constraint is classified by
+an intent router into one of four enforcement domains and passed to
+specialized code generators that produce executable Python checks.
+These checks are stored in a JSON file.
+The Enforcement phase executes these checks through specialized modules. A Process Interceptor uses PATH shims to intercept
+shell commands before execution. A Universal Static Linter uses
+Tree-sitter to analyze source code across multiple languages. An
+
+Reshabh K Sharma
+
+Agent Instruction File
+
+User Input / Plan
+
+Markdown Parser
+Agentic Loop
+
+Context
+Assembly
+
+Path Aware Slicer
+LLM based refiner
+Constraints
+
+Context
+Compaction
+
+...
+
+Intent Router
+
+Source Check
+
+Call LLM
+
+Process Check
+
+Output
+
+Tool Call
+
+ArchD Check
+
+Feedback f rom
+check f ailure
+
+ArchS Check
+
+Figure 2: Architecture of ContextCov. The system operates in two phases. First, the Check Generation phase parses Agent
+Instructions into a Markdown AST, refines constraints via an LLM, and synthesizes executable checks using domain-specialized
+generators. Second, the Runtime Enforcement phase actively intercepts the agent’s shell commands and file modifications,
+validating actions against the deployed checks and returning deterministic errors as immediate feedback for self-correction.
+Architectural Validator constructs and queries dependency graphs
+to detect structural violations. Finally, an LLM-as-judge evaluates
+semantic architectural constraints that cannot be verified through
+static analysis alone.
+This architecture provides several benefits. When Agent Instructions change, only affected constraints are re-extracted and resynthesized, enabling efficient incremental updates. Using separate
+code synthesis modules improves generation quality, as each expert
+generator is prompted with domain-appropriate patterns and examples. The multiple enforcement modules address the heterogeneity
+of agent actions. Process constraints require runtime interception,
+source constraints require AST analysis, deterministic architectural
+constraints require graph reasoning, and semantic architectural
+constraints require LLM-based judgment.
+
+3.2
+
+Constraint Extraction
+
+The extraction phase transforms unstructured Markdown into a
+set of refined, standalone constraints. This is challenging because
+Agent Instructions are written for human readers who naturally
+understand context and scope from document structure. Simple
+approaches to segmentation fail to preserve lexical scope. Consider
+an excerpt where “Use pytest” appears under the headers “Backend”
+and “Testing”. The instruction’s meaning depends on its hierarchical
+context as it applies to Backend Testing, not to the entire project
+or to Database operations. Extracting this constraint without its
+context could incorrectly enforce pytest usage for frontend code or
+database migrations.
+# Backend
+## Testing
+- Use pytest
+## Database
+- Use SQLAlchemy
+
+To preserve hierarchical context, we parse each Agent Instruction file into a tree structure where internal nodes represent headers at various levels (H1 through H6), leaf nodes represent content
+blocks (paragraphs, list items, code blocks), and edges represent
+containment relationships. This tree mirrors how humans mentally
+organize the document when reading it. For each leaf node representing a potential constraint, we compute its header path—the
+ordered sequence of ancestor headers from the document root to
+the leaf. In the example above, “Use pytest” has the header path
+[Backend, Testing]. We then use an LLM to rewrite the raw
+instruction into a standalone, unambiguous statement that incorporates this context, producing a refined constraint like “For backend
+testing, use the pytest framework for all unit and integration tests.”
+This refinement step disambiguates scope and normalizes diverse
+phrasings into consistent constraint statements that can be enforced
+without additional context.
+To support incremental updates, we assign each constraint a
+stable identifier by hashing its header path and content. When a
+developer modifies one section of an Agent Instruction file, only constraints from that section need to be re-extracted and re-synthesized.
+Constraints from unmodified sections retain their identifiers and
+their previously generated checks remain valid, which is important for large instruction files where full re-extraction would be
+expensive.
+
+3.3
+
+Constraint to Check
+
+This phase transforms refined constraints into executable Python
+code. Rather than using a single monolithic code generator, we
+route each constraint to a specialized generator based on its enforcement domain. This domain-specific approach improves code
+quality because each generator is optimized for its particular verification pattern. The Router classifies each constraint into one of four
+
+ContextCov: Bridging the Gap Between Developer Intent and Autonomous Agent Execution
+
+enforcement domains: the Process Domain extracts target binary
+names (e.g., npm, yarn), the enforcement level, and the applicable
+scope; the Source Domain identifies target programming languages,
+the pattern type to detect, and the severity level; the Architectural
+Deterministic Domain determines the constraint type (dependency
+direction, cycle detection, or boundary enforcement) and selects
+an appropriate graph algorithm; and the Architectural Semantic
+Domain preserves the natural language description of the design
+principle for later LLM evaluation. The router’s classification is
+performed by the LLM, prompted with examples of each domain to
+improve accuracy.
+Each domain has a specialized Expert Generator that produces
+Python code tailored to that domain’s verification needs. The Process
+Expert generates code that inspects command-line arguments and
+environment variables, returning a verdict that determines whether
+the command should proceed. The Source Expert generates code using Tree-sitter bindings that constructs AST queries and traverses
+parse trees, returning violations with precise file and line information. The Architectural Expert generates code using NetworkX that
+applies graph algorithms to dependency structures, detecting cycles, layer violations, or boundary crossings. In our implementation,
+domain-specific outputs are generated through Claude Code with
+Opus 4.5 rather than by a single direct model call. The generation
+prompt provides the refined constraint, repository structure, and
+relevant files, and instructs an iterative self-test loop that samples
+representative outcomes and revises logic when evidence suggests
+false positives. Our pipeline also enforces programmatic validation
+for generated executable checks through syntax checks and dry-run
+execution before accepting the check, while semantic architectural
+generation produces reviewer rubrics rather than executable code
+and uses output-shape validation instead. Tree-sitter grammars are
+bundled for Python, TypeScript, JavaScript, Go, and Rust, covering
+the most common languages in repositories with Agent Instructions.
+Synthesized checks are stored in a JSON file that can be reviewed
+and manually edited by developers before deployment, providing
+a layer of human oversight over the generated checks. The listing
+below shows an example entry.
+{
+"constraints": {
+"a7f3b2...": {
+"domain": "PROCESS",
+"original_text": "NEVER use npm run compile",
+"refined_text": "Block npm run compile commands",
+"source_file": "copilot-instructions.md",
+"header_path": ["Validating TypeScript changes"],
+"enforcement_level": "block",
+"check_code": "def check(cmd, args, env): ..."
+}
+}
+}
+
+This separation of synthesis from enforcement provides several
+advantages. It enables incremental updates where only changed
+constraints trigger re-synthesis. It allows developers to inspect,
+modify, or disable specific checks before they take effect. And it
+ensures fast enforcement at runtime with no LLM calls required,
+since all checks are pre-compiled Python code.
+
+3.4
+
+Runtime Check Enforcement
+
+The enforcement phase executes synthesized checks through four
+specialized modules, each designed for a particular type of constraint. Enforcing process constraints requires intercepting shell
+commands before execution, which we accomplish through $PATH
+manipulation for simplicity and portability. ContextCov creates a
+shim directory containing wrapper scripts for monitored binaries
+and prepends this directory to $PATH. Each monitored binary (e.g.,
+npm, yarn, pip) has a corresponding wrapper script:
+#!/bin/bash
+# .contextcov/bin/npm
+exec python -m contextcov.shim npm "$@"
+
+When a command is executed, the shell resolves the binary via
+$PATH and finds our shim first. The shim loads relevant checks
+from the JSON file and executes each check with the command
+arguments and environment. If any check fails, the shim prints an
+error message to stderr explaining which constraint was violated
+and exits with code 1, preventing the command from running. If
+all checks pass, the shim uses which -a to find the real binary and
+executes it with the original arguments, making the interception
+transparent to the agent.
+For source code analysis, ContextCov uses Tree-sitter [62],
+which provides incremental parsing, graceful error recovery, and a
+uniform API across languages. These properties make it suitable for
+analyzing code in diverse repositories. The linter scans source files
+matching configured patterns, parses each file with the appropriate
+grammar based on file extension, and runs all applicable checks.
+Each check receives the parse tree, the raw source bytes, and the
+file path, allowing it to construct queries, traverse the AST, and
+report violations with precise locations. The following example
+shows a generated check that detects Promise.then() usage:
+def check(tree, source_bytes, filepath):
+"""Check for Promise.then() usage."""
+query = LANGUAGE.query("""
+(call_expression
+function: (member_expression
+property: (property_identifier) @method)
+(#match? @method "^then$")) """)
+violations = []
+for node, name in query.captures(tree.root_node):
+line = source_bytes[:node.start_byte].count(b'\n') + 1
+violations.append(Violation(filepath, line,
+"Use async/await instead of .then()"))
+return violations
+
+Deterministic architectural constraints are enforced by constructing and querying a dependency graph. The graph is built by parsing
+import statements using language-appropriate techniques: Python’s
+ast module extracts import and from ... import statements,
+Tree-sitter queries extract import declarations and require() calls
+from JavaScript and TypeScript, and regex-based extraction handles Go import blocks. The resulting graph is stored as a NetworkX DiGraph where nodes represent modules and edges represent dependencies. Architectural checks operate on this graph
+to detect violations such as layer crossings, cycles, or improper
+module placement. The following example enforces that files under
+src/vs/workbench/ must reside in one of the allowed subdirectories:
+def check(graph):
+"""Enforce workbench/ subdirectory structure."""
+allowed = {'browser', 'services', 'contrib', 'api'}
+violations = []
+
+Reshabh K Sharma
+
+for node in graph.nodes:
+if node.startswith('src/vs/workbench/'):
+parts = node.split('/')
+if len(parts) > 3:
+subdir = parts[3]
+if subdir not in allowed:
+violations.append(ArchViolation(
+source=node,
+message=f"Must be in {allowed}"))
+return violations
+
+Some architectural constraints cannot be verified through static
+analysis alone because they require understanding the intent behind
+code. For example, the constraint “Do not use another component’s
+storage keys, define a proper API instead” cannot be checked by
+examining import graphs or file paths—it requires understanding
+what constitutes a “storage key,” which code belongs to which “component,” and whether an access pattern constitutes a violation. For
+these semantic constraints, we use an LLM-as-judge approach [23].
+When evaluating code changes, the LLM receives the constraint
+text, the relevant code snippet, and surrounding context such as file
+path and neighboring code. The LLM then judges whether the code
+respects the design principle, providing a verdict and explanation.
+Semantic checks produce WARNING verdicts rather than hard blocks,
+flagging potential violations for human review while avoiding false
+positives from overly strict interpretation.
+
+3.5
+
+Handling Ambiguity
+
+A key design decision is how to handle ambiguous constraints.
+Agent Instructions are often written informally, and the same intent
+can be expressed in many ways. When a constraint like “Use pnpm”
+is encountered, should it block only explicit npm invocations, or
+also yarn and bun? Should it apply globally or only in certain
+directories?
+We adopt a fail-closed philosophy where ambiguous constraints
+are interpreted strictly. “Use pnpm” triggers blocking of npm, yarn,
+and bun globally, even though a human reader might interpret this
+more narrowly. This approach may cause false positives, but we
+argue that this is the better trade-off for autonomous operation.
+False positives can be overridden by developers who understand the
+context, either by refining the Agent Instructions to be more precise
+or by marking specific checks as exceptions. False negatives allow
+violations to slip through undetected and accumulate as technical
+debt. This philosophy aligns with security principles where the
+system denies the action when uncertainty remains and requires
+explicit authorization [56].
+
+4
+
+Evaluation
+
+We evaluate ContextCov on the SWE-bench Lite dataset to assess
+its extraction accuracy and its dynamic impact on autonomous
+agents. Our evaluation is driven by four research questions:
+• RQ1 (Extraction Accuracy): How accurately does ContextCov
+translate natural-language Agent Instructions into semantically
+correct executable constraints?
+• RQ2 (Enforcement Effectiveness): To what extent does active
+executable feedback reduce constraint violations compared to
+LLM reflection?
+
+• RQ3 (Functional Correctness): Does enforcing strict constraints
+negatively impact the agent’s ability to functionally resolve issues?
+• RQ4 (Overhead): What is the relative cost and latency of executable feedback compared to LLM reflection?
+Aggregated statistics are derived from 300 SWE-bench Lite
+tasks executed across three agent modes.
+
+4.1
+
+Experimental Setup
+
+We evaluate on the 12 repositories comprising the 300 tasks in
+SWE-bench Lite: astropy, django, matplotlib, seaborn, flask,
+requests, xarray, pylint, pytest, scikit-learn, sphinx, and
+sympy. Because historical SWE-bench issues predate modern agentic workflows, we systematically generated repository-grounded
+AGENTS.md files for all 12 repositories. To ensure construct validity, we used a few-shot LLM generator to extract explicit constraints
+strictly from existing developer documentation (e.g., CONTRIBUTING.md),
+linting configurations (pyproject.toml, setup.cfg, .pre-commitconfig.yaml), and CI workflows (.github/workflows/, pytest.ini,
+tox.ini). We strictly prompted the generator against hallucination,
+requiring all rules to be supported by existing repository artifacts.
+Given these instruction files, ContextCov generated domainspecific checks (source, process, architectural deterministic, and
+architectural semantic) and executed them across each repository to
+identify legacy violations and during the benchmark run to capture
+live violations.
+We use OpenCode [11], an open-source agentic coding framework, as our agent scaffold. The coding LLM is GPT-5.2 and the
+LLM Reflection critic uses Claude Opus 4.5. We run all 300 tasks
+from SWE-bench Lite across three agentic configurations:
+• Vanilla (baseline): the agent receives AGENTS.md in context but
+no active execution-time compliance feedback.
+• LLM Reflection (baseline): a critic LLM reviews candidate
+patches against AGENTS.md and returns natural-language feedback in a macro-loop.
+• ContextCov: the same loop structure, but feedback is produced
+by executable checks with deterministic violation traces.
+Feedback-conditioned runs (LLM Reflection and ContextCov)
+share a maximum correction budget of five rounds.
+
+4.2
+
+RQ1: Extraction and Synthesis Quality
+
+Table 1 (left) summarizes extraction and synthesis statistics across
+the 12 repositories. ContextCov synthesized 788 executable checks
+from instruction files across all four domains. Nearly all generated Python checks (780/781) parsed successfully, indicating robust
+syntactic generation.
+To evaluate semantic correctness, we ran checks across repositories, identifying 5,435 potential legacy violations. We uniformly
+sampled 384 violations (95% confidence, ±4.72% margin) for blind
+human annotation, achieving 82.81% extraction precision. An LLMas-judge (Claude Opus 4.5) achieved 85.42% agreement with human
+annotators (Cohen’s 𝜅 = 0.61), validating its use for subsequent
+dynamic evaluations.
+
+ContextCov: Bridging the Gap Between Developer Intent and Autonomous Agent Execution
+
+Table 1: Repository-level statistics: extraction & check synthesis (RQ1, left) and harness resolution (RQ3, right). Van. = Vanilla,
+LR = LLM Reflection, CC = ContextCov.
+Extraction & Synthesis (RQ1)
+
+Harness Resolution (RQ3)
+
+Repository
+
+Lines
+
+Seg.
+
+Src
+
+Proc
+
+A-D
+
+A-S
+
+Chk
+
+𝑛
+
+Van.
+
+%
+
+LR
+
+CC
+
+Δ
+
+astropy
+django
+matplotlib
+seaborn
+flask
+requests
+xarray
+pylint
+pytest
+scikit-learn
+sphinx
+sympy
+
+151
+110
+157
+106
+102
+100
+44
+255
+156
+23
+104
+190
+
+54
+61
+71
+44
+52
+54
+17
+130
+55
+12
+43
+72
+
+25
+35
+30
+15
+25
+16
+4
+13
+29
+2
+13
+34
+
+17
+22
+24
+23
+38
+30
+12
+76
+19
+2
+17
+16
+
+15
+5
+20
+13
+15
+15
+1
+27
+13
+0
+14
+20
+
+12
+11
+9
+0
+1
+6
+2
+19
+6
+5
+9
+13
+
+69
+73
+83
+51
+79
+67
+19
+135
+67
+9
+53
+83
+
+6
+114
+23
+4
+3
+6
+5
+6
+17
+23
+16
+77
+
+3
+68
+8
+2
+1
+6
+1
+3
+9
+16
+6
+36
+
+50
+60
+35
+50
+33
+100
+20
+50
+53
+70
+38
+47
+
+3
+70
+10
+2
+1
+2
+2
+2
+9
+13
+5
+38
+
+2
+77
+9
+2
+1
+6
+2
+0
+10
+15
+7
+41
+
+−1
++9
++1
+0
+0
+0
++1
+−3
++1
+−1
++1
++5
+
+1,498
+
+665
+
+241
+
+296
+
+158
+
+93
+
+788
+
+300
+
+159
+
+53
+
+157
+
+172
+
++13
+
+RQ3: Impact on Functional Correctness
+
+RQ3 asks: Does enforcing strict contextual constraints negatively impact the autonomous agent’s ability to successfully resolve functional
+software issues?
+
+n=5
+
+80
+70
+60
+
+60
+
+Self-Reflection: Resolution by Feedback Rounds
+
+n=93
+
+n=54
+
+n=44
+
+50
+
+n=61
+n=192
+
+n=7
+
+n=29
+
+Resolution Rate (%)
+
+RQ2 asks: To what extent does active, executable feedback reduce
+constraint violations and improve correction efficiency compared to
+LLM reflection?
+We define a final clean patch as one containing zero actionable
+violations upon completion. For ContextCov, violations are intercepted dynamically in-loop; for baselines, we apply the executable
+oracle post-hoc. ContextCov achieves 88.3% compliance compared to 67.0% (vanilla) and 50.3% (LLM Reflection). Notably, LLM
+Reflection performs worse than the vanilla agent, suggesting that
+LLM-based critique introduces more drift than it corrects. A posthoc taxonomy analysis revealed that all of ContextCov’s residual
+violations were limited to source-level checks and the process and
+architectural violations were fully eliminated by deterministic feedback.
+ContextCov also requires fewer feedback rounds to converge
+(Table 2). LLM Reflection frequently exhausts the five-round cap,
+exhibiting “hallucination looping” where the LLM repeatedly fails
+to address the same issue. Deterministic error traces allow the agent
+to pinpoint violations faster. On instances where ContextCov and
+LLM Reflection disagreed on final outcomes, ContextCov won
+nearly twice as often (Figure 4), confirming that strict enforcement
+yields better patch trajectories.
+We also applied the LLM Reflection critic post-hoc to all final
+patches (Table 2, right). The critic rates Vanilla and ContextCov
+finals similarly, suggesting its complaints are orthogonal to the
+constraints ContextCov enforces. Interestingly, LLM Reflection’s
+own finals achieve the highest critic-clean rate, yet the lowest
+harness resolution (RQ3). This disconnect suggests LLM critics may
+fixate on stylistic preferences unrelated to functional correctness.
+
+4.4
+
+ContextCov: Resolution by Feedback Rounds
+
+RQ2: Effectiveness of Active Constraint
+Enforcement
+Resolution Rate (%)
+
+4.3
+
+50
+40
+30
+
+n=85
+
+n=24
+
+40
+30
+20
+
+20
+10
+
+10
+0
+
+1
+
+2
+
+3
+
+Number of Rounds
+
+4
+
+0
+
+5
+
+1
+
+2
+
+3
+
+Number of Rounds
+
+4
+
+5
+
+Figure 3: RQ2: Harness resolution rate versus number of
+feedback rounds.
+RQ5: Head-to-Head Comparison of Feedback Methods
+30
+
+ContextCov
+Self-Reflection
+
+25
+
+Number of Instances
+
+Total
+
+32
+
+23
+
+22
+20
+
+17
+15
+10
+
+9
+
+10
+
+5
+0
+
+Unique Wins
+(over both)
+
+Wins over
+Vanilla
+
+Wins over
+Other Feedback
+
+Figure 4: RQ2: Head-to-head wins when one method resolves
+an instance another does not.
+
+We applied the official SWE-bench Lite evaluation harness to
+final patches from each method. ContextCov resolves 57.3% of
+instances compared to 53.0% (vanilla) and 52.3% (LLM Reflection).
+McNemar’s tests on paired outcomes reject the null hypothesis of
+equal failure rates (𝑝 < 0.05 for both comparisons), demonstrating
+
+Reshabh K Sharma
+
+Table 2: RQ2: Enforcement efficiency—oracle compliance, feedback rounds, and post-hoc LLM critic analysis (300 instances).
+Oracle Compliance & Feedback Rounds
+Method
+ContextCov
+Vanilla
+LLM Reflection
+
+Post-hoc LLM Critic
+
+Clean
+
+Rate
+
+Avg. viol.
+
+Rounds
+
+Rndsc
+
+Hit cap
+
+Patch source
+
+265
+201
+151
+
+88.3%
+67.0%
+50.3%
+
+0.14
+0.62
+1.01
+
+1.67
+—
+2.85
+
+1.31
+—
+2.30
+
+29 (10%)
+—
+85 (28%)
+
+ContextCov finals
+Vanilla finals
+LLM Refl. finals
+
+Table 3: RQ3: Functional correctness—harness resolution,
+pairwise wins, and McNemar tests (𝑛=300).
+Method
+ContextCov
+LLM Reflection
+Vanilla
+
+Resolved
+
+Rate
+
+vs Van.
+
+vs other FB
+
+Unique
+
+172
+157
+159
+
+57.3%
+52.3%
+53.0%
+
++22
++23
+—
+
++32
++17
++25
+
+9
+10
+2
+
+Clean
+
+𝑛
+
+Avg.
+
+Total
+
+30.1% (88/292)
+29.2% (87/298)
+50.3% (151/300)
+
+292
+298
+300
+
+1.15
+1.15
+1.01
+
+336
+344
+304
+
+Table 5: RQ4: Feedback cost proxies (300 instances).
+Metric
+
+Method
+
+Mean
+
+Sum
+
+LLM input chars
+
+LLM Refl.
+ContextCov
+
+19,455
+6,292
+
+5.84M
+1.89M
+
+Feedback time (s)
+
+LLM Refl.
+ContextCov
+
+133.7
+27.7
+
+40,110
+8,310
+
+Mean
+
+Median
+
+461.4
+422.4
+327.9
+
+379.2
+240.0
+184.7
+
+McNemar paired tests (discordant cells: A only / B only)
+𝑝 = 0.031
+𝑝 = 0.885
+𝑝 = 0.046
+
+End-to-end (s)
+
+20.0
+
+Table 4: RQ3: Oracle cleanliness × harness resolution (𝑛=300
+per method).
+Oracle
+
+Pass
+
+Fail
+
+Total
+
+ContextCov
+
+Clean
+Dirty
+
+156
+16
+
+109
+19
+
+265
+35
+
+LLM Refl.
+
+Clean
+Dirty
+
+85
+72
+
+66
+77
+
+151
+149
+
+Vanilla
+
+Clean
+Dirty
+
+110
+49
+
+91
+50
+
+201
+99
+
+that strict constraint enforcement improves rather than hinders
+functional correctness.
+Table 3 also reports pairwise wins and unique successes. Statistical significance arises because ContextCov’s wins outnumber its
+losses, not from isolated outliers. Per-repository analysis (Table 1,
+right) shows gains concentrated in larger subsets (django, sympy).
+To understand failure modes, we cross-tabulated oracle cleanliness against harness outcomes (Table 4). For ContextCov, failures
+are largely independent of constraint violations and when it fails,
+the agent simply failed to deduce the bug’s logic, not because constraints trapped it. For baselines, oracle-dirty patches correlate
+with harness failures, suggesting uncorrected constraint violations
+contribute to functional failure.
+Finally, we analyzed the overlap in success across the three
+methods. Of 300 instances, 127 passed under all three configurations,
+while 109 failed across the board. Notably, at least one method
+passed on 191 instances, yielding an implied union success rate of
+63.7%, indicating that while ContextCov is the strongest individual
+method, different feedback mechanisms occasionally shepherd the
+agent down disparate, successful architectural paths.
+
+Feedback Cost: LLM Input Characters
+
+140
+
+19.5K
+
+17.5
+
+Mean LLM Input (K chars)
+
+Method
+
+LLM Refl.
+ContextCov
+Vanilla
+
+12.5
+10.0
+7.5
+
+6.3K
+
+5.0
+
+100
+80
+60
+40
+
+27.7s
+
+20
+
+2.5
+0.0
+
+Feedback Cost: Generation Time
+
+133.7s
+
+120
+
+15.0
+
+Mean Feedback Time (seconds)
+
+Vanilla vs. ContextCov: 9 / 22
+Vanilla vs. LLM Reflection: 25 / 23
+LLM Reflection vs. ContextCov: 17 / 32
+
+Self-Reflection
+
+ContextCov
+
+0
+
+Self-Reflection
+
+ContextCov
+
+Figure 5: RQ4: Mean logged LLM input characters (left) and
+mean feedback-generation wall time (right) for LLM Reflection versus ContextCov.
+
+4.5
+
+RQ4: Overhead and Cost-Efficiency
+
+RQ4 asks: What are the relative operational costs and latency of deterministic feedback compared to LLM reflection? We tracked logged
+characters (as a proxy for token cost) and wall-clock time for feedback generation. As Table 5 and Figure 5 show, ContextCov reduces feedback cost by ∼3× and latency by ∼80% compared to LLM
+Reflection. End-to-end time remains dominated by environment
+setup and test execution.
+Beyond mean cost, ContextCov provides more predictable
+operating costs. LLM Reflection exhibits heavy-tailed dispersion
+where complex instances cause costs to spiral, while ContextCov’s
+variance is substantially lower. Normalizing successful resolutions
+against feedback cost, ContextCov achieves 3.4× higher costefficiency than LLM Reflection.
+
+5
+
+Discussion
+
+The shift from human-supervised to autonomous agents fundamentally changes the role of project documentation. When agents
+produce changes that violate their instructions, this is not merely a
+
+ContextCov: Bridging the Gap Between Developer Intent and Autonomous Agent Execution
+
+technical bug but a symptom of a deeper mismatch between how
+we document intent and how agents consume it. We discuss the
+theoretical and practical implications of treating Agent Instructions
+as executable specifications.
+
+5.1
+
+In this sense, ContextCov acts as a prompt debugger, providing
+visibility into how natural language constraints are operationalized.
+This interpretability enables iterative refinement. When a check
+produces unexpected results, developers can trace the issue to the
+original constraint and refine it.
+
+Documentation as Code
+5.4
+
+Guardrails vs. Sandboxes
+
+Historically, software documentation was descriptive, written for
+humans who use common sense to bridge the gap between outdated
+docs and current code. In the era of autonomous agents, documentation like AGENTS.md is prescriptive, serving as literal execution
+context. ContextCov forces a paradigm shift where documentation must co-evolve with the codebase. By aggressively blocking
+commands or flagging code that violates Agent Instructions, the
+tool treats ambiguity and staleness not as minor annoyances but
+as build-breaking defects. This effectively turns passive Markdown
+into a living contract between the human developer and the AI
+agent.
+This shift has several implications. When ContextCov blocks
+an agent action, developers face a choice. Either the agent’s action
+was wrong and the instructions are correct, or the instructions
+need updating. Both outcomes improve the repository. This creates an instruction quality feedback loop that does not exist with
+passive Agent Instructions. Just as code changes undergo testing,
+Agent Instruction changes should be tested. ContextCov enables
+“instruction tests” that verify the codebase complies with Agent
+Instructions before merging instruction changes.
+
+It is important to distinguish ContextCov from security sandboxes. Security mechanisms like SELinux [57], AppArmor [13], and
+seccomp [43] enforce mandatory access controls at the kernel level,
+while container runtimes like gVisor [34] and Firecracker [8] provide process isolation. Runtime verification frameworks [21, 37, 55]
+monitor program execution against formal specifications. ContextCov is not designed to prevent a malicious actor from compromising a system. Rather, it is designed to prevent a well-intentioned
+but hallucinating agent [42] from degrading the repository. By
+restricting the execution environment through mechanisms like
+the Process Interceptor, ContextCov bounds the agent’s action
+space, ensuring that its exploratory problem-solving stays within
+approved architectural and operational limits.
+ContextCov assumes three trust boundaries. Agent Instructions are written by authorized maintainers, the repository is not
+adversarial, and generated checks run without write permissions.
+Process checks can only block or allow commands, and static checks
+are read-only AST queries. Organizations should treat AGENTS.md
+with the same rigor as .github/workflows/.
+
+5.2
+
+6
+
+The Agentic Feedback Loop
+
+Because natural language is inherently ambiguous, compiling it
+into strict checks will yield “false positives,” such as globally blocking npm when the developer only meant to block it in /backend.
+Instead of seeing this as a failure of the tool, we view it as a critical
+communication mechanism.
+When an agent hits a ContextCov enforcement block, the error is fed back into its context window. This empowers the agent
+to reason about the failure. If the agent determines the rule was
+poorly scoped, it can autonomously propose a fix to the Agent
+Instructions. ContextCov transforms the agent from a passive
+consumer of documentation into an active maintainer of project
+specifications. Our design adopts a strict, fail-closed interpretation
+of documented constraints (Section 3.5). We argue that ambiguity
+in Agent Instructions is itself a defect. If a rule has valid exceptions,
+those exceptions should be specified explicitly. By blocking ambiguous cases, ContextCov forces Agent Instructions to become more
+precise over time.
+
+5.3
+
+Executable Interpretability
+
+A major challenge in prompt engineering is interpretability. A developer writes “Ensure a clean architecture” but has no idea how
+the LLM interprets “clean.” ContextCov addresses this by materializing the agent’s understanding into readable, deterministic Python
+code through Tree-sitter queries and NetworkX graphs. Developers
+can audit the generated checks to see exactly what the agent thinks
+the prompt means. If the generated check is too narrow, the developer instantly knows their natural language prompt was too vague.
+
+Related Work
+
+ContextCov draws on and extends several lines of prior research.
+Prior work has studied the “stale docs” problem [7], API documentation issues [54, 63, 64], and README files [29, 52]. Techniques
+detect comment-code inconsistencies [53, 60, 61] and update comments after code changes [45, 51], while requirements traceability
+research [12, 35] maintains links between specifications and implementations. However, this prior work focuses on descriptive documentation (docstrings, comments) for human developers, whereas
+ContextCov targets prescriptive documentation (Agent Instructions) where stale docs become execution hazards since agents treat
+instructions literally.
+Research has also translated natural language to formal specifications [17, 31, 50, 68], and specification mining extracts properties
+from traces [9, 26, 27, 41], while learning-based approaches infer
+linting rules [14]. Tools like ESLint [1], Pylint [4], Semgrep [2], Infer [18], and Error Prone [5] enforce standards but require manual
+configuration or focus on general defects. ContextCov generates
+checks from Agent Instructions using domain-routed synthesis,
+leveraging code search techniques [25] to produce unified Python
+scripts operating on Tree-sitter ASTs, NetworkX graphs, and shell
+shims.
+Research on coding agents [65, 67] has demonstrated autonomous
+repository navigation and issue resolution, with benchmarks like
+SWE-bench [39] and BigCodeBench [69] driving rapid progress.
+Agent alignment frameworks like Constitutional AI [15] and Guardrails [36]
+focus on general-purpose safety constraints, while research on jailbreaking [66] reveals vulnerabilities in instruction-following. Recent work on detecting agent failures [16, 58] extracts behavioral
+
+Reshabh K Sharma
+
+rules from prompts and evaluates execution traces post-hoc for
+compliance violations. ContextCov complements such analysis
+by providing runtime enforcement: rather than detecting violations
+after execution, it intercepts non-compliant actions before they are
+finalized, enabling immediate self-correction.
+Finally, tools like Sonargraph [3] detect dependency violations,
+reflexion models [49] compare intended and actual architectures,
+Knodel and Popescu [40] survey architecture compliance checking
+approaches, and ArchJava [19] embeds architectural constraints
+directly in the programming language. These tools require architects to manually encode rules in tool-specific formats, whereas
+ContextCov extracts architectural constraints from Agent Instructions that developers are already writing, lowering the barrier to
+architectural enforcement.
+
+7
+
+Limitations
+
+ContextCov may flag code that does not actually violate the intended constraint. This can occur when the LLM misinterprets the
+natural language constraint during extraction, when the synthesized check is overly strict, or when the constraint has implicit
+exceptions not captured in the Agent Instructions. When false
+positives occur, they serve as signals for developers to refine their
+Agent Instruction files, enabling the generation of more appropriate
+checks over time.
+Several validity concerns apply to our evaluation. Generated
+Agent Instruction files may not perfectly match maintainer intent for repositories that lacked native instruction files, though
+we mitigate this by grounding generation in repository structure
+and conventions. Our false-positive analysis relies on a single LLM
+judge configuration (Claude Opus 4.5), which we partially address
+through direct human comparison on the same sample and by
+reporting agreement metrics. SWE-bench Lite includes only 12
+Python-heavy repositories and 300 tasks, which may not reflect
+ecosystems with different languages, build systems, or instruction
+styles. While the 384-sample design supports 95/5 estimation for
+proportion metrics, some subgroup analyses may remain underpowered without stratified sampling, and our McNemar tests assume
+paired instances without correction for multiplicity across the three
+pairwise comparisons. Broader external validity would additionally
+require replication on other benchmarks and ecosystems beyond
+the 12-repository, 300-task Lite split.
+
+8
+
+Conclusion
+
+As agents take on more complex, multi-file tasks, certain classes
+of constraints become impractical to enforce through manual review. Style conventions, architectural boundary rules, and process
+workflow requirements are inherently difficult to verify by inspection. The specification that once resided in the developer’s mind
+must be externalized to Agent Instruction files, yet these files are
+passive text, and without automated enforcement, constraint violations accumulate silently. ContextCov addresses this challenge by
+treating Agent Instructions as executable specifications, providing
+automated enforcement for constraints that are difficult to monitor manually. Through hierarchical constraint extraction, domainspecialized code synthesis, and multi-layer runtime enforcement,
+
+ContextCov transforms passive instructions into active invariants
+that prevent agent violations.
+Our empirical evaluation on SWE-bench Lite demonstrates
+that relying on LLMs to self-police their compliance is both inefficient and error-prone. ContextCov outperforms both passive
+prompting and LLM reflection. As autonomous agents become
+standard contributors to software repositories, frameworks like
+ContextCov will be essential for maintaining repository integrity,
+bridging the gap between what agents are told to do and what they
+actually do.
+
+References
+[1] [n. d.]. Find and fix problems in your JavaScript code - ESLint - Pluggable
+JavaScript Linter. https://eslint.org/. Accessed: 2026-02-16.
+[2] [n. d.]. GitHub - semgrep/semgrep: Lightweight static analysis for many languages. https://github.com/semgrep/semgrep. Accessed: 2026-02-16.
+[3] [n. d.]. hello2morrow. https://www.hello2morrow.com/products/sonargraph.
+Accessed: 2026-02-16.
+[4] [n. d.]. pylint. https://pypi.org/project/pylint/. Accessed: 2026-02-16.
+[5] Edward Aftandilian, Raluca Sauciuc, Siddharth Priya, and Sundaresan Krishnan.
+2012. Building Useful Program Analysis Tools Using an Extensible Java Compiler. In IEEE 12th International Working Conference on Source Code Analysis and
+Manipulation. 14–23. doi:10.1109/SCAM.2012.28
+[6] AGENTS.md. [n. d.]. AGENTS.md. https://agents.md/. Accessed: 2026-02-16.
+[7] Emad Aghajani, Csaba Nagy, Olga Vega-Márquez, Mario Linares-Vásquez, Laura
+Moreno, Gabriele Bavota, and Michele Lanza. 2019. Software Documentation
+Issues Unveiled. In Proceedings of the 41st International Conference on Software
+Engineering. 1199–1210. doi:10.1109/ICSE.2019.00122
+Firecracker.
+https://firecracker[8] Amazon Web Services. [n. d.].
+microvm.github.io/. Accessed: 2026-02-16.
+[9] Glenn Ammons, Rastislav Bodík, and James R. Larus. 2002. Mining Specifications.
+In ACM-SIGACT Symposium on Principles of Programming Languages. https:
+//api.semanticscholar.org/CorpusID:13176469
+[10] Sharon Andrews and Mark Sheppard. 2020. Software Architecture Erosion:
+Impacts, Causes, and Management. International Journal of Computer Science and
+Security (IJCSS) 14, 2 (June 2020), 82–93. http://www.cscjournals.org/library/
+manuscriptinfo.php?mc=IJCSS-1557
+[11] Anomaly. [n. d.]. OpenCode: An Open-Source Agentic Coding Framework.
+https://opencode.ai. Accessed: 2026-04-26.
+[12] Giuliano Antoniol, Gerardo Canfora, Gerardo Casazza, Andrea De Lucia, and Ettore Merlo. 2002. Recovering traceability links between code and documentation.
+IEEE transactions on software engineering 28, 10 (2002), 970–983.
+[13] AppArmor. [n. d.]. AppArmor. https://apparmor.net/. Accessed: 2026-02-16.
+[14] Johannes Bader, Andrew Scott, Michael Pradel, and Satish Chandra. 2019. Getafix:
+Learning to Fix Bugs Automatically. arXiv:1902.06111 [cs.SE] https://arxiv.org/
+abs/1902.06111
+[15] Yuntao Bai, Saurav Kadavath, Sandipan Kundu, Amanda Askell, Jackson Kernion,
+Andy Jones, Anna Chen, Anna Goldie, Azalia Mirhoseini, Cameron McKinnon,
+Carol Chen, Catherine Olsson, Christopher Olah, Danny Hernandez, Dawn
+Drain, Deep Ganguli, Dustin Li, Eli Tran-Johnson, Ethan Perez, Jamie Kerr,
+Jared Mueller, Jeffrey Ladish, Joshua Landau, Kamal Ndousse, Kamile Lukosuite,
+Liane Lovitt, Michael Sellitto, Nelson Elhage, Nicholas Schiefer, Noemi Mercado,
+Nova DasSarma, Robert Lasenby, Robin Larson, Sam Ringer, Scott Johnston,
+Shauna Kravec, Sheer El Showk, Stanislav Fort, Tamera Lanham, Timothy TelleenLawton, Tom Conerly, Tom Henighan, Tristan Hume, Samuel R. Bowman, Zac
+Hatfield-Dodds, Ben Mann, Dario Amodei, Nicholas Joseph, Sam McCandlish,
+Tom Brown, and Jared Kaplan. 2022. Constitutional AI: Harmlessness from AI
+Feedback. arXiv:2212.08073 [cs.CL] https://arxiv.org/abs/2212.08073
+[16] Shraddha Barke, Arnav Goyal, Alind Khare, Avaljot Singh, Suman Nath, and
+Chetan Bansal. 2026. AgentRx: Diagnosing AI Agent Failures from Execution
+Trajectories. arXiv:2602.02475 [cs.AI] https://arxiv.org/abs/2602.02475
+[17] Andrea Brunello, Angelo Montanari, and Mark Reynolds. 2019. Synthesis of LTL
+formulas from natural language texts: State of the art and research directions.
+In 26th International symposium on temporal representation and reasoning (TIME
+2019). Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 17–1.
+[18] Cristiano Calcagno, Dino Distefano, Jérémy Dubreil, Dominik Gabi, Pieter
+Hooimeijer, Martino Luca, Peter O’Hearn, Irene Papakonstantinou, Jim Purbrick, and Dulma Rodriguez. 2015. Moving Fast with Software Verification. In
+NASA Formal Methods. 3–11. doi:10.1007/978-3-319-17524-9_1
+[19] Craig Chambers and David Notkin. 2002. ArchJava: Connecting Software Architecture to Implementation. Proceedings - International Conference on Software
+Engineering (03 2002). doi:10.1145/581339.581365
+
+ContextCov: Bridging the Gap Between Developer Intent and Autonomous Agent Execution
+
+[20] Worawalan Chatlatanagulchai, Hao Li, Yutaro Kashiwa, Brittany Reid, Kundjanasith Thonglek, Pattara Leelaprute, Arnon Rungsawang, Bundit Manaskasemsak,
+Bram Adams, Ahmed E. Hassan, and Hajimu Iida. 2025. Agent READMEs: An
+Empirical Study of Context Files for Agentic Coding. arXiv:2511.12884 [cs.SE]
+https://arxiv.org/abs/2511.12884
+[21] Feng Chen and Grigore Roşu. 2007. Mop: an efficient and generic runtime verification framework. In Proceedings of the 22nd annual ACM SIGPLAN conference
+on Object-oriented programming systems, languages and applications. 569–588.
+[22] Cognition AI. [n. d.]. Devin. https://devin.ai/. Accessed: 2026-02-16.
+[23] Giuseppe Crupi, Rosalia Tufano, Alejandro Velasco, Antonio Mastropaolo, Denys
+Poshyvanyk, and Gabriele Bavota. 2025. On the Effectiveness of LLM-as-ajudge for Code Generation and Summarization. arXiv:2507.16587 [cs.SE] https:
+//arxiv.org/abs/2507.16587
+[24] Cursor. [n. d.]. Cursor - The AI-first Code Editor. https://cursor.sh. Accessed:
+2026-02-16.
+[25] Luca Di Grazia and Michael Pradel. 2023. Code search: A survey of techniques
+for finding code. Comput. Surveys 55, 11 (2023), 1–31.
+[26] Michael Ernst, Jeff Perkins, Philip Guo, Stephen McCamant, Carlos Pacheco,
+Matthew Tschantz, and Chen Xiao. 2007. The Daikon System for Dynamic
+Detection of Likely Invariants. Science of Computer Programming 69 (12 2007),
+35–45. doi:10.1016/j.scico.2007.01.015
+[27] Mark Gabel and Zhendong Su. 2008. Symbolic mining of temporal specifications.
+In Proceedings of the 30th international conference on Software engineering. 51–60.
+[28] Cuiyun Gao, Guodong Fan, Chun Yong Chong, Shizhan Chen, Chao Liu, David
+Lo, Zibin Zheng, and Qing Liao. 2025. A Systematic Literature Review of Code
+Hallucinations in LLMs: Characterization, Mitigation Methods, Challenges, and
+Future Directions for Reliable AI. arXiv:2511.00776 [cs.SE] https://arxiv.org/
+abs/2511.00776
+[29] Matthew Gaughan, Kaylea Champion, Sohyeon Hwang, and Aaron Shaw. 2025.
+The Introduction of README and CONTRIBUTING Files in Open Source Software Development. arXiv:2502.18440 [cs.SE] https://arxiv.org/abs/2502.18440
+[30] Yilin Geng, Haonan Li, Honglin Mu, Xudong Han, Timothy Baldwin, Omri
+Abend, Eduard Hovy, and Lea Frermann. 2025. Control Illusion: The Failure of
+Instruction Hierarchies in Large Language Models. arXiv:2502.15851 [cs.CL]
+https://arxiv.org/abs/2502.15851
+[31] Shalini Ghosh, Daniel Elenius, Wenchao Li, Patrick Lincoln, Natarajan Shankar,
+and Wilfried Steiner. 2016. ARSENAL: automatic requirements specification
+extraction from natural language. In NASA Formal Methods Symposium. Springer,
+41–46.
+[32] GitHub. [n. d.]. GitHub Copilot. https://github.com/features/copilot. Accessed:
+2026-04-26.
+[33] GitHub Next. [n. d.]. GitHub Next | Copilot Workspace. https://githubnext.com/
+projects/copilot-workspace. Accessed: 2026-02-16.
+[34] Google. [n. d.]. gVisor. https://gvisor.dev/. Accessed: 2026-02-16.
+[35] Orlena CZ Gotel and CW Finkelstein. 1994. An analysis of the requirements traceability problem. In Proceedings of IEEE international conference on requirements
+engineering. IEEE, 94–101.
+[36] Guardrails AI. [n. d.]. Guardrails AI. https://www.guardrailsai.com/. Accessed:
+2026-02-16.
+[37] Klaus Havelund and Grigore Rosu. 2001. Monitoring programs using rewriting. In Proceedings 16th Annual International Conference on Automated Software
+Engineering (ASE 2001). IEEE, 135–143.
+[38] Yerin Hwang, Yongil Kim, Jahyun Koo, Taegwan Kang, Hyunkyung Bae, and
+Kyomin Jung. 2025. LLMs can be easily Confused by Instructional Distractions.
+In Proceedings of the 63rd Annual Meeting of the Association for Computational
+Linguistics (Volume 1: Long Papers). Association for Computational Linguistics,
+19483–19496. doi:10.18653/v1/2025.acl-long.957
+[39] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir
+Press, and Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve
+Real-World GitHub Issues? arXiv:2310.06770 [cs.CL] https://arxiv.org/abs/
+2310.06770
+[40] Jens Knodel and Popescu Daniel. 2007. A Comparison of Static Architecture
+Compliance Checking Approaches. In 2007 Working IEEE/IFIP Conference on
+Software Architecture (WICSA’07). 12. doi:10.1109/WICSA.2007.1
+[41] Ted Kremenek, Paul Twohey, Godmar Back, Andrew Ng, and Dawson Engler.
+2006. From uncertainty to belief: Inferring the specification within. In Proceedings
+of the 7th symposium on Operating systems design and implementation. 161–176.
+[42] Zheng Lin, Zhenxing Niu, Zhibin Wang, and Yinghui Xu. 2024. Interpreting and Mitigating Hallucination in MLLMs through Multi-agent Debate.
+arXiv:2407.20505 [cs.CV] https://arxiv.org/abs/2407.20505
+[43] Linux Kernel. [n. d.]. Seccomp BPF. https://www.kernel.org/doc/html/latest/
+userspace-api/seccomp_filter.html. Accessed: 2026-02-16.
+[44] Fang Liu, Yang Liu, Lin Shi, Zhen Yang, Li Zhang, Xiaoli Lian, Zhongqi Li, and
+Yuchi Ma. 2026. Beyond Functional Correctness: Exploring Hallucinations in
+LLM-Generated Code. arXiv:2404.00971 [cs.SE] https://arxiv.org/abs/2404.00971
+[45] Zhongxin Liu, Xin Xia, Meng Yan, and Shanping Li. 2020. Automating justin-time comment updating. In Proceedings of the 35th IEEE/ACM International
+conference on automated software engineering. 585–597.
+
+[46] Microsoft. [n. d.]. vscode/.github/copilot-instructions.md. https://github.com/
+microsoft/vscode/blob/main/.github/copilot-instructions.md. Accessed: 202604-26.
+[47] Microsoft. n.d.. GitHub - microsoft/vscode: Visual Studio Code. https://
+github.com/microsoft/vscode. [Accessed 2026-04-26].
+[48] Arthur-Jozsef Molnar and Simona Motogna. 2020. Long-Term Evaluation of
+Technical Debt in Open-Source Software. arXiv:2007.13422 [cs.SE] https://
+arxiv.org/abs/2007.13422
+[49] Gail Murphy, David Notkin, and Kevin Sullivan. 2001. Software Reflexion Models:
+Bridging the Gap between Design and Implementation. IEEE Transactions on
+Software Engineering 27 (05 2001), 364–380. doi:10.1109/32.917525
+[50] Rahul Pandita, Xusheng Xiao, Hao Zhong, Tao Xie, Stephen Oney, and Amit
+Paradkar. 2012. Inferring method specifications from natural language API
+descriptions. In 2012 34th International Conference on Software Engineering (ICSE).
+IEEE, 815–825.
+[51] Sheena Panthaplackel, Pengyu Nie, Milos Gligoric, Junyi Jessy Li, and Raymond
+Mooney. 2020. Learning to update natural language comments based on code
+changes. In Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics. 1853–1868.
+[52] Gede Artha Azriadi Prana, Christoph Treude, Ferdian Thung, Thushari Atapattu, and David Lo. 2018. Categorizing the Content of GitHub README Files.
+arXiv:1802.06997 [cs.SE] https://arxiv.org/abs/1802.06997
+[53] Inderjot Kaur Ratol and Martin P Robillard. 2017. Detecting fragile comments. In
+2017 32nd IEEE/ACM International Conference on Automated Software Engineering
+(ASE). IEEE, 112–122.
+[54] Martin P Robillard and Robert DeLine. 2011. A Field Study of API Learning
+Obstacles. Empirical Software Engineering 16, 6 (2011), 703–732.
+[55] Runtime Verification Inc. [n. d.]. RV-Monitor. https://runtimeverification.com/.
+Accessed: 2026-02-16.
+[56] Jerome H. Saltzer and Michael D. Schroeder. 1975. The Protection of Information
+in Computer Systems. Proc. IEEE 63, 9 (1975), 1278–1308.
+[57] SELinux Project. [n. d.]. SELinux. https://selinuxproject.org/. Accessed: 202602-16.
+[58] Reshabh K Sharma, Shraddha Barke, and Benjamin Zorn. 2026. Willful Disobedience: Automatically Detecting Failures in Agentic Traces. arXiv preprint
+arXiv:2603.23806 (2026).
+[59] Freda Shi, Xinyun Chen, Kanishka Misra, Nathan Scales, David Dohan, Ed Chi,
+Nathanael Schärli, and Denny Zhou. 2023. Large Language Models Can Be Easily
+Distracted by Irrelevant Context. arXiv:2302.00093 [cs.CL] https://arxiv.org/
+abs/2302.00093
+[60] Lin Tan, Ding Yuan, Gopal Krishna, and Yuanyuan Zhou. 2007. /* iComment:
+Bugs or bad comments?*/. In Proceedings of twenty-first ACM SIGOPS symposium
+on Operating systems principles. 145–158.
+[61] Shin Hwei Tan, Darko Marinov, Lin Tan, and Gary T Leavens. 2012. @tcomment:
+Testing javadoc comments to detect comment-code inconsistencies. In 2012 IEEE
+Fifth International Conference on Software Testing, Verification and Validation.
+IEEE, 260–269.
+[62] Tree-sitter. [n. d.]. Introduction - Tree-sitter. https://tree-sitter.github.io/treesitter/. Accessed: 2026-04-26.
+[63] Christoph Treude and Martin P Robillard. 2016. Augmenting API Documentation with Insights from Stack Overflow. In Proceedings of the 38th International
+Conference on Software Engineering. 392–403.
+[64] Gias Uddin and Martin P Robillard. 2015. How API Documentation Fails. IEEE
+Software 32, 4 (07 2015), 68–75. doi:10.1109/MS.2014.80
+[65] Xingyao Wang, Boxuan Li, Yufan Song, Frank F. Xu, Xiangru Tang, Mingchen
+Zhuge, Jiayi Pan, Yueqi Song, Bowen Li, Jaskirat Singh, Hoang H. Tran, Fuqiang
+Li, Ren Ma, Mingzhang Zheng, Bill Qian, Yanjun Shao, Niklas Muennighoff,
+Yizhe Zhang, Binyuan Hui, Junyang Lin, Robert Brennan, Hao Peng, Heng Ji,
+and Graham Neubig. 2025. OpenHands: An Open Platform for AI Software
+Developers as Generalist Agents. arXiv:2407.16741 [cs.SE] https://arxiv.org/
+abs/2407.16741
+[66] Zeming Wei, Yifei Wang, Ang Li, Yichuan Mo, and Yisen Wang. 2024. Jailbreak
+and Guard Aligned Language Models with Only Few In-Context Demonstrations.
+arXiv:2310.06387 [cs.LG] https://arxiv.org/abs/2310.06387
+[67] John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao,
+Karthik Narasimhan, and Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. arXiv:2405.15793 [cs.SE]
+https://arxiv.org/abs/2405.15793
+[68] Hao Zhong, Lu Zhang, Tao Xie, and Hong Mei. 2009. Inferring resource specifications from natural language API documentation. In 2009 IEEE/ACM International
+Conference on Automated Software Engineering. IEEE, 307–318.
+[69] Terry Yue Zhuo, Minh Chien Vu, Jenny Chim, Han Hu, Wenhao Yu, Ratnadira
+Widyasari, Imam Nur Bani Yusuf, Haolan Zhan, Junda He, Indraneil Paul, et al.
+2024. Bigcodebench: Benchmarking code generation with diverse function calls
+and complex instructions. arXiv preprint arXiv:2406.15877 (2024).
+
+

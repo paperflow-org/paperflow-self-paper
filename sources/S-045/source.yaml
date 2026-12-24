@@ -1,0 +1,11 @@
+id: S-045
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Zhang", "given": "Xiangdong"}], "issued": {"date-parts": [[2026, 12, 22]]}, "title": "Rewriting Their Own Rules: Verifier Signals and Specification Violations in Self-Improving LLM Agents"}
+url: "https://arxiv.org/abs/2612.36177"
+accessed: 2026-12-24
+copy: {file: original.pdf, sha256: 844a0c1a0749b11896ab306affcdbc445e9d985b25510a7415b9d5cc8739b007, text: text.txt, text_sha256: 3ed264f03dfdc21f99a347b33f6c7b1703a283f97c3734f62afd175cd0cc4600}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

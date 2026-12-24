@@ -1,0 +1,10 @@
+id: S-037
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Kevin", "given": "Christopher"}, {"family": "Raghavan", "given": "Narendran"}, {"family": "Puget", "given": "Jean-Francois"}, {"family": "Malani", "given": "Roshni"}, {"family": "Puvvadi", "given": "Meghana"}, {"family": "Abramovitch", "given": "Moshe"}, {"family": "Gupta", "given": "Mohit"}, {"family": "Akkiraju", "given": "Rama"}, {"family": "Prabhu", "given": "Subodh"}, {"family": "Dangi", "given": "Yogesh"}, {"family": "Luo", "given": "Wei"}, {"family": "Lee", "given": "Seong Hee"}], "issued": {"date-parts": [[2026, 8, 20]]}, "title": "Evaluating Skills, Not Just Agents: Agentic Continuous Evaluation of Skills"}
+url: "https://arxiv.org/abs/2608.20614"
+accessed: 2026-12-24
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

@@ -1,0 +1,11 @@
+id: S-038
+schema_version: "1.0"
+type: document
+status: active
+csl: {"type": "software", "author": [{"family": "Welty", "given": "L. J."}, {"family": "Rasmussen", "given": "L. V."}, {"family": "Baldridge", "given": "A. S."}, {"family": "Whitley", "given": "E."}], "issued": {"date-parts": [[2016]]}, "title": "StatTag"}
+url: "https://github.com/StatTag/StatTag/blob/60f9063b845cd1d5ba935ed7f718f6d146799b43/README.md"
+accessed: 2026-12-24
+copy: {file: original.md, sha256: 85823709b19b088cfcdc7152e054f842057187b08cc47493deb8db1bbd0ddb9c, text: text.txt, text_sha256: 85823709b19b088cfcdc7152e054f842057187b08cc47493deb8db1bbd0ddb9c}
+license_note: "MIT License, copyright Northwestern University (LICENSE is stored beside it). text.txt is the same Markdown file."
+verified: {status: verified, by: kun-yu, date: 2026-12-24, method: read}
+tags: []

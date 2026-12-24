@@ -1,0 +1,11 @@
+id: S-041
+schema_version: "1.0"
+type: document
+status: active
+csl: {"type": "webpage", "author": [{"literal": "NEU DataSpark"}], "issued": {"date-parts": [[2026]]}, "title": "UC-3: Write a paper (Paperflow use case)"}
+url: "https://github.com/paperflow-org/paperflow/blob/f054afb9e6f1d370a649de5fc3ca7f86623d9999/docs/use-cases/uc-3-author.md"
+accessed: 2026-12-24
+copy: {file: original.md, sha256: 40cd5d7cc01c7acc330f3b5c9845ef2edda127d7a6eb2d7077d9f5efb4ac9989, text: text.txt, text_sha256: 40cd5d7cc01c7acc330f3b5c9845ef2edda127d7a6eb2d7077d9f5efb4ac9989}
+license_note: "Apache License 2.0, copyright NEU DataSpark. text.txt is the same Markdown file."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

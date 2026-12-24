@@ -1,0 +1,11 @@
+id: S-036
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Sharma", "given": "Reshabh K"}], "issued": {"date-parts": [[2026, 2, 28]]}, "title": "ContextCov: Deriving and Enforcing Executable Constraints from Agent Instruction Files"}
+url: "https://arxiv.org/abs/2603.00822"
+accessed: 2026-12-24
+copy: {file: original.pdf, sha256: 84fd4f0095bfdc3d4b640a65e0659d982dbbcc7c654824eac13c77448ed67d2a, text: text.txt, text_sha256: 6d342c38e272bfb2016501f977d1273d3de88998f0619321eae2807c027f00cb}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: verified, by: kun-yu, date: 2026-12-24, method: read}
+tags: []

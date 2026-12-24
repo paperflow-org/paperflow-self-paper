@@ -1,0 +1,11 @@
+id: S-044
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Yang", "given": "Wenhao"}, {"family": "He", "given": "Runzhi"}, {"family": "Zhou", "given": "Minghui"}], "issued": {"date-parts": [[2026, 7, 29]]}, "title": "A First Look at Coding Agents' Compliance with AI Contribution Rules in Open-Source Communities"}
+url: "https://arxiv.org/abs/2607.26819"
+accessed: 2026-12-24
+copy: {file: original.pdf, sha256: 0a40307b589d09afd7b5bf76699230351fd5c4d9618caa3e3528b3aa10039c57, text: text.txt, text_sha256: 5d0016e6206d2a9080efa85432cff98ade59600115c93304a74b8bc2b8787d6a}
+license_note: "CC BY 4.0 (arXiv abstract page). text.txt is a plain-text extract of the stored copy."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

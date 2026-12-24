@@ -1,0 +1,10 @@
+id: S-034
+schema_version: "1.0"
+type: paper
+status: active
+csl: {"type": "article", "author": [{"family": "Waks", "given": "Eitan"}, {"family": "Glocker", "given": "Ben"}], "issued": {"date-parts": [[2026, 10, 8]]}, "title": "What Output-Only Review Cannot Verify: Study Contracts for Research Agents"}
+url: "https://arxiv.org/abs/2610.11754"
+accessed: 2026-12-24
+license_note: "arXiv non-exclusive distribution license: no redistribution right, so no copy is stored."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []

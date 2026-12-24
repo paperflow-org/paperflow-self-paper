@@ -1,0 +1,10 @@
+id: S-040
+schema_version: "1.0"
+type: web
+status: active
+csl: {"type": "webpage", "author": [{"family": "Wu", "given": "Cheng-I"}], "issued": {"date-parts": [[2026]]}, "title": "Academic Research Skills for Claude Code (README)"}
+url: "https://github.com/Imbad0202/academic-research-skills/blob/c3140d0ed695383e81fe90d0644bc4930f465590/README.md"
+accessed: 2026-12-24
+license_note: "CC BY-NC 4.0, copyright Cheng-I Wu. Not CC BY, so no copy is stored and the source is link-only."
+verified: {status: unverified, by: kun-yu, date: 2026-12-24, method: quote-check}
+tags: []
