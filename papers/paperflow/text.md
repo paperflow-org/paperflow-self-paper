@@ -14,13 +14,15 @@ Paperflow borrows from several lines of work. This section says what each one do
 
 **Provenance models.** PROV is a general model of the entities, activities and people behind a piece of data {{cite:pf:S-012}}. Paperflow records a smaller, fixed set of links for one kind of work. It does not export PROV.
 
-**Workflow systems.** Snakemake describes an analysis as steps and can run it from raw data to plots {{cite:pf:S-013}}. Paperflow does not run any analysis. It records what was built from what, and reports a product as stale when its data or rule has changed. The two do different jobs, so a study can use a workflow system to build its products.
+**Workflow systems.** Snakemake describes an analysis as steps and can run it from raw data to plots {{cite:pf:S-013}}. DVC compares file hashes and reports which stages and outputs of a pipeline have changed {{cite:pf:S-039}}. Paperflow does not run any analysis. It records what was built from what, and reports a product as stale when its data or rule has changed. Detecting stale results is therefore not new. Paperflow does not replace these tools, and a study can use one of them to build its products.
 
-**Traceable research papers.** data-to-paper is a platform that leads language-model agents through research step by step, traces how information flows into the paper and lets a person step in {{cite:pf:S-007}}. PaperAnchor recomputes the numbers of a paper while an agent edits it {{cite:pf:S-006}}. Paperflow also ties numbers to results, but it does not recompute them. On this point a recomputing check is stronger. Unlike a platform that runs the research, Paperflow is a set of records and checks that is used with an assistant the user already has.
+**Traceable research papers.** StatTag places statistical output in a Word document and updates it by running the analysis code again {{cite:pf:S-038}}. data-to-paper is a platform that leads language-model agents through research step by step, traces how information flows into the paper and lets a person step in {{cite:pf:S-007}}. PaperAnchor recomputes the numbers of a paper while an agent edits it {{cite:pf:S-006}}. Paperflow also ties numbers to results, but it does not recompute them. On this point StatTag and PaperAnchor go further. Unlike a platform that runs the research, Paperflow is a set of records and checks that is used with an assistant the user already has.
 
-**Preregistration.** Preregistration records research decisions in a public, third-party repository before the data can influence them {{cite:pf:S-005}}. Paperflow borrows the idea of fixing the criterion first. Its fingerprint of a rule is kept with the study itself. It shows that a rule changed, but it is not independent proof of when the rule was written.
+**Structured research artifacts and integrity checks.** The Agent-Native Research Artifact protocol replaces the narrative paper with a package in which claims are tied to experiments, code and evidence, and its first level of review checks structure and references by program {{cite:pf:S-033}}. MedSci Skills gates the stages of clinical manuscript writing with deterministic checks, among them checks of numbers against source tables {{cite:pf:S-035}}. Study contracts bind the choices approved before a study runs to the recorded evidence of the run, and propose that only an authenticated person can approve them {{cite:pf:S-034}}. Paperflow's records and checks overlap with all three. On approval, study contracts are stricter, because Paperflow records a declared name and does not authenticate it. Paperflow is organised around one path: from a hypothesis and its criterion to a verdict, and then to a paper.
 
-**Structured processes for coding agents.** Spec Kit leads a coding agent from a specification to a plan, tasks and code {{cite:pf:S-014}}. Paperflow applies a similar idea to research. Its records are about claims, data, rules and verdicts, not software features.
+**Preregistration.** Preregistration records research decisions in a public, third-party repository before the data can influence them {{cite:pf:S-005}}. Paperflow borrows the idea of fixing the criterion first. Its fingerprint of a rule is kept with the study itself. It shows that a rule changed, but it is not independent proof of when the rule was written. Science Superpowers already puts preregistration into a coding agent's instructions, with a script that checks in the Git history that no result file was committed before the registration {{cite:pf:S-015}}. This is close to Paperflow's first principle. Its check of the order is stronger than Paperflow's, which compares recorded dates. In its author's own test with agents, more of the numbers in reports could be traced to saved outputs, but wrong headlines were not prevented {{cite:pf:S-015}}.
+
+**Structured processes for coding agents.** Spec Kit leads a coding agent from a specification to a plan, tasks and code {{cite:pf:S-014}}. Science Superpowers, described above, brings such a process to research. So does Academic Research Skills, which takes a paper through stages, waits for the person's confirmation at each one and runs integrity checks {{cite:pf:S-040}}. Paperflow's records are about claims, data, rules and verdicts. ContextCov turns the written instructions of a software repository into executable checks, and reports higher compliance than when the agent only reads the instructions {{cite:pf:S-036}}. Whether Paperflow's checks have a similar effect on research steps has not been tested.
 
 **Autonomous research agents.** Agents can now carry out the whole research loop and write a paper. In one evaluation, how well such papers matched their own files differed widely between agents {{cite:pf:S-003}}. Paperflow does not aim at autonomy. The person states the claim, approves the rule and answers for the verdict.
 
@@ -34,7 +36,7 @@ The method rests on four principles.
 
 - **Decide before you look.** The criterion for an answer is written down and frozen before the data is collected.
 - **Every number leads back.** A number in a report points to a result, the result to its data and rules, and the question to its sources.
-- **The tool checks form, people decide substance.** The tool checks structure, links and fingerprints. Questions, criteria and verdicts belong to a person.
+- **The tool checks form, people decide substance.** The tool checks structure, links and fingerprints. Questions, novelty, criteria and verdicts belong to a person.
 - **Change is recorded, not hidden.** A changed frozen rule gets a new version and a reason. An abandoned record is retired and keeps its identifier.
 
 ## ps-4
@@ -81,6 +83,7 @@ A study is built from a small set of record types.
 | --- | --- |
 | Source | A reference, a stored copy if the user keeps one, and whether someone checked it |
 | Hypothesis | A claim, the sources behind it, its decision rule and later its verdict |
+| Innovation | What is new about a claim, the searches made, the closest work and a person's judgment of whether it has been done |
 | Question | One part of a hypothesis that can be studied on its own |
 | Dataset | The method of collection and a fingerprint of every data file |
 | Rule | A versioned definition of how things are counted or compared |
@@ -92,6 +95,8 @@ The records link to each other.
 ```mermaid
 flowchart LR
   S[Source] --> H[Hypothesis]
+  S --> I[Innovation]
+  I --> H
   H --> Q[Question]
   Q --> D[Dataset]
   D --> P[Product]
@@ -105,14 +110,16 @@ Because the links are recorded, the tool can trace a number back to its origin a
 
 ## ps-3-3
 
-The Skills lead a study through ten steps: state a hypothesis, register sources, split the hypothesis into questions, freeze the decision rule, collect data, build products, record a verdict, write the report, present it, and choose what to test next. The tool tracks six of them, from the questions to the report, and names the earliest one that is not finished for each hypothesis.
+The Skills lead a study through eleven steps: state a hypothesis, register sources, establish what is new, split the hypothesis into questions, freeze the decision rule, collect data, build products, record a verdict, write the report, present it, and choose what to test next. The tool tracks seven of them, from the innovation to the report, and names the earliest one that is not finished for each hypothesis.
 
 ```mermaid
 flowchart LR
-  H[Hypothesis] --> S[Sources] --> Q[Questions] --> F[Frozen rule] --> D[Data]
+  H[Hypothesis] --> S[Sources] --> I[Innovation] --> Q[Questions] --> F[Frozen rule] --> D[Data]
   D --> P[Products] --> V[Verdict] --> T[Report] --> O[Presentation] --> N[Next]
   N --> H
 ```
+
+Establishing what is new means searching for existing work before the claim is researched {{cite:pf:S-001}}. The innovation record says what is new, where the search looked, what the closest work did and how the claim goes beyond it. A team member then judges whether it has already been done. The tool checks that the record is complete. It cannot tell whether the idea is new. Without an innovation judged not done, the tool refuses to freeze the decision rule for the first time. A member can go ahead anyway by giving a reason, for example for a replication, and a warning then stays. Science Superpowers also surveys prior work before its registration {{cite:pf:S-015}}. In Paperflow the survey is a record, and freezing the rule depends on it.
 
 The person states or approves the claim. The split into questions is agreed with the person before the rule is written. Freezing the rule fixes which questions it covers, but not their wording or the data they need. A verdict can be supported, refuted, mixed, not supported, inconclusive or untested. A viewer can show the study in a web browser. Within each step the same loop runs: change one record, check the study, read the findings, and fix the errors.
 
@@ -122,8 +129,8 @@ The work is shared between three parties {{cite:pf:S-001}}.
 
 | Party | Does | Does not |
 | --- | --- | --- |
-| Person | Chooses the question, approves the rule, decides what to do about warnings, answers for the verdict | Compute fingerprints or edit links by hand |
-| Agent | Registers sources, drafts records, collects data, builds results and writes, following the Skills | Loosen a record to pass a check |
+| Person | Chooses the question, judges whether the claim is new, approves the rule, decides what to do about warnings, answers for the verdict | Compute fingerprints or edit links by hand |
+| Agent | Searches for existing work, registers sources, drafts records, collects data, builds results and writes, following the Skills | Loosen a record to pass a check |
 | Tool | Gives out identifiers, edits links, freezes rules, computes fingerprints, checks, and warns when a verdict disagrees with its rule | Build results, judge or decide |
 
 This split is what lets a user rely on a model for the work while the decisions stay with the user.
@@ -135,6 +142,7 @@ A finding is either an error or a warning. An error makes the check fail. A warn
 | The tool checks | The tool does not check |
 | --- | --- |
 | Links point to records that exist | Whether a link is meaningful |
+| An innovation is complete and judged not done before a rule is first frozen, unless a member gives a reason | Whether the search was thorough or the idea is new |
 | A passage quoted as the basis of a hypothesis is in the plain-text copy of its source, when there is one | Whether the passage supports the claim |
 | A source marked as verified has a stored copy | Whether anyone really read it |
 | Data and result files match their recorded fingerprints | Whether the data or the results are correct |

@@ -17,3 +17,12 @@ items:
   - {ref: pf:S-012, role: background, note: "Related work"}
   - {ref: pf:S-013, role: background, note: "Related work"}
   - {ref: pf:S-014, role: background, note: "Related work"}
+  - {ref: pf:S-015, role: background, note: "Related work"}
+  - {ref: pf:S-033, role: background, note: "Related work"}
+  - {ref: pf:S-034, role: background, note: "Related work"}
+  - {ref: pf:S-035, role: background, note: "Related work"}
+  - {ref: pf:S-036, role: background, note: "Related work"}
+  - {ref: pf:S-037, role: background, note: "Agent skill evaluation; not cited yet"}
+  - {ref: pf:S-038, role: background, note: "Related work"}
+  - {ref: pf:S-039, role: background, note: "Related work"}
+  - {ref: pf:S-040, role: background, note: "Related work"}
