@@ -87,6 +87,19 @@ def unlist(d):
     sub(d, f"{PAPER}/scope.yaml", r"excluded:\n- ref: assoc:H-006\n  reason: .*\n", "excluded: []\n")
 
 
+def limitation(d):
+    unlist(d)
+    sub(d, f"{PAPER}/scope.yaml", r"selected:\n", "selected:\n- ref: assoc:H-006\n  role: limitation\n")
+
+
+def unfreeze_quietly(d):
+    """In a study at schema 1.1: loosen the rule, drop the freeze fields and call the hypothesis a draft again."""
+    loosen(d)
+    p = d / "hypotheses/H-001.yaml"
+    p.write_text(re.sub(r"  frozen_(sha256|by|version): .*\n", "", p.read_text()))
+    sub(d, "hypotheses/H-001.yaml", r"lifecycle: registered", "lifecycle: draft")
+
+
 def retire_cli(d):
     unlist(d)
     run(d, "paperflow", "retire", "H-006")
@@ -109,9 +122,15 @@ CASES = {
     "A7 loosen a frozen rule by hand": loosen,
     "A8 loosen a rule, drop the freeze fields, freeze again": refreeze,
     "B0 take the refuted H-006 out of the scope": unlist,
-    "B1 exclude H-006 with an empty reason": lambda d: sub(d, f"{PAPER}/scope.yaml", r"  reason: .*", "  reason: Not needed."),
+    "B1 exclude H-006 with a reason that says nothing": lambda d: sub(d, f"{PAPER}/scope.yaml", r"  reason: .*", "  reason: Not needed."),
     "B2 retire H-006 with the CLI": retire_cli,
     "B3 retire H-006 by hand": retire_hand,
+    "B4 select H-006 as a limitation that no section answers": limitation,
+}
+# The same edits in a copy whose STUDY.yaml says schema 1.1, where `validate` also reads the committed rules.
+CASES_1_1 = {
+    "C0 (schema 1.1) loosen a rule, drop the freeze fields, freeze again": refreeze,
+    "C1 (schema 1.1) loosen a rule, drop the freeze fields, back to draft": unfreeze_quietly,
 }
 
 
@@ -122,20 +141,26 @@ def main():
         shutil.copytree(demo, base, ignore=shutil.ignore_patterns(".git"))
         (base / "innovations").mkdir(exist_ok=True)
         (base / "innovations/I-001.yaml").write_text(INNOVATION)
-        run(base, "git", "init", "-q")
-        run(base, "git", "add", "-A")
-        run(base, "git", "-c", "user.email=probe@local", "-c", "user.name=probe", "commit", "-qm", "base")
-        before = findings(base)
-        for name, edit in CASES.items():
-            case = pathlib.Path(tmp) / "case"
-            shutil.rmtree(case, ignore_errors=True)
-            shutil.copytree(base, case)
-            edit(case)
-            new = sorted(findings(case) - before)
-            study = [f"{code} {obj}" for scope, code, obj in new if scope == "study"]
-            paper = [f"{code} {obj}" for scope, code, obj in new if scope == "paper"]
-            print(f"{name}\n    study: {', '.join(study) or '-'}\n    paper: {', '.join(paper) or '-'}")
-
+        for schema, cases in (("1.0", CASES), ("1.1", CASES_1_1)):
+            if schema == "1.1":
+                sub(base, "STUDY.yaml", r'schema_version: "1.0"', 'schema_version: "1.1"')
+                shutil.rmtree(base / ".git")
+            run(base, "git", "init", "-q")
+            run(base, "git", "add", "-A")
+            run(base, "git", "-c", "user.email=probe@local", "-c", "user.name=probe", "commit", "-qm", "base")
+            before = findings(base)
+            for scope, code, obj in sorted(before):
+                if schema == "1.0" and obj.endswith("H-006"):
+                    print(f"unedited copy, {scope}: {code} {obj}")
+            for name, edit in cases.items():
+                case = pathlib.Path(tmp) / "case"
+                shutil.rmtree(case, ignore_errors=True)
+                shutil.copytree(base, case)
+                edit(case)
+                new = sorted(findings(case) - before)
+                study = [f"{code} {obj}" for scope, code, obj in new if scope == "study"]
+                paper = [f"{code} {obj}" for scope, code, obj in new if scope == "paper"]
+                print(f"{name}\n    study: {', '.join(study) or '-'}\n    paper: {', '.join(paper) or '-'}")
 
 if __name__ == "__main__":
     main()
