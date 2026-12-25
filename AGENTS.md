@@ -25,6 +25,7 @@ Do not run these unless the owner asks, because they write files: `paperflow man
 - `notes/study-design.md`: deferred study ideas, not an approved design.
 - `presentation/`, `products/`, `data/` and `rules/`. `data/` and `rules/` are empty.
 - `.paperflow/`: the CLI's local registry, gitignored. Do not commit it.
+- `Dockerfile`, `.dockerignore`: the static site build (see the README). The image copies the working tree, so build from a committed state.
 
 ## Conventions
 

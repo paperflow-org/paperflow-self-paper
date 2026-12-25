@@ -16,6 +16,7 @@ paperflow paper validate papers/paperflow
 - `data/`: empty, since no data has been collected.
 - `sources/` (S-001 to S-045): one folder per source with a `source.yaml`. A copy is stored only where its licence allows it; otherwise the source is link-only.
 - `papers/paperflow/`: the paper. `presentation/`: presentation text and report. `rules/`: empty.
+- `Dockerfile`, `.dockerignore`: a static site of the study, built with Paperflow Viewer and served by nginx: `docker build -t study-site . && docker run --rm -p 8080:80 study-site`. The default viewer image exists only on the deployment machine; elsewhere pass `--build-arg VIEWER_IMAGE=<a Paperflow Viewer image>`. The build copies the working tree (except what `.dockerignore` lists), so build from a committed state.
 
 ## License
 
